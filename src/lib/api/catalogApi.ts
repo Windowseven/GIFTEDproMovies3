@@ -1,6 +1,6 @@
 import { apiFetch } from './client';
 import {
-  CustomerMovieDetail,
+  CustomerTitleDetail,
   CustomerTitleCard,
   PaginatedResult,
   PublicTaxonomiesResponse,
@@ -33,8 +33,8 @@ export const catalogApi = {
     return apiFetch<PaginatedResult<CustomerTitleCard>>(`/catalog/titles${qs ? `?${qs}` : ''}`);
   },
 
-  async getTitleBySlug(slug: string): Promise<CustomerMovieDetail> {
-    return apiFetch<CustomerMovieDetail>(`/catalog/titles/${encodeURIComponent(slug)}`);
+  async getTitleBySlug(slug: string): Promise<CustomerTitleDetail> {
+    return apiFetch<CustomerTitleDetail>(`/catalog/titles/${encodeURIComponent(slug)}`);
   },
 
   async getTaxonomies(): Promise<PublicTaxonomiesResponse> {

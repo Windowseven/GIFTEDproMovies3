@@ -62,7 +62,10 @@ export default function MediaTeamDashboardPage() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleResolveAttention = async (id: string, title: string) => {

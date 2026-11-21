@@ -32,7 +32,14 @@ export default function AdminPricingPage() {
   };
 
   useEffect(() => {
-    loadRates();
+    let active = true;
+    void (async () => {
+      const data = await adminRepository.getPPVRates();
+      if (active) setRates(data);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleEditClick = (rate: PPVRateTier) => {
@@ -49,11 +56,17 @@ export default function AdminPricingPage() {
     const dPrice = parseInt(downloadPriceInput, 10);
     if (isNaN(sPrice) || isNaN(dPrice)) return;
 
-    await adminRepository.updatePPVRate(editingRate.id, sPrice, dPrice);
-    setToastMessage(`Updated rates for ${editingRate.categoryName}.`);
-    setTimeout(() => setToastMessage(null), 3000);
-    setEditingRate(null);
-    loadRates();
+    try {
+      await adminRepository.updatePPVRate(editingRate.id, sPrice, dPrice);
+      setToastMessage(`Updated rates for ${editingRate.categoryName}.`);
+      setTimeout(() => setToastMessage(null), 4000);
+      setEditingRate(null);
+      await loadRates();
+    } catch (err) {
+      setToastMessage(err instanceof Error ? err.message : "Commercial offers are immutable once created.");
+      setTimeout(() => setToastMessage(null), 5000);
+      setEditingRate(null);
+    }
   };
 
   // Group rates by Movies vs Series

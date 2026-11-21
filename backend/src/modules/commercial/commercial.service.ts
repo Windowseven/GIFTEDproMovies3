@@ -23,7 +23,11 @@ import {
   PlanVersionConflictException,
   PlanVersionNotFoundException,
 } from "./commercial.errors.js";
-import { CommercialRepository } from "./commercial.repository.js";
+import {
+  CommercialRepository,
+  type CustomerOfferQueryFilters,
+  type CustomerOfferView,
+} from "./commercial.repository.js";
 
 const VALID_OFFER_STATUSES = new Set(["draft", "active", "inactive", "archived"]);
 
@@ -365,6 +369,12 @@ export class OfferService {
     return await this.repository.listOffers(this.db);
   }
 
+  async listActiveCustomerOffers(
+    filters: CustomerOfferQueryFilters = {},
+  ): Promise<CustomerOfferView[]> {
+    return await this.repository.listActiveCustomerOffers(this.db, filters);
+  }
+
   async updateOfferStatus(id: string, dto: UpdateOfferStatusDto, actorId: string): Promise<OfferRecord> {
     const offerId = ensureValidUuid(id, "Offer id");
     const normalizedStatus = dto.status;
@@ -557,6 +567,12 @@ export class CommercialService {
 
   async listOffers(): Promise<OfferRecord[]> {
     return await this.offers.listOffers();
+  }
+
+  async listActiveCustomerOffers(
+    filters: CustomerOfferQueryFilters = {},
+  ): Promise<CustomerOfferView[]> {
+    return await this.offers.listActiveCustomerOffers(filters);
   }
 
   async updateOfferStatus(id: string, dto: UpdateOfferStatusDto, actorId: string): Promise<OfferRecord> {

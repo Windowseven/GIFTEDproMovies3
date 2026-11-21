@@ -60,15 +60,18 @@ export default function AdminSeriesPage() {
   };
 
   useEffect(() => {
-    loadSeries();
-    adminRepository.isPublishingApprovalRequired().then(setPublishingRequiresApproval);
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const urlStatus = params.get("status");
-      if (urlStatus) {
-        setStatusFilter(urlStatus);
+    const timer = setTimeout(() => {
+      void loadSeries();
+      void adminRepository.isPublishingApprovalRequired().then(setPublishingRequiresApproval);
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const urlStatus = params.get("status");
+        if (urlStatus) {
+          setStatusFilter(urlStatus);
+        }
       }
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const pendingCount = useMemo(() => seriesList.filter(s => s.status === "pending_review").length, [seriesList]);
@@ -76,9 +79,13 @@ export default function AdminSeriesPage() {
   const draftCount = useMemo(() => seriesList.filter(s => s.status === "draft").length, [seriesList]);
 
   const handleApproveSeries = async (series: AdminSeries) => {
-    await adminRepository.updateSeries(series.id, { status: "published" });
-    showToast(`"${series.title}" has been approved and published live to viewers!`);
-    loadSeries();
+    try {
+      await adminRepository.updateSeries(series.id, { status: "published" });
+      showToast(`"${series.title}" has been approved and published live to viewers!`);
+      await loadSeries();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to publish series.");
+    }
   };
 
   const filteredSeries = seriesList.filter((s) => {
@@ -456,7 +463,15 @@ export default function AdminSeriesPage() {
                 <label className="text-[#A6A8B0] font-medium">Pricing Model</label>
                 <select
                   value={formPricingModel}
-                  onChange={(e) => setFormPricingModel(e.target.value as any)}
+                  onChange={(e) =>
+                    setFormPricingModel(
+                      e.target.value as
+                        | "per_episode"
+                        | "per_season"
+                        | "full_series"
+                        | "combination",
+                    )
+                  }
                   className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none"
                 >
                   <option value="combination">Combination (Per Episode & Season Bundle)</option>

@@ -28,11 +28,7 @@ import {
 import { mediaTeamRepository } from '@/lib/repositories/mediaTeamRepository';
 import { adminRepository } from '@/lib/repositories/adminRepository';
 import { useAuth } from '@/context/AuthContext';
-import {
-  mockAvailableCategories,
-  mockAvailableCountries,
-  mockAvailableDjs,
-} from '@/data/mock/mediaTeamData';
+import { useStaffTaxonomies } from '@/hooks/useStaffTaxonomies';
 import { SeasonItem, EpisodeItem, MediaContentStatus } from '@/types/mediaTeam';
 import { ContentCompletenessBadge } from '@/components/media-team/ContentCompletenessBadge';
 
@@ -48,6 +44,7 @@ const STEPS = [
 export default function MediaTeamCreateSeriesPage() {
   const router = useRouter();
   const { role } = useAuth();
+  const { availableCategories, availableCountries, availableDjs } = useStaffTaxonomies();
   const [currentStep, setCurrentStep] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -110,7 +107,7 @@ export default function MediaTeamCreateSeriesPage() {
     adminRepository.isPublishingApprovalRequired().then(setPublishingRequiresApproval);
   }, []);
 
-  const currentDj = mockAvailableDjs.find(d => d.id === selectedDjId) || mockAvailableDjs[0];
+  const currentDj = availableDjs.find(d => d.id === selectedDjId) || availableDjs[0] || { id: '', name: 'Unassigned', stageName: 'Unassigned', dialect: '', tier: 'Approved', activeTitlesCount: 0 };
 
   const handleAddSeason = () => {
     const nextNum = seasons.length + 1;
@@ -609,7 +606,7 @@ export default function MediaTeamCreateSeriesPage() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {mockAvailableCategories.map(cat => {
+                {availableCategories.map(cat => {
                   const isSelected = selectedCategories.includes(cat);
                   return (
                     <button
@@ -645,7 +642,7 @@ export default function MediaTeamCreateSeriesPage() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {mockAvailableCountries.map(country => {
+                {availableCountries.map(country => {
                   const isSelected = selectedCountries.includes(country);
                   const flagMap: Record<string, string> = {
                     'Tanzania': '🇹🇿',
@@ -707,7 +704,7 @@ export default function MediaTeamCreateSeriesPage() {
 
             {/* DJ Selector Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-              {mockAvailableDjs.map((dj) => {
+              {availableDjs.map((dj) => {
                 const isSelected = selectedDjId === dj.id;
                 return (
                   <button
@@ -984,7 +981,7 @@ export default function MediaTeamCreateSeriesPage() {
                                   }}
                                   className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
                                 >
-                                  {mockAvailableDjs.map(d => (
+                                  {availableDjs.map(d => (
                                     <option key={d.id} value={d.name}>
                                       {d.name} ({d.dialect.split(' ')[0]})
                                     </option>

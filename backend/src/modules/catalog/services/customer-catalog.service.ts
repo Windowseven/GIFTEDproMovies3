@@ -101,6 +101,10 @@ interface DecodedCursor {
   id: string;
 }
 
+interface DecodedSearchCursor extends DecodedCursor {
+  rank?: number;
+}
+
 interface ContentDbRow extends Record<string, unknown> {
   id: string;
   code_id: string;
@@ -221,6 +225,55 @@ function decodeCursor(cursor: string): DecodedCursor {
       throw new Error("Invalid id in cursor");
     }
     return {
+      publishedAt: new Date(parsed.publishedAt),
+      id: parsed.id.toLowerCase(),
+    };
+  } catch {
+    throw new BadRequestException({
+      code: "INVALID_CURSOR",
+      message: "The provided pagination cursor is invalid or malformed.",
+    });
+  }
+}
+
+function encodeSearchCursor(
+  rank: number,
+  publishedAt: Date | string,
+  id: string,
+): string {
+  const iso =
+    typeof publishedAt === "string"
+      ? new Date(publishedAt).toISOString()
+      : publishedAt.toISOString();
+  return Buffer.from(JSON.stringify({ rank: Number(rank), publishedAt: iso, id })).toString(
+    "base64url",
+  );
+}
+
+function decodeSearchCursor(cursor: string): DecodedSearchCursor {
+  try {
+    const raw = Buffer.from(cursor, "base64url").toString("utf-8");
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") {
+      throw new Error("Invalid cursor format");
+    }
+    if (
+      typeof parsed.publishedAt !== "string" ||
+      isNaN(Date.parse(parsed.publishedAt))
+    ) {
+      throw new Error("Invalid publishedAt in cursor");
+    }
+    if (typeof parsed.id !== "string" || !UUID_V4_REGEX.test(parsed.id)) {
+      throw new Error("Invalid id in cursor");
+    }
+    if (
+      parsed.rank !== undefined &&
+      (typeof parsed.rank !== "number" || !Number.isFinite(parsed.rank))
+    ) {
+      throw new Error("Invalid rank in cursor");
+    }
+    return {
+      rank: parsed.rank,
       publishedAt: new Date(parsed.publishedAt),
       id: parsed.id.toLowerCase(),
     };
@@ -650,46 +703,55 @@ export class CustomerCatalogService {
     }
 
     const limit = Math.min(Math.max(query.limit ?? 20, 1), 100);
-    const decodedCursor = query.cursor ? decodeCursor(query.cursor) : null;
+    const decodedCursor = query.cursor ? decodeSearchCursor(query.cursor) : null;
 
-    const whereConditions = [
-      sql`c.status = 'published'`,
-      sql`c.published_at IS NOT NULL`,
-      sql`to_tsvector('simple', c.title || ' ' || coalesce(c.description, '')) @@ plainto_tsquery('simple', ${rawTerm})`,
-    ];
-
+    let cursorFilterSql = sql`TRUE`;
     if (decodedCursor) {
       const iso = decodedCursor.publishedAt.toISOString();
-      whereConditions.push(
-        sql`(c.published_at < ${iso}::timestamptz OR (c.published_at = ${iso}::timestamptz AND c.id < ${decodedCursor.id}::uuid))`,
-      );
+      if (decodedCursor.rank !== undefined) {
+        cursorFilterSql = sql`(
+          ranked.rank < ${decodedCursor.rank}::real
+          OR (ranked.rank = ${decodedCursor.rank}::real AND ranked.published_at < ${iso}::timestamptz)
+          OR (ranked.rank = ${decodedCursor.rank}::real AND ranked.published_at = ${iso}::timestamptz AND ranked.id < ${decodedCursor.id}::uuid)
+        )`;
+      } else {
+        cursorFilterSql = sql`(
+          ranked.published_at < ${iso}::timestamptz
+          OR (ranked.published_at = ${iso}::timestamptz AND ranked.id < ${decodedCursor.id}::uuid)
+        )`;
+      }
     }
-
-    const whereClause = sql.join(whereConditions, sql` AND `);
 
     const rowsResult = await this.db.execute<ContentSearchDbRow>(
       sql`
-        SELECT
-          c.id,
-          c.code_id,
-          c.content_type,
-          c.title,
-          c.original_title,
-          c.slug,
-          c.release_year,
-          c.description,
-          c.poster_url,
-          c.backdrop_url,
-          c.trailer_url,
-          c.duration_minutes,
-          c.published_at,
-          ts_rank(
-            to_tsvector('simple', c.title || ' ' || coalesce(c.description, '')),
-            plainto_tsquery('simple', ${rawTerm})
-          ) AS rank
-        FROM content c
-        WHERE ${whereClause}
-        ORDER BY rank DESC, c.published_at DESC, c.id DESC
+        WITH ranked AS (
+          SELECT
+            c.id,
+            c.code_id,
+            c.content_type,
+            c.title,
+            c.original_title,
+            c.slug,
+            c.release_year,
+            c.description,
+            c.poster_url,
+            c.backdrop_url,
+            c.trailer_url,
+            c.duration_minutes,
+            c.published_at,
+            ts_rank(
+              to_tsvector('simple', c.title || ' ' || coalesce(c.description, '')),
+              plainto_tsquery('simple', ${rawTerm})
+            ) AS rank
+          FROM content c
+          WHERE c.status = 'published'
+            AND c.published_at IS NOT NULL
+            AND to_tsvector('simple', c.title || ' ' || coalesce(c.description, '')) @@ plainto_tsquery('simple', ${rawTerm})
+        )
+        SELECT *
+        FROM ranked
+        WHERE ${cursorFilterSql}
+        ORDER BY ranked.rank DESC, ranked.published_at DESC, ranked.id DESC
         LIMIT ${limit + 1}
       `,
     );
@@ -726,7 +788,7 @@ export class CustomerCatalogService {
 
     const lastItem = itemsRows[itemsRows.length - 1];
     const nextCursor = hasMore
-      ? encodeCursor(lastItem.published_at, lastItem.id)
+      ? encodeSearchCursor(lastItem.rank, lastItem.published_at, lastItem.id)
       : null;
 
     return { items, nextCursor };

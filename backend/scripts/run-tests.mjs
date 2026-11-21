@@ -36,6 +36,9 @@ const databaseTestFiles = new Set([
   "download-authorization.integration.test.js",
   "device-limits.integration.test.js",
   "phase7-backend-master-e2e.integration.test.js",
+  "policy-resolution-and-worker.runtime.test.js",
+  "phase-a-customer-journey.runtime.test.js",
+  "phase-b-staff-admin.runtime.test.js",
 ]);
 
 
@@ -86,9 +89,15 @@ async function resetTestDatabase(databaseUrl, applyMigrations) {
       DATABASE_URL: databaseUrl,
       PHASE1_TEST_DATABASE_URL: databaseUrl,
     };
+    const drizzleKitBin = join(
+      backendDirectory,
+      "node_modules",
+      "drizzle-kit",
+      "bin.cjs",
+    );
     const result = await runProcess(
-      process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-      ["exec", "drizzle-kit", "migrate", "--config=drizzle.config.ts"],
+      process.execPath,
+      [drizzleKitBin, "migrate", "--config=drizzle.config.ts"],
       { cwd: backendDirectory, env, stdio: "inherit" },
     );
     if (result !== 0) {

@@ -165,8 +165,11 @@ export default function AdminAuditPage() {
 
   useEffect(() => {
     // Initial load and filter change: reset pagination
-    setCursorHistory([]);
-    fetchEvents();
+    const timer = setTimeout(() => {
+      setCursorHistory([]);
+      void fetchEvents();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchEvents]);
 
   const handleNextPage = () => {

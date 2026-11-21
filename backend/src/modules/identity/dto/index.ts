@@ -117,3 +117,17 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
+export class DeleteAccountDto {
+  @IsString({ message: "Confirmation text must be a string" })
+  @IsNotEmpty({ message: "Confirmation text is required" })
+  confirmationText!: string;
+
+  @IsOptional()
+  @IsString({ message: "Current password must be a string" })
+  currentPassword?: string;
+
+  @IsOptional()
+  @IsEmail({}, { message: "Confirmation email must be a valid email address" })
+  confirmEmail?: string;
+}
+

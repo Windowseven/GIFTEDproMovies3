@@ -455,7 +455,10 @@ export class EntitlementService {
             and(
               eq(catalogGrantsTable.entitlementId, anchor.id),
               inArray(catalogGrantsTable.orderId, candidateOrderIds),
-              sql`${catalogGrantsTable.orderId} NOT IN (SELECT order_id FROM ${catalogGrantRevocationsTable})`,
+              sql`NOT EXISTS (
+                SELECT 1 FROM ${catalogGrantRevocationsTable} cgr
+                WHERE cgr.order_id = ${catalogGrantsTable.orderId}
+              )`,
               sql`${catalogGrantsTable.validUntil} > transaction_timestamp()`,
             ),
           )

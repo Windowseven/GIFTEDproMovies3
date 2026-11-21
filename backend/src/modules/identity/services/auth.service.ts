@@ -24,6 +24,9 @@ import { DeviceService } from "./device.service.js";
 import { AuditService } from "../../audit/audit.service.js";
 import { generateSecureToken, hashToken } from "../utils/token.utils.js";
 import { sessionsTable, type SessionRecord } from "../../../infrastructure/database/schemas/sessions.schema.js";
+import { devicesTable } from "../../../infrastructure/database/schemas/devices.schema.js";
+import { userIdentitiesTable } from "../../../infrastructure/database/schemas/user-identities.schema.js";
+import { notificationsTable } from "../../../infrastructure/database/schemas/notifications.schema.js";
 
 const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const PASSWORD_RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -680,5 +683,173 @@ export class AuthService {
 
   async logoutAll(userId: string): Promise<void> {
     await this.sessionService.revokeAllUserSessions(userId, "user_logout_all");
+  }
+
+  /**
+   * Self-service customer account deletion & PII anonymization (PDPA 2022 §34 / ADR-027).
+   * Atomically anonymizes email, wipes password hash, deletes linked OAuth identities,
+   * devices, and notifications, revokes all active sessions and tokens, sets status to
+   * 'deactivated', and preserves pseudonymized commercial/audit history without cascading.
+   */
+  async deleteAccount(
+    userId: string,
+    confirmationText: string,
+    currentPassword?: string,
+    confirmEmail?: string,
+    ipAddress?: string | null,
+    userAgent?: string | null,
+  ): Promise<void> {
+    if (confirmationText.trim() !== "DELETE MY ACCOUNT") {
+      throw new BadRequestException(
+        'Confirmation text must match "DELETE MY ACCOUNT" exactly.',
+      );
+    }
+
+    const [user] = await this.db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.id, userId))
+      .limit(1);
+
+    if (!user || user.status === "deactivated") {
+      throw new UnauthorizedException("User account is not active");
+    }
+
+    if (user.role !== "customer") {
+      throw new ForbiddenException(
+        "STAFF_ACCOUNT_DELETION_RESTRICTED: Staff accounts must be deactivated by an administrator.",
+      );
+    }
+
+    if (user.passwordHash) {
+      if (!currentPassword || currentPassword.length === 0) {
+        throw new UnauthorizedException(
+          "Current password is required to delete your account.",
+        );
+      }
+
+      const isPasswordValid = await this.passwordHasher.verifyPassword(
+        user.passwordHash,
+        currentPassword,
+      );
+
+      if (!isPasswordValid) {
+        try {
+          await this.audit.recordEvent({
+            actorId: userId,
+            action: "auth.account_deletion.failed",
+            resourceType: "user",
+            resourceId: userId,
+            metadata: { reason: "invalid_current_password" },
+            ipAddress,
+            userAgent,
+            failClosed: false,
+          });
+        } catch {
+          // Non-blocking failed-attempt audit
+        }
+        throw new UnauthorizedException("Invalid current password");
+      }
+    } else {
+      const normalizedConfirmEmail = confirmEmail?.toLowerCase().trim();
+      if (!normalizedConfirmEmail || normalizedConfirmEmail !== user.email.toLowerCase().trim()) {
+        throw new UnauthorizedException(
+          "Please confirm your account email address to permanently delete your Google-linked account.",
+        );
+      }
+    }
+
+    const anonymizedEmail = `deleted-${hashToken(`${userId}:${generateSecureToken(16)}`).slice(0, 24)}@anonymized.local`;
+
+    await this.executeInTransaction(async (tx) => {
+      const [lockedUser] = await tx
+        .select()
+        .from(usersTable)
+        .where(eq(usersTable.id, userId))
+        .for("update");
+
+      if (!lockedUser || lockedUser.status === "deactivated") {
+        throw new UnauthorizedException("User account is already deactivated");
+      }
+
+      const now = new Date();
+
+      // 1. Anonymize user identity PII & disable account (preserving UUID for 7-year commercial ledger)
+      await tx
+        .update(usersTable)
+        .set({
+          email: anonymizedEmail,
+          passwordHash: null,
+          status: "deactivated",
+          emailVerifiedAt: null,
+          updatedAt: now,
+        })
+        .where(eq(usersTable.id, userId));
+
+      // 2. Revoke all active sessions immediately
+      await tx
+        .update(sessionsTable)
+        .set({
+          revokedAt: now,
+          revokedReason: "account_deleted",
+        })
+        .where(
+          and(
+            eq(sessionsTable.userId, userId),
+            isNull(sessionsTable.revokedAt),
+          ),
+        );
+
+      // 3. Remove linked OAuth identities (PII), registered devices (sets sessions.device_id NULL), and notifications
+      await tx
+        .delete(userIdentitiesTable)
+        .where(eq(userIdentitiesTable.userId, userId));
+
+      await tx
+        .delete(devicesTable)
+        .where(eq(devicesTable.userId, userId));
+
+      await tx
+        .delete(notificationsTable)
+        .where(eq(notificationsTable.userId, userId));
+
+      // 4. Invalidate unused auth tokens & cancel pending outbound emails
+      await tx
+        .update(authTokensTable)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(authTokensTable.userId, userId),
+            isNull(authTokensTable.usedAt),
+          ),
+        );
+
+      await this.outboxService.cancelSupersededJobs(
+        userId,
+        "email_verification",
+        tx,
+      );
+      await this.outboxService.cancelSupersededJobs(
+        userId,
+        "password_reset",
+        tx,
+      );
+
+      // 5. Fail-closed audit event (no raw email PII)
+      await this.audit.recordEvent({
+        actorId: userId,
+        action: "auth.account.deleted",
+        resourceType: "user",
+        resourceId: userId,
+        metadata: {
+          policy: "ADR-027",
+          commercialHistoryPreserved: true,
+        },
+        ipAddress,
+        userAgent,
+        tx,
+        failClosed: true,
+      });
+    });
   }
 }

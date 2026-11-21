@@ -7,7 +7,7 @@ import {
   Post,
   Req,
 } from "@nestjs/common";
-import type { FastifyRequest } from "fastify";
+import type { RawBodyFastifyRequest } from "../../http/configure-http-application.js";
 import { Public } from "../identity/decorators/index.js";
 import { ClickPesaWebhookDto } from "./dto/clickpesa-webhook.dto.js";
 import { PalmPesaWebhookDto } from "./dto/palmpesa-webhook.dto.js";
@@ -25,7 +25,7 @@ export class CommercialWebhooksController {
     @Headers("x-clickpesa-signature") clickpesaSignature: string | undefined,
     @Headers("x-signature") signature: string | undefined,
     @Headers("x-checksum") checksum: string | undefined,
-    @Req() req: FastifyRequest,
+    @Req() req: RawBodyFastifyRequest,
   ): Promise<{ received: boolean; status: string; idempotentReplay?: boolean }> {
     const signatureCandidate =
       clickpesaSignature ?? signature ?? checksum ?? dto.checksum;
@@ -53,11 +53,11 @@ export class CommercialWebhooksController {
     @Headers("x-signature") signature: string | undefined,
     @Headers("x-palmpesa-timestamp") palmpesaTimestamp: string | undefined,
     @Headers("x-timestamp") timestamp: string | undefined,
-    @Req() req: FastifyRequest,
+    @Req() req: RawBodyFastifyRequest,
   ): Promise<{ received: boolean; status: string; idempotentReplay?: boolean }> {
     const signatureCandidate = palmpesaSignature ?? signature;
     const timestampCandidate = palmpesaTimestamp ?? timestamp;
-    const rawPayload = req.body ?? dto;
+    const rawPayload = req.rawBody ?? req.body ?? dto;
 
     const result = await this.paymentService.processPalmPesaWebhook(
       dto,

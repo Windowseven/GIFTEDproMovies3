@@ -87,9 +87,9 @@ export default function AccountDeletionPolicyPage() {
             </p>
             <ol className="list-decimal pl-5 space-y-1.5">
               <li>Sign in to your account.</li>
-              <li>Navigate to <Link href="/account/security" className="text-[#D6A84F] underline">Account Security</Link>.</li>
-              <li>Scroll to the <strong>Danger Zone</strong>.</li>
-              <li>Re-enter your password and confirm deletion.</li>
+              <li>Navigate to <Link href="/account/security#danger-zone" className="text-[#D6A84F] underline">Account Security — Danger Zone</Link>.</li>
+              <li>Click <strong>Permanently Delete My Account</strong>.</li>
+              <li>Re-enter your password (or confirm your account email for Google sign-in accounts), type <code>DELETE MY ACCOUNT</code>, and confirm permanent deletion.</li>
             </ol>
             <p>
               Alternatively, submit a formal erasure request to <a href="mailto:privacy@giftedpromovies.com" className="text-[#D6A84F] underline">privacy@giftedpromovies.com</a> from your registered email address.

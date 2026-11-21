@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Sparkles,
   Plus,
@@ -37,7 +37,7 @@ export default function AdminFeaturedPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     const [feat, mov, ser] = await Promise.all([
       adminRepository.getFeaturedItems(),
       adminRepository.getMovies(),
@@ -46,10 +46,24 @@ export default function AdminFeaturedPage() {
     setItems(feat);
     setMovies(mov);
     setSeriesList(ser);
-  };
+  }, []);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    void (async () => {
+      const [feat, mov, ser] = await Promise.all([
+        adminRepository.getFeaturedItems(),
+        adminRepository.getMovies(),
+        adminRepository.getSeries(),
+      ]);
+      if (!active) return;
+      setItems(feat);
+      setMovies(mov);
+      setSeriesList(ser);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const filteredItems = useMemo(() => {
@@ -67,22 +81,34 @@ export default function AdminFeaturedPage() {
   }, [items]);
 
   const handleToggle = async (id: string) => {
-    await adminRepository.toggleFeaturedItem(id);
-    showToast("Hero billboard carousel status updated.");
-    loadData();
+    try {
+      await adminRepository.toggleFeaturedItem(id);
+      showToast("Hero billboard carousel status updated.");
+      await loadData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
+    }
   };
 
   const handleMove = async (id: string, direction: "up" | "down") => {
-    await adminRepository.moveFeaturedItem(id, direction);
-    showToast("Hero slide order updated.");
-    loadData();
+    try {
+      await adminRepository.moveFeaturedItem(id, direction);
+      showToast("Hero slide order updated.");
+      await loadData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
+    }
   };
 
   const handleRemove = async (id: string, title: string) => {
     if (confirm(`Remove "${title}" from the homepage hero billboard carousel?`)) {
-      await adminRepository.removeFeaturedItem(id);
-      showToast(`"${title}" removed from hero carousel.`);
-      loadData();
+      try {
+        await adminRepository.removeFeaturedItem(id);
+        showToast(`"${title}" removed from hero carousel.`);
+        await loadData();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
+      }
     }
   };
 
@@ -107,25 +133,30 @@ export default function AdminFeaturedPage() {
     e.preventDefault();
     if (!selectedContent) return;
 
-    await adminRepository.addFeaturedItem({
-      contentId: selectedContent.id,
-      contentType: modalContentType,
-      title: selectedContent.title,
-      backdropUrl: selectedContent.backdropUrl || selectedContent.posterUrl,
-      posterUrl: selectedContent.posterUrl,
-      category:
-        modalContentType === "movie"
-          ? (selectedContent as AdminMovie).genres?.[0] || "Action"
-          : (selectedContent as AdminSeries).genres?.[0] || "Drama",
-      placement: "billboard",
-      isActive: true,
-    });
+    try {
+      await adminRepository.addFeaturedItem({
+        contentId: selectedContent.id,
+        contentType: modalContentType,
+        title: selectedContent.title,
+        backdropUrl: selectedContent.backdropUrl || selectedContent.posterUrl,
+        posterUrl: selectedContent.posterUrl,
+        category:
+          modalContentType === "movie"
+            ? (selectedContent as AdminMovie).genres?.[0] || "Action"
+            : (selectedContent as AdminSeries).genres?.[0] || "Drama",
+        placement: "billboard",
+        isActive: true,
+      });
 
-    setIsModalOpen(false);
-    setSelectedContent(null);
-    setModalSearchQuery("");
-    showToast(`"${selectedContent.title}" added to Hero Billboard Carousel!`);
-    loadData();
+      setIsModalOpen(false);
+      setSelectedContent(null);
+      setModalSearchQuery("");
+      showToast(`"${selectedContent.title}" added to Hero Billboard Carousel!`);
+      await loadData();
+    } catch (err) {
+      setIsModalOpen(false);
+      showToast(err instanceof Error ? err.message : "Manual featured pinning is deferred beyond V1.");
+    }
   };
 
   return (
@@ -202,7 +233,7 @@ export default function AdminFeaturedPage() {
           <div className="p-8 text-center bg-[#111318] border border-[#262932] rounded-2xl space-y-2">
             <Sparkles className="w-8 h-8 text-[#70737C] mx-auto" />
             <p className="text-sm font-semibold text-white">No hero carousel slides found</p>
-            <p className="text-xs text-[#70737C]">Click "Add to Hero Carousel" above to select movies or series for the top banner.</p>
+            <p className="text-xs text-[#70737C]">Click &quot;Add to Hero Carousel&quot; above to select movies or series for the top banner.</p>
           </div>
         ) : (
           filteredItems.map((item, index) => (

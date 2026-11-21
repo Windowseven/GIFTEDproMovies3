@@ -26,6 +26,7 @@ import {
   ResetPasswordDto,
   LinkGoogleDto,
   ChangePasswordDto,
+  DeleteAccountDto,
 } from "../dto/index.js";
 import {
   Public,
@@ -225,6 +226,36 @@ export class AuthController {
     }
     reply.clearCookie(COOKIE_NAME, { path: "/" });
     return { message: "Logged out from all sessions" };
+  }
+
+  @Post("delete-account")
+  @HttpCode(HttpStatus.OK)
+  async deleteAccount(
+    @CurrentUser() user: SafeUser,
+    @Body() dto: DeleteAccountDto,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ): Promise<{ message: string }> {
+    const origin = request.headers.origin;
+    if (typeof origin === "string" && origin.length > 0) {
+      if (!this.config.corsOrigins.includes(origin)) {
+        throw new ForbiddenException("Invalid request origin");
+      }
+    }
+
+    await this.authService.deleteAccount(
+      user.id,
+      dto.confirmationText,
+      dto.currentPassword,
+      dto.confirmEmail,
+      request.ip,
+      request.headers["user-agent"] ?? null,
+    );
+
+    reply.clearCookie(COOKIE_NAME, { path: "/" });
+    return {
+      message: "Your account has been permanently deleted and anonymized.",
+    };
   }
 
   @AllowUnverified()

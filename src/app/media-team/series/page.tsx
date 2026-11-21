@@ -50,7 +50,10 @@ export default function MediaTeamSeriesPage() {
   };
 
   useEffect(() => {
-    loadSeries();
+    const timer = setTimeout(() => {
+      void loadSeries();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const filteredSeries = seriesList.filter(s => {

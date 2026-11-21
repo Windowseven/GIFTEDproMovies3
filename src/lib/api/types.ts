@@ -68,13 +68,14 @@ export interface TaxonomyCategory {
   id: string;
   name: string;
   slug: string;
+  description?: string | null;
 }
 
 export interface TaxonomyCountry {
   id: string;
   code: string;
   name: string;
-  flagEmoji?: string;
+  flagEmoji?: string | null;
 }
 
 export interface TaxonomyVoiceArtist {
@@ -116,6 +117,57 @@ export interface CustomerTitleCard {
 
 export interface CustomerMovieDetail extends CustomerTitleCard {
   editions: TitleEdition[];
+}
+
+export interface CustomerEpisode {
+  id: string;
+  episodeNumber: number;
+  title: string;
+  durationMinutes?: number | null;
+  description?: string | null;
+  thumbnailUrl?: string | null;
+  dj?: {
+    id: string;
+    stageName: string;
+  } | null;
+}
+
+export interface CustomerSeason {
+  id: string;
+  seasonNumber: number;
+  title?: string | null;
+  episodes: CustomerEpisode[];
+}
+
+export interface CustomerSeriesDetail extends CustomerTitleCard {
+  seasons: CustomerSeason[];
+}
+
+export type CustomerTitleDetail = CustomerMovieDetail | CustomerSeriesDetail;
+
+export interface CustomerOfferView {
+  id: string;
+  code: string;
+  name: string;
+  status: 'active';
+  targetKind: 'MOVIE' | 'SERIES' | 'SEASON' | 'EPISODE' | 'CATALOG';
+  targetMovieContentId: string | null;
+  targetSeriesContentId: string | null;
+  targetSeasonId: string | null;
+  targetEpisodeId: string | null;
+  catalogPolicyType: 'ALL_CATALOG' | 'CATEGORY_SET' | 'CONTENT_SET' | null;
+  priceTzs: number;
+  currency: 'TZS';
+  planName: string;
+  planCode: string;
+  durationValue: number;
+  durationUnit: 'HOUR' | 'DAY';
+  downloadLimit: number | null;
+  downloadLimitType: string | null;
+  deviceLimit: number | null;
+  concurrentStreamLimit: number | null;
+  startsAt: string;
+  endsAt: string | null;
 }
 
 export interface PaginatedResult<T> {
@@ -170,8 +222,8 @@ export interface OrderItemRecord {
 export interface OrderRecord {
   id: string;
   customerId: string;
-  orderReference: string;
-  status: 'PENDING_PAYMENT' | 'PAID' | 'FAILED' | 'CANCELLED';
+  orderReference?: string;
+  status: 'PENDING_PAYMENT' | 'PAID' | 'FAILED' | 'CANCELLED' | 'EXPIRED';
   totalAmountTzs: number;
   currency: string;
   createdAt: string;
@@ -239,7 +291,7 @@ export interface ReportDownloadDeliveryResult {
 
 export interface CustomerOrderSummary {
   id: string;
-  status: 'PENDING_PAYMENT' | 'PAID' | 'FAILED' | 'CANCELLED';
+  status: 'PENDING_PAYMENT' | 'PAID' | 'FAILED' | 'CANCELLED' | 'EXPIRED';
   planName?: string;
   planCode?: string;
   targetKind: string;

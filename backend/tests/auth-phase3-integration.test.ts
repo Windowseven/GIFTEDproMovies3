@@ -263,13 +263,25 @@ test("Cross-Phase Integration: Real Auth -> Phase 3 Catalog Workflow", async (t)
   let testCountryId: string;
   let testDjId: string;
 
-  await t.test("3. Real Taxonomy Workflow and Deletion Guard", async () => {
-    // 3.1 Create Category through HTTP POST /api/v1/staff/taxonomies/categories
+  await t.test("3. Real Taxonomy Workflow and Deletion Guard (Admin-only writes per ARCH-03)", async () => {
+    // 3.0 Verify media_team cannot mutate canonical taxonomy (403 Forbidden)
+    const staffBlockedRes = await injectRequest({
+      method: "POST",
+      url: "/api/v1/staff/taxonomies/categories",
+      cookie: mediaStaffFullCookie,
+      payload: {
+        name: "Unauthorized Staff Category",
+        slug: `unauth-staff-${randomUUID().slice(0, 6)}`,
+      },
+    });
+    assert.equal(staffBlockedRes.statusCode, 403);
+
+    // 3.1 Create Category through HTTP POST /api/v1/staff/taxonomies/categories as Admin
     const catSlug = `cat-cross-${randomUUID().slice(0, 6)}`;
     const catRes = await injectRequest({
       method: "POST",
       url: "/api/v1/staff/taxonomies/categories",
-      cookie: mediaStaffFullCookie,
+      cookie: adminCookie,
       payload: {
         name: "Action Cinema Cross",
         slug: catSlug,
@@ -280,19 +292,19 @@ test("Cross-Phase Integration: Real Auth -> Phase 3 Catalog Workflow", async (t)
     assert.equal(catRes.body.success, true);
     testCategoryId = catRes.body.data.id;
 
-    // Verify audit event in PostgreSQL captures exact authenticated actor
+    // Verify audit event in PostgreSQL captures exact authenticated admin actor
     const catAudit = await pool.query(
       `SELECT * FROM audit_events WHERE resource_id = $1 AND action = 'TAXONOMY_CREATE'`,
       [testCategoryId],
     );
     assert.equal(catAudit.rowCount, 1);
-    assert.equal(catAudit.rows[0].actor_id, mediaStaffFullId, "Audit must record authenticated staff ID");
+    assert.equal(catAudit.rows[0].actor_id, adminId, "Audit must record authenticated admin ID");
 
-    // 3.2 Create Country through HTTP POST /api/v1/staff/taxonomies/countries
+    // 3.2 Create Country through HTTP POST /api/v1/staff/taxonomies/countries as Admin
     const countryRes = await injectRequest({
       method: "POST",
       url: "/api/v1/staff/taxonomies/countries",
-      cookie: mediaStaffFullCookie,
+      cookie: adminCookie,
       payload: {
         name: "Tanzania Cross",
         code: `T${randomUUID().slice(0, 3).toUpperCase()}`,
@@ -303,11 +315,11 @@ test("Cross-Phase Integration: Real Auth -> Phase 3 Catalog Workflow", async (t)
     assert.equal(countryRes.body.success, true);
     testCountryId = countryRes.body.data.id;
 
-    // 3.3 Create DJ voice artist through HTTP POST /api/v1/staff/taxonomies/djs
+    // 3.3 Create DJ voice artist through HTTP POST /api/v1/staff/taxonomies/djs as Admin
     const djRes = await injectRequest({
       method: "POST",
       url: "/api/v1/staff/taxonomies/djs",
-      cookie: mediaStaffFullCookie,
+      cookie: adminCookie,
       payload: {
         name: "DJ Afro Cross",
         stageName: `DJ Afro ${randomUUID().slice(0, 4)}`,
@@ -354,11 +366,11 @@ test("Cross-Phase Integration: Real Auth -> Phase 3 Catalog Workflow", async (t)
     assert.equal(movieDb.rows[0].created_by, mediaStaffFullId);
     assert.equal(movieDb.rows[0].status, "draft");
 
-    // Verify taxonomy deletion is now blocked with 409 TAXONOMY_IN_USE
+    // Verify taxonomy deletion is now blocked with 409 TAXONOMY_IN_USE (invoked by Admin)
     const delCatRes = await injectRequest({
       method: "DELETE",
       url: `/api/v1/staff/taxonomies/categories/${testCategoryId}`,
-      cookie: mediaStaffFullCookie,
+      cookie: adminCookie,
     });
     assert.equal(delCatRes.statusCode, 409);
     assert.equal(delCatRes.body.error.code, "TAXONOMY_IN_USE");

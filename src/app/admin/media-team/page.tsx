@@ -66,7 +66,10 @@ export default function AdminMediaTeamPage() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // When Full Access is toggled, sync permissions
@@ -87,39 +90,44 @@ export default function AdminMediaTeamPage() {
     e.preventDefault();
     if (!formName.trim() || !formEmail.trim()) return;
 
-    if (selectedStaff) {
-      await adminRepository.updateStaffMember(selectedStaff.id, {
-        name: formName,
-        email: formEmail,
-        role: formRole,
-        isFullAccess: formIsFullAccess,
-        canUpload: formCanUpload,
-        canEditMetadata: formCanEditMeta,
-        canManagePricing: formCanManagePricing,
-        canPublish: formCanPublish,
-      });
-      showToast(`Updated ${formName} permissions.`);
-    } else {
-      await adminRepository.addStaffMember({
-        name: formName,
-        email: formEmail,
-        role: formRole,
-        avatarUrl: `https://images.unsplash.com/photo-${1534528741775 + staffList.length}?w=200&auto=format&fit=crop&q=80`,
-        status: "active",
-        assignedContentCount: 0,
-        isFullAccess: formIsFullAccess,
-        canUpload: formCanUpload,
-        canEditMetadata: formCanEditMeta,
-        canManagePricing: formCanManagePricing,
-        canPublish: formCanPublish,
-        lastActive: "Just added",
-      });
-      showToast(`Added ${formName} to Media Team.`);
-    }
+    try {
+      if (selectedStaff) {
+        await adminRepository.updateStaffMember(selectedStaff.id, {
+          name: formName,
+          email: formEmail,
+          role: formRole,
+          isFullAccess: formIsFullAccess,
+          canUpload: formCanUpload,
+          canEditMetadata: formCanEditMeta,
+          canManagePricing: formCanManagePricing,
+          canPublish: formCanPublish,
+        });
+        showToast(`Updated ${formName} permissions.`);
+      } else {
+        await adminRepository.addStaffMember({
+          name: formName,
+          email: formEmail,
+          role: formRole,
+          avatarUrl: `https://images.unsplash.com/photo-${1534528741775 + staffList.length}?w=200&auto=format&fit=crop&q=80`,
+          status: "active",
+          assignedContentCount: 0,
+          isFullAccess: formIsFullAccess,
+          canUpload: formCanUpload,
+          canEditMetadata: formCanEditMeta,
+          canManagePricing: formCanManagePricing,
+          canPublish: formCanPublish,
+          lastActive: "Just added",
+        });
+        showToast(`Added ${formName} to Media Team.`);
+      }
 
-    setIsModalOpen(false);
-    setSelectedStaff(null);
-    loadData();
+      setIsModalOpen(false);
+      setSelectedStaff(null);
+      await loadData();
+    } catch (err) {
+      setIsModalOpen(false);
+      showToast(err instanceof Error ? err.message : "Failed to save staff member.");
+    }
   };
 
   const handleToggleStatus = async (id: string) => {

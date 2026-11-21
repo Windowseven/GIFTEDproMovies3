@@ -30,7 +30,10 @@ export default function AdminPaymentsPage() {
   };
 
   useEffect(() => {
-    loadPayments();
+    const timer = setTimeout(() => {
+      void loadPayments();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [statusFilter, methodFilter, searchQuery]);
 
   const handleCopy = (ref: string) => {

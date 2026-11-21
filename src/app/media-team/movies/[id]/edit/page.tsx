@@ -27,11 +27,7 @@ import {
 import { mediaTeamRepository } from '@/lib/repositories/mediaTeamRepository';
 import { adminRepository } from '@/lib/repositories/adminRepository';
 import { useAuth } from '@/context/AuthContext';
-import {
-  mockAvailableCategories,
-  mockAvailableCountries,
-  mockAvailableDjs,
-} from '@/data/mock/mediaTeamData';
+import { useStaffTaxonomies } from '@/hooks/useStaffTaxonomies';
 import {
   MediaContentItem,
   MovieVersionItem,
@@ -56,6 +52,7 @@ export default function MediaTeamEditMoviePage() {
 
   const [movie, setMovie] = useState<MediaContentItem | null>(null);
   const { role } = useAuth();
+  const { availableCategories, availableCountries, availableDjs } = useStaffTaxonomies();
   const [currentStep, setCurrentStep] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -148,27 +145,30 @@ export default function MediaTeamEditMoviePage() {
     };
 
     if (movieId) {
-      fetchMovie();
+      void fetchMovie();
     }
 
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       const stepParam = urlParams.get('step');
       const tabParam = urlParams.get('tab');
-      if (stepParam) {
-        const parsed = parseInt(stepParam, 10);
-        if (parsed >= 1 && parsed <= 6) setCurrentStep(parsed);
-      } else if (tabParam) {
-        const tabMap: Record<string, number> = {
-          metadata: 1,
-          artwork: 2,
-          taxonomies: 3,
-          djs: 4,
-          media: 5,
-          checklist: 6,
-        };
-        if (tabMap[tabParam]) setCurrentStep(tabMap[tabParam]);
-      }
+      const timer = setTimeout(() => {
+        if (stepParam) {
+          const parsed = parseInt(stepParam, 10);
+          if (parsed >= 1 && parsed <= 6) setCurrentStep(parsed);
+        } else if (tabParam) {
+          const tabMap: Record<string, number> = {
+            metadata: 1,
+            artwork: 2,
+            taxonomies: 3,
+            djs: 4,
+            media: 5,
+            checklist: 6,
+          };
+          if (tabMap[tabParam]) setCurrentStep(tabMap[tabParam]);
+        }
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [movieId]);
 
@@ -203,7 +203,7 @@ export default function MediaTeamEditMoviePage() {
       showToast('Please select a DJ for the new edition.');
       return;
     }
-    const dj = mockAvailableDjs.find(d => d.id === newVersionDjId);
+    const dj = availableDjs.find(d => d.id === newVersionDjId);
     if (!dj) return;
     if (versions.some(v => v.djId === dj.id)) {
       showToast(`This movie already has an edition translated by ${dj.name}.`);
@@ -720,7 +720,7 @@ export default function MediaTeamEditMoviePage() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {mockAvailableCategories.map(cat => {
+                {availableCategories.map(cat => {
                   const isSelected = selectedCategories.includes(cat);
                   return (
                     <button
@@ -756,7 +756,7 @@ export default function MediaTeamEditMoviePage() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {mockAvailableCountries.map(country => {
+                {availableCountries.map(country => {
                   const isSelected = selectedCountries.includes(country);
                   const flagMap: Record<string, string> = {
                     'Tanzania': '🇹🇿',
@@ -848,7 +848,7 @@ export default function MediaTeamEditMoviePage() {
 
               <div className="grid grid-cols-1 gap-3">
                 {versions.map((ver, idx) => {
-                  const djInfo = mockAvailableDjs.find(d => d.id === ver.djId);
+                  const djInfo = availableDjs.find(d => d.id === ver.djId);
                   const isSelected = (activeVersion?.id || versions[0]?.id) === ver.id;
 
                   return (
@@ -963,7 +963,7 @@ export default function MediaTeamEditMoviePage() {
                     1. Select Translating DJ from Approved Roster:
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {mockAvailableDjs
+                    {availableDjs
                       .filter(dj => !versions.some(v => v.djId === dj.id))
                       .map(dj => {
                         const isSelected = newVersionDjId === dj.id;

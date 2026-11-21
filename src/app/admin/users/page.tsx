@@ -36,34 +36,57 @@ export default function CustomerManagementPage() {
   };
 
   useEffect(() => {
-    loadCustomers();
+    let active = true;
+    void (async () => {
+      const list = await adminRepository.getCustomers({
+        vipTier: vipFilter,
+        status: statusFilter,
+        query: searchQuery,
+      });
+      if (active) setCustomers(list);
+    })();
+    return () => {
+      active = false;
+    };
   }, [vipFilter, statusFilter, searchQuery]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 4000);
   };
 
   const handleToggleUserStatus = async (customer: AdminCustomer) => {
-    const newStatus: CustomerStatus = customer.status === "active" ? "suspended" : "active";
-    const updated = await adminRepository.updateCustomerStatus(customer.id, newStatus);
-    setSelectedCustomer(updated);
-    await loadCustomers();
-    showToast(`Customer account for ${customer.name} is now ${newStatus}.`);
+    try {
+      const newStatus: CustomerStatus = customer.status === "active" ? "suspended" : "active";
+      const updated = await adminRepository.updateCustomerStatus(customer.id, newStatus);
+      setSelectedCustomer(updated);
+      await loadCustomers();
+      showToast(`Customer account for ${customer.name} is now ${newStatus}.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to update customer status.");
+    }
   };
 
   const handleExtendPass = async (customer: AdminCustomer, days: number) => {
-    const updated = await adminRepository.extendCustomerPass(customer.id, days);
-    setSelectedCustomer(updated);
-    await loadCustomers();
-    showToast(`Extended access for ${customer.name} by ${days} days.`);
+    try {
+      const updated = await adminRepository.extendCustomerPass(customer.id, days);
+      setSelectedCustomer(updated);
+      await loadCustomers();
+      showToast(`Extended access for ${customer.name} by ${days} days.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Manual pass extension is deferred in V1.");
+    }
   };
 
   const handleRevokeDevice = async (customer: AdminCustomer, deviceId: string) => {
-    const updated = await adminRepository.revokeCustomerDevice(customer.id, deviceId);
-    setSelectedCustomer(updated);
-    await loadCustomers();
-    showToast(`Device session revoked for ${customer.name}.`);
+    try {
+      const updated = await adminRepository.revokeCustomerDevice(customer.id, deviceId);
+      setSelectedCustomer(updated);
+      await loadCustomers();
+      showToast(`Device session revoked for ${customer.name}.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to revoke device.");
+    }
   };
 
   const handleOpenDrawer = (customer: AdminCustomer) => {

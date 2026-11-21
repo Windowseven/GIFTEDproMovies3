@@ -56,6 +56,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const reconnectAttemptRef = useRef<number>(0);
   const isMountedRef = useRef<boolean>(true);
+  const connectSSERef = useRef<() => void>(() => {});
 
   // Fetch initial or reconciliation state via REST
   const syncWithRest = useCallback(async () => {
@@ -103,7 +104,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           setIsConnected(true);
           reconnectAttemptRef.current = 0;
           // Sync any notifications that arrived while reconnecting
-          syncWithRest();
+          void syncWithRest();
         }
       };
 
@@ -159,7 +160,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
           reconnectTimeoutRef.current = setTimeout(() => {
             if (isMountedRef.current && isAuthenticated && userId) {
-              connectSSE();
+              connectSSERef.current();
             }
           }, delay);
         }
@@ -171,17 +172,35 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     }
   }, [isAuthenticated, userId, syncWithRest]);
 
+  useEffect(() => {
+    connectSSERef.current = connectSSE;
+  }, [connectSSE]);
+
   // Lifecycle coordination - strictly tied to authentication state and userId
   useEffect(() => {
     isMountedRef.current = true;
 
     if (isAuthenticated && userId) {
-      syncWithRest();
+      void (async () => {
+        try {
+          const [list, count] = await Promise.all([
+            notificationsApi.listNotifications({ limit: 50 }),
+            notificationsApi.getUnreadCount(),
+          ]);
+          if (isMountedRef.current) {
+            setNotifications((prev) => reconcileNotifications(list, prev));
+            setUnreadCount(count);
+            setError(null);
+          }
+        } catch (err: unknown) {
+          if (isMountedRef.current) {
+            const msg = err instanceof Error ? err.message : 'Failed to fetch notifications';
+            setError(msg);
+          }
+        }
+      })();
       connectSSE();
     } else {
-      setNotifications([]);
-      setUnreadCount(0);
-      setIsConnected(false);
       if (eventSourceRef.current) {
         eventSourceRef.current.close();
         eventSourceRef.current = null;
@@ -203,7 +222,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         reconnectTimeoutRef.current = null;
       }
     };
-  }, [isAuthenticated, userId, syncWithRest, connectSSE]);
+  }, [isAuthenticated, userId, connectSSE]);
 
   const markAsRead = useCallback(async (id: string) => {
     // Optimistic update
@@ -237,9 +256,9 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   return (
     <NotificationContext.Provider
       value={{
-        notifications,
-        unreadCount,
-        isConnected,
+        notifications: isAuthenticated && userId ? notifications : [],
+        unreadCount: isAuthenticated && userId ? unreadCount : 0,
+        isConnected: isAuthenticated && userId ? isConnected : false,
         isLoading,
         error,
         markAsRead,

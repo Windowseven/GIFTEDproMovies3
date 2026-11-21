@@ -86,6 +86,8 @@ export default function AdminSettingsPage() {
       });
       setSettings(updated);
       showToast("Platform configuration updated successfully.");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to save platform settings.");
     } finally {
       setIsSaving(false);
     }

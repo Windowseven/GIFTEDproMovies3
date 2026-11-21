@@ -2,10 +2,18 @@ import { apiFetch } from './client';
 import {
   AccessDecision,
   CustomerLibraryResponse,
+  CustomerOfferView,
   InitiateCheckoutResult,
   OrderRecord,
   PaginatedOrdersResponse,
 } from './types';
+
+export interface ListCustomerOffersQuery {
+  targetKind?: 'MOVIE' | 'SERIES' | 'SEASON' | 'EPISODE' | 'CATALOG';
+  contentId?: string;
+  seasonId?: string;
+  episodeId?: string;
+}
 
 export const commercialApi = {
   async getMyLibrary(): Promise<CustomerLibraryResponse> {
@@ -56,7 +64,13 @@ export const commercialApi = {
     });
   },
 
-  async listOffers(): Promise<unknown[]> {
-    return apiFetch<unknown[]>('/commercial/offers');
+  async listOffers(filters: ListCustomerOffersQuery = {}): Promise<CustomerOfferView[]> {
+    const params = new URLSearchParams();
+    if (filters.targetKind) params.set('targetKind', filters.targetKind);
+    if (filters.contentId) params.set('contentId', filters.contentId);
+    if (filters.seasonId) params.set('seasonId', filters.seasonId);
+    if (filters.episodeId) params.set('episodeId', filters.episodeId);
+    const qs = params.toString();
+    return apiFetch<CustomerOfferView[]>(`/commercial/offers${qs ? `?${qs}` : ''}`);
   },
 };

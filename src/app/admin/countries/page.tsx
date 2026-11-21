@@ -45,7 +45,10 @@ export default function AdminCountriesPage() {
   };
 
   useEffect(() => {
-    loadCountries();
+    const timer = setTimeout(() => {
+      void loadCountries();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Filter existing countries for search bar on main page
@@ -220,7 +223,7 @@ export default function AdminCountriesPage() {
           <div className="col-span-full p-8 text-center bg-[#111318] border border-[#262932] rounded-2xl space-y-2">
             <Globe className="w-8 h-8 text-[#70737C] mx-auto" />
             <p className="text-sm font-semibold text-white">No countries matched your search</p>
-            <p className="text-xs text-[#70737C]">Try a different keyword or click "Add Country" above.</p>
+            <p className="text-xs text-[#70737C]">Try a different keyword or click &quot;Add Country&quot; above.</p>
           </div>
         ) : (
           filteredCountries.map((c) => (

@@ -1221,7 +1221,7 @@ test("Phase 3C Stage 3: Comprehensive Functional Verification Suite (Domains A -
     assert.equal(res.statusCode, 401);
     const body = JSON.parse(res.payload);
     assert.equal(body.success, false);
-    assert.equal(body.error.code, "REQUEST_REJECTED");
+    assert.equal(body.error.code, "UNAUTHORIZED");
     assert.ok(body.error.message.includes("Authentication required"));
   });
 
@@ -1257,7 +1257,7 @@ test("Phase 3C Stage 3: Comprehensive Functional Verification Suite (Domains A -
     assert.equal(resCreate.statusCode, 403);
     assert.ok(JSON.parse(resCreate.payload).error.message.includes("INSUFFICIENT_CAPABILITY"));
 
-    // 2. TAXONOMY_MANAGE on POST /api/v1/staff/taxonomies/categories
+    // 2. Canonical taxonomy mutations are Admin-only (ARCH-03) -> media_team rejected with 403
     const resTaxonomy = await app.inject({
       method: "POST",
       url: "/api/v1/staff/taxonomies/categories",
@@ -1268,7 +1268,7 @@ test("Phase 3C Stage 3: Comprehensive Functional Verification Suite (Domains A -
       },
     });
     assert.equal(resTaxonomy.statusCode, 403);
-    assert.ok(JSON.parse(resTaxonomy.payload).error.message.includes("INSUFFICIENT_CAPABILITY"));
+    assert.equal(JSON.parse(resTaxonomy.payload).error.code, "FORBIDDEN");
   });
 
   await t.test("Domain I.4: Staff with capability and Admin succeed (200 / 201)", async () => {

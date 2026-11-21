@@ -53,15 +53,16 @@ export default function WatchMoviePage({ params }: WatchPageProps) {
           return;
         }
 
+        const rawEditions = 'editions' in detail && Array.isArray(detail.editions) ? detail.editions : [];
         const versionsList =
-          detail.editions && detail.editions.length > 0
-            ? detail.editions.map((ed) => ({
+          rawEditions.length > 0
+            ? rawEditions.map((ed) => ({
                 id: ed.id,
                 djId: ed.dj.id,
                 djName: ed.dj.stageName || 'Swahili DJ Dub',
-                streamingPriceTsh: 1500,
-                downloadPriceTsh: 2500,
-                accessDurationHours: 48,
+                streamingPriceTsh: 0,
+                downloadPriceTsh: 0,
+                accessDurationHours: 0,
                 streamingStatus: 'streaming_ready' as const,
                 downloadStatus: 'download_ready' as const,
                 isDefault: ed.isDefault,
@@ -69,11 +70,11 @@ export default function WatchMoviePage({ params }: WatchPageProps) {
             : [
                 {
                   id: 'v-default',
-                  djId: 'dj-murphy',
-                  djName: 'DJ Murphy',
-                  streamingPriceTsh: 1500,
-                  downloadPriceTsh: 2500,
-                  accessDurationHours: 48,
+                  djId: 'standard',
+                  djName: 'Standard Edition',
+                  streamingPriceTsh: 0,
+                  downloadPriceTsh: 0,
+                  accessDurationHours: 0,
                   streamingStatus: 'streaming_ready' as const,
                   downloadStatus: 'download_ready' as const,
                   isDefault: true,

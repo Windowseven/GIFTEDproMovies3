@@ -55,7 +55,10 @@ export default function MediaTeamReviewPage() {
   };
 
   useEffect(() => {
-    loadMovies();
+    const timer = setTimeout(() => {
+      void loadMovies();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const filteredMovies = useMemo(() => {

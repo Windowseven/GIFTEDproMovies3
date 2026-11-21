@@ -192,6 +192,7 @@ test("media storage enforces mandatory Cloudflare R2 configuration in all enviro
     RESEND_API_KEY: "re_test_key_12345",
     EMAIL_FROM: "notifications@giftedpromovies.com",
     PLAYBACK_SIGNING_SECRET: "prod-playback-signing-secret-minimum-32-chars-long",
+    TRANSCODE_WEBHOOK_SECRET: "prod-transcode-webhook-secret-minimum-32-chars-long",
   };
 
   assert.throws(
@@ -214,5 +215,20 @@ test("media storage enforces mandatory Cloudflare R2 configuration in all enviro
     () => loadEnvironment({ ...prodBase, R2_ENDPOINT: undefined }),
     /R2_ENDPOINT.*is required/,
   );
+
+  // 6. Production fail-fast for PLAYBACK_SIGNING_SECRET & TRANSCODE_WEBHOOK_SECRET + reconciliation worker auto-enabled
+  assert.throws(
+    () => loadEnvironment({ ...prodBase, PLAYBACK_SIGNING_SECRET: undefined }),
+    /PLAYBACK_SIGNING_SECRET/,
+  );
+  assert.throws(
+    () => loadEnvironment({ ...prodBase, TRANSCODE_WEBHOOK_SECRET: undefined }),
+    /TRANSCODE_WEBHOOK_SECRET/,
+  );
+
+  const validProdCfg = loadEnvironment(prodBase);
+  assert.equal(validProdCfg.paymentReconciliationWorkerEnabled, true);
+  assert.equal(validProdCfg.fulfillmentWorkerEnabled, true);
+  assert.equal(validProdCfg.customerStreamingEnabled, false);
 });
 

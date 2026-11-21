@@ -69,17 +69,22 @@ export function LoginForm() {
 
   // Rate limit countdown effect
   useEffect(() => {
-    if (retryAfter && retryAfter > 0) {
-      setCountdown(retryAfter);
-      const interval = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev && prev > 1) return prev - 1;
-          clearInterval(interval);
-          return null;
-        });
-      }, 1000);
-      return () => clearInterval(interval);
-    }
+    if (!retryAfter || retryAfter <= 0) return;
+    let remaining = retryAfter;
+    const initTimer = setTimeout(() => setCountdown(remaining), 0);
+    const interval = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        setCountdown(remaining);
+      } else {
+        setCountdown(null);
+        clearInterval(interval);
+      }
+    }, 1000);
+    return () => {
+      clearTimeout(initTimer);
+      clearInterval(interval);
+    };
   }, [retryAfter]);
 
   const handleSubmit = async (e: React.FormEvent) => {

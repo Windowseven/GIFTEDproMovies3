@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -12,7 +13,7 @@ import {
 import { SessionAuthGuard } from "../../identity/guards/session-auth.guard.js";
 import { RolesGuard } from "../../identity/guards/roles.guard.js";
 import { CapabilitiesGuard } from "../../identity/guards/capabilities.guard.js";
-import { Roles, RequireCapability, CurrentUser } from "../../identity/decorators/index.js";
+import { Roles, CurrentUser } from "../../identity/decorators/index.js";
 import { TaxonomyService } from "../services/taxonomy.service.js";
 import {
   CreateCategoryDto,
@@ -26,19 +27,35 @@ import type { CategoryRecord } from "../../../infrastructure/database/schemas/ca
 import type { CountryRecord } from "../../../infrastructure/database/schemas/countries.schema.js";
 import type { DjVoiceArtistRecord } from "../../../infrastructure/database/schemas/dj-voice-artists.schema.js";
 
+/**
+ * Canonical Taxonomy Controller (ARCH-03).
+ * Read access (GET) is permitted for media_team and admin.
+ * All canonical taxonomy write operations (POST / PATCH / DELETE) are strictly Admin-only.
+ */
 @Controller("staff/taxonomies")
 @UseGuards(SessionAuthGuard, RolesGuard, CapabilitiesGuard)
-@Roles("media_team", "admin")
+@Roles("admin")
 export class TaxonomyController {
   constructor(private readonly taxonomy: TaxonomyService) {}
 
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @Roles("media_team", "admin")
+  async listAllTaxonomies(): Promise<{
+    categories: CategoryRecord[];
+    countries: CountryRecord[];
+    voiceArtists: DjVoiceArtistRecord[];
+  }> {
+    return await this.taxonomy.listAllTaxonomies();
+  }
+
   // =========================================================================
-  // CATEGORIES
+  // CATEGORIES (ADMIN-ONLY WRITES)
   // =========================================================================
 
   @Post("categories")
   @HttpCode(HttpStatus.CREATED)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async createCategory(
     @Body() dto: CreateCategoryDto,
     @CurrentUser("id") actorId: string,
@@ -48,7 +65,7 @@ export class TaxonomyController {
 
   @Patch("categories/:id")
   @HttpCode(HttpStatus.OK)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async updateCategory(
     @Param("id") id: string,
     @Body() dto: UpdateCategoryDto,
@@ -59,7 +76,7 @@ export class TaxonomyController {
 
   @Post("categories/:id/deactivate")
   @HttpCode(HttpStatus.OK)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async deactivateCategory(
     @Param("id") id: string,
     @CurrentUser("id") actorId: string,
@@ -69,7 +86,7 @@ export class TaxonomyController {
 
   @Delete("categories/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async deleteCategory(
     @Param("id") id: string,
     @CurrentUser("id") actorId: string,
@@ -78,12 +95,12 @@ export class TaxonomyController {
   }
 
   // =========================================================================
-  // COUNTRIES
+  // COUNTRIES (ADMIN-ONLY WRITES)
   // =========================================================================
 
   @Post("countries")
   @HttpCode(HttpStatus.CREATED)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async createCountry(
     @Body() dto: CreateCountryDto,
     @CurrentUser("id") actorId: string,
@@ -93,7 +110,7 @@ export class TaxonomyController {
 
   @Patch("countries/:id")
   @HttpCode(HttpStatus.OK)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async updateCountry(
     @Param("id") id: string,
     @Body() dto: UpdateCountryDto,
@@ -104,7 +121,7 @@ export class TaxonomyController {
 
   @Post("countries/:id/deactivate")
   @HttpCode(HttpStatus.OK)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async deactivateCountry(
     @Param("id") id: string,
     @CurrentUser("id") actorId: string,
@@ -114,7 +131,7 @@ export class TaxonomyController {
 
   @Delete("countries/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async deleteCountry(
     @Param("id") id: string,
     @CurrentUser("id") actorId: string,
@@ -123,12 +140,12 @@ export class TaxonomyController {
   }
 
   // =========================================================================
-  // DJ / VOICE ARTISTS
+  // DJ / VOICE ARTISTS (ADMIN-ONLY WRITES)
   // =========================================================================
 
   @Post("djs")
   @HttpCode(HttpStatus.CREATED)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async createDj(
     @Body() dto: CreateDjDto,
     @CurrentUser("id") actorId: string,
@@ -138,7 +155,7 @@ export class TaxonomyController {
 
   @Patch("djs/:id")
   @HttpCode(HttpStatus.OK)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async updateDj(
     @Param("id") id: string,
     @Body() dto: UpdateDjDto,
@@ -149,7 +166,7 @@ export class TaxonomyController {
 
   @Post("djs/:id/deactivate")
   @HttpCode(HttpStatus.OK)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async deactivateDj(
     @Param("id") id: string,
     @CurrentUser("id") actorId: string,
@@ -159,7 +176,7 @@ export class TaxonomyController {
 
   @Delete("djs/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @RequireCapability("TAXONOMY_MANAGE")
+  @Roles("admin")
   async deleteDj(
     @Param("id") id: string,
     @CurrentUser("id") actorId: string,

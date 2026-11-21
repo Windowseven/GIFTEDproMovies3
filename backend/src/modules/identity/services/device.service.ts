@@ -166,7 +166,7 @@ export class DeviceService {
         .returning();
 
       await this.audit.recordEvent({
-        tx: tx as any,
+        tx,
         actorId: userId,
         action: "device.registered",
         resourceType: "device",

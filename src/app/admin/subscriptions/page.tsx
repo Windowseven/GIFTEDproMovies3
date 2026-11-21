@@ -24,7 +24,14 @@ export default function AdminSubscriptionsPage() {
   };
 
   useEffect(() => {
-    loadPlans();
+    let active = true;
+    void (async () => {
+      const data = await adminRepository.getSubscriptionPlans();
+      if (active) setPlans(data);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSavePrice = async (e: React.FormEvent) => {
@@ -34,11 +41,17 @@ export default function AdminSubscriptionsPage() {
     const newPrice = parseInt(priceInput, 10);
     if (isNaN(newPrice)) return;
 
-    await adminRepository.updateSubscriptionPassPrice(editingPlan.id, newPrice);
-    setToastMessage(`Updated ${editingPlan.name} price to TZS ${newPrice.toLocaleString()}.`);
-    setTimeout(() => setToastMessage(null), 3000);
-    setEditingPlan(null);
-    loadPlans();
+    try {
+      await adminRepository.updateSubscriptionPassPrice(editingPlan.id, newPrice);
+      setToastMessage(`Updated ${editingPlan.name} price to TZS ${newPrice.toLocaleString()}.`);
+      setTimeout(() => setToastMessage(null), 4000);
+      setEditingPlan(null);
+      await loadPlans();
+    } catch (err) {
+      setToastMessage(err instanceof Error ? err.message : "Commercial offers are immutable once published.");
+      setTimeout(() => setToastMessage(null), 5000);
+      setEditingPlan(null);
+    }
   };
 
   return (

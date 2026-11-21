@@ -62,6 +62,98 @@ export interface OfferRecord {
   updatedAt: string;
 }
 
+export interface AdminUserSummary {
+  id: string;
+  email: string;
+  role: 'customer' | 'media_team' | 'admin';
+  status: 'active' | 'pending_verification' | 'suspended' | 'deactivated';
+  emailVerifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  capabilities: string[];
+  devices: {
+    id: string;
+    deviceName: string;
+    deviceType: string;
+    lastUsedAt: string;
+  }[];
+  ordersCount: number;
+  paidOrdersCount: number;
+  totalSpentTzs: number;
+  hasActiveCatalogPass: boolean;
+}
+
+export interface AdminOrderView {
+  id: string;
+  customerId: string;
+  customerEmail: string;
+  offerId: string;
+  offerCode: string;
+  offerName: string;
+  planName: string;
+  status: 'PENDING_PAYMENT' | 'PAID' | 'EXPIRED' | 'CANCELLED';
+  targetKind: string;
+  targetMovieContentId: string | null;
+  targetSeriesContentId: string | null;
+  targetSeasonId: string | null;
+  targetEpisodeId: string | null;
+  amountTzs: number;
+  durationValue: number;
+  durationUnit: string;
+  createdAt: string;
+  updatedAt: string;
+  paymentAttempt: {
+    id: string;
+    status: string;
+    providerName: string;
+    providerReference: string | null;
+    amountTzs: number;
+  } | null;
+  fulfillment: {
+    status: string;
+    completedAt: string | null;
+  } | null;
+}
+
+export interface AdminAnalyticsSummary {
+  users: {
+    total: number;
+    customers: number;
+    activeCustomers: number;
+    mediaTeam: number;
+    admins: number;
+  };
+  catalog: {
+    totalMovies: number;
+    publishedMovies: number;
+    totalSeries: number;
+    publishedSeries: number;
+    draftCount: number;
+    pendingReviewCount: number;
+  };
+  commerce: {
+    totalOrders: number;
+    paidOrders: number;
+    pendingOrders: number;
+    cancelledOrExpiredOrders: number;
+    grossRevenueTzs: number;
+    settledRevenueTzs: number;
+    activeCatalogGrants: number;
+    activeExactEntitlements: number;
+    revenueByTargetKind: { targetKind: string; orderCount: number; revenueTzs: number }[];
+    revenueByProvider: { providerName: string; attemptsCount: number; revenueTzs: number }[];
+    monthlyRevenue: { month: string; paidOrders: number; revenueTzs: number }[];
+  };
+  downloads: {
+    totalAttempts: number;
+    completedDownloads: number;
+  };
+  devices: {
+    totalDevices: number;
+    byType: { deviceType: string; count: number }[];
+  };
+}
+
 export const adminApi = {
   // Audit Logs
   async getAuditEvents(params: QueryAuditEventsParams = {}): Promise<PaginatedAuditEventsResponse> {
@@ -117,6 +209,20 @@ export const adminApi = {
   },
 
   // User Administration
+  async listUsers(filters?: {
+    role?: 'customer' | 'media_team' | 'admin';
+    status?: string;
+    search?: string;
+    limit?: number;
+  }): Promise<AdminUserSummary[]> {
+    const params = new URLSearchParams();
+    if (filters?.role) params.set('role', filters.role);
+    if (filters?.status) params.set('status', filters.status);
+    if (filters?.search) params.set('search', filters.search);
+    if (filters?.limit) params.set('limit', String(filters.limit));
+    const qs = params.toString();
+    return apiFetch<AdminUserSummary[]>(`/admin/users${qs ? `?${qs}` : ''}`);
+  },
   async getUser(id: string) {
     return apiFetch(`/admin/users/${encodeURIComponent(id)}`);
   },
@@ -131,5 +237,42 @@ export const adminApi = {
       method: 'PATCH',
       body: { role },
     });
+  },
+  async grantCapability(id: string, capability: string) {
+    return apiFetch(`/admin/users/${encodeURIComponent(id)}/capabilities`, {
+      method: 'POST',
+      body: { capability },
+    });
+  },
+  async revokeCapability(id: string, capability: string) {
+    return apiFetch(
+      `/admin/users/${encodeURIComponent(id)}/capabilities/${encodeURIComponent(capability)}`,
+      { method: 'DELETE' },
+    );
+  },
+  async revokeUserDevice(id: string, deviceId: string) {
+    return apiFetch(
+      `/admin/users/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  // Admin Orders & Live Analytics
+  async listOrders(filters?: {
+    status?: string;
+    targetKind?: string;
+    customerId?: string;
+    limit?: number;
+  }): Promise<AdminOrderView[]> {
+    const params = new URLSearchParams();
+    if (filters?.status) params.set('status', filters.status);
+    if (filters?.targetKind) params.set('targetKind', filters.targetKind);
+    if (filters?.customerId) params.set('customerId', filters.customerId);
+    if (filters?.limit) params.set('limit', String(filters.limit));
+    const qs = params.toString();
+    return apiFetch<AdminOrderView[]>(`/admin/orders${qs ? `?${qs}` : ''}`);
+  },
+  async getAnalyticsSummary(): Promise<AdminAnalyticsSummary> {
+    return apiFetch<AdminAnalyticsSummary>('/admin/analytics/summary');
   },
 };

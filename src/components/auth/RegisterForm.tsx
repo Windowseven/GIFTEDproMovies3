@@ -30,17 +30,22 @@ export function RegisterForm() {
 
   // Rate limit countdown effect
   useEffect(() => {
-    if (retryAfter && retryAfter > 0) {
-      setCountdown(retryAfter);
-      const interval = setInterval(() => {
-        setCountdown((prev) => {
-          if (prev && prev > 1) return prev - 1;
-          clearInterval(interval);
-          return null;
-        });
-      }, 1000);
-      return () => clearInterval(interval);
-    }
+    if (!retryAfter || retryAfter <= 0) return;
+    let remaining = retryAfter;
+    const initTimer = setTimeout(() => setCountdown(remaining), 0);
+    const interval = setInterval(() => {
+      remaining -= 1;
+      if (remaining > 0) {
+        setCountdown(remaining);
+      } else {
+        setCountdown(null);
+        clearInterval(interval);
+      }
+    }, 1000);
+    return () => {
+      clearTimeout(initTimer);
+      clearInterval(interval);
+    };
   }, [retryAfter]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -150,12 +155,18 @@ export function RegisterForm() {
           <span>Sent to: </span>
           <strong className="text-white font-mono">{email}</strong>
         </div>
-        <div className="pt-2">
+        <div className="pt-2 flex flex-col items-center gap-3">
           <Link
             href={returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login'}
             className="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-xs shadow-lg transition-all"
           >
             Go to Sign In
+          </Link>
+          <Link
+            href="/verify-email"
+            className="text-xs text-gray-400 hover:text-white underline font-mono"
+          >
+            Didn&apos;t receive the link? Resend verification email
           </Link>
         </div>
       </div>

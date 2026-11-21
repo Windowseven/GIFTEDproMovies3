@@ -5,12 +5,18 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from "@nestjs/common";
-import { AccountService } from "../services/account.service.js";
+import {
+  AccountService,
+  type AdminUserSummary,
+} from "../services/account.service.js";
 import { UpdateStatusDto, UpdateRoleDto, GrantCapabilityDto } from "../dto/index.js";
 import { CurrentUser, Roles } from "../decorators/index.js";
 import { SessionAuthGuard } from "../guards/session-auth.guard.js";
@@ -23,13 +29,34 @@ import type { SafeUser } from "../services/auth.service.js";
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async listUsers(
+    @Query("role") role?: string,
+    @Query("status") status?: string,
+    @Query("search") search?: string,
+    @Query("limit") limit?: string,
+  ): Promise<AdminUserSummary[]> {
+    return await this.accountService.listUsers({
+      role: role as "customer" | "media_team" | "admin" | undefined,
+      status: status as
+        | "active"
+        | "pending_verification"
+        | "suspended"
+        | "deactivated"
+        | undefined,
+      search,
+      limit: limit ? parseInt(limit, 10) : undefined,
+    });
+  }
+
   @Get(":id")
   async getUser(
     @Param("id") id: string,
   ): Promise<{ user: SafeUser; capabilities: string[] }> {
     const user = await this.accountService.getSafeUserById(id);
     if (!user) {
-      throw new Error("User not found");
+      throw new NotFoundException("User not found");
     }
     const capabilities = await this.accountService.getUserCapabilities(id);
     return { user, capabilities };
@@ -85,5 +112,16 @@ export class AccountController {
   ): Promise<{ message: string }> {
     await this.accountService.revokeCapability(admin.id, id, capability);
     return { message: `Capability '${capability}' revoked successfully` };
+  }
+
+  @Delete(":id/devices/:deviceId")
+  @HttpCode(HttpStatus.OK)
+  async revokeUserDevice(
+    @Param("id", new ParseUUIDPipe({ version: "4" })) id: string,
+    @Param("deviceId", new ParseUUIDPipe({ version: "4" })) deviceId: string,
+    @CurrentUser() admin: SafeUser,
+  ): Promise<{ message: string }> {
+    await this.accountService.revokeUserDevice(admin.id, id, deviceId);
+    return { message: "User device revoked successfully" };
   }
 }

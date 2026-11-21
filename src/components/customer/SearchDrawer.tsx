@@ -37,17 +37,22 @@ export function SearchDrawer() {
 
   useEffect(() => {
     if (isSearchOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else {
+      const focusTimer = setTimeout(() => inputRef.current?.focus(), 50);
+      return () => clearTimeout(focusTimer);
+    }
+    const clearTimer = setTimeout(() => {
       setQuery('');
       setResults({ movies: [], series: [], djs: [], categories: [] });
-    }
+    }, 0);
+    return () => clearTimeout(clearTimer);
   }, [isSearchOpen]);
 
   useEffect(() => {
     if (!query.trim()) {
-      setResults({ movies: [], series: [], djs: [], categories: [] });
-      return;
+      const clearTimer = setTimeout(() => {
+        setResults({ movies: [], series: [], djs: [], categories: [] });
+      }, 0);
+      return () => clearTimeout(clearTimer);
     }
 
     const timer = setTimeout(async () => {
@@ -58,20 +63,20 @@ export function SearchDrawer() {
           adminRepository.getCategories().catch(() => []),
         ]);
 
-                const mappedMovies: MovieItem[] = (searchRes.items || []).map((t) => ({
+        const mappedMovies: MovieItem[] = (searchRes.items || []).map((t) => ({
           id: t.id,
           title: t.title,
           originalTitle: t.originalTitle || t.title,
           slug: t.slug,
           releaseYear: t.releaseYear,
           durationMinutes: t.durationMinutes,
-          rating: 8.5,
+          rating: 0,
           posterUrl: t.posterUrl || '/images/placeholders/movie_card_empty.svg',
           backdropUrl: t.backdropUrl || '/images/placeholders/movie_card_empty.svg',
           description: t.description || 'Swahili Translated Movie',
           genres: (t.categories || []).map((c) => c.name),
           countries: (t.countries || []).map((c) => c.name),
-          ageRating: '16+',
+          ageRating: '18+',
           streamingStatus: 'streaming_ready',
           downloadStatus: 'download_ready',
           status: 'published',
@@ -81,19 +86,7 @@ export function SearchDrawer() {
           purchasesCount: 0,
           downloadsCount: 0,
           publishedAt: t.publishedAt || new Date().toISOString(),
-          versions: [
-            {
-              id: 'v-' + t.id,
-              djId: 'dj-murphy',
-              djName: 'DJ Murphy',
-              streamingPriceTsh: 1500,
-              downloadPriceTsh: 2500,
-              accessDurationHours: 48,
-              streamingStatus: 'streaming_ready',
-              downloadStatus: 'download_ready',
-              isDefault: true,
-            },
-          ],
+          versions: [],
         }));
 
         const qLower = query.toLowerCase();

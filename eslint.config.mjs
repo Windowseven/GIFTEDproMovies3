@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Independent workspaces / agent skill tooling:
+    "backend/**",
+    ".agents/**",
   ]),
 ]);
 

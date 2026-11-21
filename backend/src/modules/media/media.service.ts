@@ -17,6 +17,8 @@ import { movieEditionsTable } from "../../infrastructure/database/schemas/movie-
 import { seasonsTable } from "../../infrastructure/database/schemas/seasons.schema.js";
 import { episodesTable } from "../../infrastructure/database/schemas/episodes.schema.js";
 import {
+  catalogGrantRevocationsTable,
+  catalogGrantsTable,
   entitlementsTable,
   entitlementOrderEffectsTable,
   ordersTable,
@@ -272,6 +274,7 @@ export class MediaService {
     dto: TranscodeWebhookDto,
     signatureHeader?: string,
     secretHeader?: string,
+    rawBody?: string,
   ): Promise<{ success: boolean; status: string }> {
     // 1. Authenticate transcode webhook
     const secret =
@@ -298,8 +301,9 @@ export class MediaService {
     }
 
     if (!authenticated && signatureHeader) {
+      const signedPayload = rawBody ?? JSON.stringify(dto);
       const expectedSig = createHmac("sha256", secret)
-        .update(JSON.stringify(dto))
+        .update(signedPayload, "utf8")
         .digest("hex");
       const expectedBuf = Buffer.from(expectedSig.toLowerCase(), "utf8");
       const candidateBuf = Buffer.from(signatureHeader.toLowerCase(), "utf8");
@@ -535,9 +539,9 @@ export class MediaService {
       .limit(1);
 
     let contentId: string;
-    let actualEditionId: string | null = null;
-    let djId: string | null = null;
-    let streamingFileKey: string | null = null;
+    let actualEditionId: string | null;
+    let djId: string | null;
+    let streamingFileKey: string | null;
     let streamingStatus: string;
     let targetKind: "movie" | "episode";
     let resourceType: string;
@@ -895,6 +899,10 @@ export class MediaService {
         .select({ orderId: entitlementOrderEffectsTable.orderId })
         .from(entitlementOrderEffectsTable)
         .where(eq(entitlementOrderEffectsTable.entitlementId, decision.entitlementId))
+        .orderBy(
+          desc(entitlementOrderEffectsTable.appliedAt),
+          desc(entitlementOrderEffectsTable.id),
+        )
         .limit(1);
       if (effect) {
         resolvedOrderId = effect.orderId;
@@ -1451,7 +1459,7 @@ export class MediaService {
     const downloads: DownloadHistoryItem[] = [];
 
     for (const { attempt, planDownloadLimit, planDownloadLimitType } of attempts) {
-      let quotaRemaining: number | null = null;
+      let quotaRemaining: number | null;
       if (quotaMap.has(attempt.orderId)) {
         quotaRemaining = quotaMap.get(attempt.orderId)!;
       } else {
@@ -1536,13 +1544,13 @@ export class MediaService {
    * calculating real-time remaining quota and completed download flags.
    */
   async getDownloadLicenses(customerId: string): Promise<DownloadLicensesResponse> {
-    const now = new Date();
-
-    // 1. Fetch active entitlements for customer joined with order and plan_version
-    const activeEntitlements = await this.db
+    // 1. Fetch active non-CATALOG entitlements joined with their effects, deduplicated to latest effect per entitlement
+    const exactRows = await this.db
       .select({
         entitlement: entitlementsTable,
         orderId: entitlementOrderEffectsTable.orderId,
+        appliedAt: entitlementOrderEffectsTable.appliedAt,
+        effectId: entitlementOrderEffectsTable.id,
         downloadLimit: planVersionsTable.downloadLimit,
         downloadLimitType: planVersionsTable.downloadLimitType,
       })
@@ -1562,11 +1570,89 @@ export class MediaService {
       .where(
         and(
           eq(entitlementsTable.customerId, customerId),
+          sql`${entitlementsTable.targetKind} <> 'CATALOG'`,
           eq(entitlementsTable.status, "ACTIVE"),
-          sql`${entitlementsTable.expiresAt} > ${now}`,
+          sql`${entitlementsTable.startsAt} <= transaction_timestamp()`,
+          sql`${entitlementsTable.expiresAt} > transaction_timestamp()`,
         ),
       )
-      .orderBy(desc(entitlementsTable.createdAt));
+      .orderBy(
+        desc(entitlementsTable.createdAt),
+        desc(entitlementOrderEffectsTable.appliedAt),
+        desc(entitlementOrderEffectsTable.id),
+      );
+
+    // Deduplicate extended exact/hierarchy entitlements to latest order effect only
+    const seenExactEntitlementIds = new Set<string>();
+    const activeExactEntries: Array<{
+      entitlement: typeof entitlementsTable.$inferSelect;
+      orderId: string;
+      startsAt: Date;
+      expiresAt: Date;
+      downloadLimit: number | null;
+      downloadLimitType: string | null;
+    }> = [];
+    for (const row of exactRows) {
+      if (seenExactEntitlementIds.has(row.entitlement.id)) {
+        continue;
+      }
+      seenExactEntitlementIds.add(row.entitlement.id);
+      activeExactEntries.push({
+        entitlement: row.entitlement,
+        orderId: row.orderId,
+        startsAt: new Date(row.entitlement.startsAt),
+        expiresAt: new Date(row.entitlement.expiresAt),
+        downloadLimit: row.downloadLimit,
+        downloadLimitType: row.downloadLimitType,
+      });
+    }
+
+    // 2. Fetch active, unrevoked CATALOG grants using per-grant [valid_from, valid_until) window (never aggregate anchor expires_at)
+    const activeCatalogRows = await this.db
+      .select({
+        entitlement: entitlementsTable,
+        orderId: catalogGrantsTable.orderId,
+        validFrom: catalogGrantsTable.validFrom,
+        validUntil: catalogGrantsTable.validUntil,
+        downloadLimit: planVersionsTable.downloadLimit,
+        downloadLimitType: planVersionsTable.downloadLimitType,
+      })
+      .from(catalogGrantsTable)
+      .innerJoin(
+        entitlementsTable,
+        eq(entitlementsTable.id, catalogGrantsTable.entitlementId),
+      )
+      .innerJoin(ordersTable, eq(ordersTable.id, catalogGrantsTable.orderId))
+      .innerJoin(
+        planVersionsTable,
+        eq(ordersTable.planVersionId, planVersionsTable.id),
+      )
+      .where(
+        and(
+          eq(entitlementsTable.customerId, customerId),
+          eq(entitlementsTable.targetKind, "CATALOG"),
+          sql`${entitlementsTable.status} <> 'REVOKED'`,
+          sql`${catalogGrantsTable.validFrom} <= transaction_timestamp()`,
+          sql`${catalogGrantsTable.validUntil} > transaction_timestamp()`,
+          sql`NOT EXISTS (
+            SELECT 1 FROM ${catalogGrantRevocationsTable} cgr
+            WHERE cgr.order_id = ${catalogGrantsTable.orderId}
+          )`,
+        ),
+      )
+      .orderBy(desc(catalogGrantsTable.validUntil));
+
+    const activeEntitlements = [
+      ...activeExactEntries,
+      ...activeCatalogRows.map((row) => ({
+        entitlement: row.entitlement,
+        orderId: row.orderId,
+        startsAt: new Date(row.validFrom),
+        expiresAt: new Date(row.validUntil),
+        downloadLimit: row.downloadLimit,
+        downloadLimitType: row.downloadLimitType,
+      })),
+    ];
 
     // Filter out plans where downloadLimit === 0 (downloads explicitly disabled for plan)
     const downloadEligible = activeEntitlements.filter(
@@ -1650,9 +1736,9 @@ export class MediaService {
     const licenses: DownloadLicenseItem[] = [];
 
     for (const item of downloadEligible) {
-      const { entitlement, orderId, downloadLimit, downloadLimitType } = item;
+      const { entitlement, orderId, startsAt, expiresAt, downloadLimit, downloadLimitType } = item;
 
-      let quotaRemaining: number | null = null;
+      let quotaRemaining: number | null;
       if (quotaMap.has(orderId)) {
         quotaRemaining = quotaMap.get(orderId)!;
       } else {
@@ -1664,9 +1750,9 @@ export class MediaService {
         quotaMap.set(orderId, quotaRemaining);
       }
 
-      let contentId = "";
-      let title = "";
-      let slug = "";
+      let contentId: string;
+      let title: string;
+      let slug: string;
       let posterUrl: string | null = null;
 
       if (entitlement.targetKind === "MOVIE") {
@@ -1700,8 +1786,8 @@ export class MediaService {
         title,
         slug,
         posterUrl,
-        startsAt: entitlement.startsAt.toISOString(),
-        expiresAt: entitlement.expiresAt.toISOString(),
+        startsAt: startsAt.toISOString(),
+        expiresAt: expiresAt.toISOString(),
         downloadLimit,
         downloadLimitType,
         quotaRemaining,

@@ -32,6 +32,8 @@ test("PalmPesa Audit Remediation: Production Configuration & Fail-Closed Gates",
     R2_SECRET_ACCESS_KEY: "test-r2-secret-access-key",
     R2_BUCKET_NAME: "giftedpro-staging-media-downloads",
     R2_ENDPOINT: "https://07e862129ce4083b383e85e2bf2ff0f8.r2.cloudflarestorage.com",
+    PLAYBACK_SIGNING_SECRET: "prod-playback-signing-secret-minimum-32-chars-long",
+    TRANSCODE_WEBHOOK_SECRET: "prod-transcode-webhook-secret-minimum-32-chars-long",
   };
 
   await t.test("Production: passes when all required PalmPesa production secrets are provided", () => {

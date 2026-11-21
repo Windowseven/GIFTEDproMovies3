@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { DRIZZLE_DATABASE } from "../../infrastructure/database/database.tokens.js";
 import type { ApplicationDatabase } from "../../infrastructure/database/database.module.js";
 import {
@@ -21,6 +21,14 @@ export interface AccessTargetQuery {
   episodeId?: string;
 }
 
+export type PolicyTierCode =
+  | "EXACT_TARGET"
+  | "INHERITED_PARENT"
+  | "INHERITED_GRANDPARENT"
+  | "CATALOG_CONTENT_SET"
+  | "CATALOG_CATEGORY_SET"
+  | "CATALOG_ALL_CATALOG";
+
 export interface AccessDecision {
   granted: boolean;
   reason?: string;
@@ -30,6 +38,8 @@ export interface AccessDecision {
   orderId?: string;
   policyType?: string;
   expiresAt?: Date;
+  tier?: 1 | 2 | 3 | 4 | 5 | 6;
+  tierCode?: PolicyTierCode;
 }
 
 export interface CustomerLibraryItem {
@@ -83,274 +93,318 @@ export class CommercialAccessService {
       return { granted: false, reason: "INVALID_CUSTOMER" };
     }
 
-    // 1. Verify customer status: fail-closed if non-active or suspended
-    const [customer] = await this.db
-      .select({ id: usersTable.id, status: usersTable.status })
-      .from(usersTable)
-      .where(eq(usersTable.id, customerId))
-      .limit(1);
-
-    if (!customer || customer.status !== "active") {
-      return { granted: false, reason: "CUSTOMER_NOT_ACTIVE" };
-    }
-
-    // 2. Resolve content hierarchy and candidate target identifiers
-    let targetMovieContentId: string | null = null;
-    let targetSeriesContentId: string | null = null;
-    let targetSeasonId: string | null = target.seasonId ?? null;
-    const targetEpisodeId: string | null = target.episodeId ?? null;
-    let rootContentId: string | null = target.contentId ?? null;
-
-    if (targetEpisodeId) {
-      const [episode] = await this.db
-        .select({
-          id: episodesTable.id,
-          seasonId: episodesTable.seasonId,
-        })
-        .from(episodesTable)
-        .where(eq(episodesTable.id, targetEpisodeId))
+    return await this.db.transaction(async (tx) => {
+      // 1. Verify customer status: fail-closed if non-active or suspended
+      const [customer] = await tx
+        .select({ id: usersTable.id, status: usersTable.status })
+        .from(usersTable)
+        .where(eq(usersTable.id, customerId))
         .limit(1);
 
-      if (!episode) {
-        return { granted: false, reason: "EPISODE_NOT_FOUND" };
+      if (!customer || customer.status !== "active") {
+        return { granted: false, reason: "CUSTOMER_NOT_ACTIVE" };
       }
 
-      targetSeasonId = episode.seasonId;
-      const [season] = await this.db
-        .select({
-          id: seasonsTable.id,
-          seriesId: seasonsTable.seriesId,
-        })
-        .from(seasonsTable)
-        .where(eq(seasonsTable.id, episode.seasonId))
-        .limit(1);
+      // 2. Resolve content hierarchy and candidate target identifiers
+      let requestedKind: "MOVIE" | "SERIES" | "SEASON" | "EPISODE";
+      let targetMovieContentId: string | null = null;
+      let targetSeriesContentId: string | null = null;
+      let targetSeasonId: string | null = target.seasonId ?? null;
+      const targetEpisodeId: string | null = target.episodeId ?? null;
+      let rootContentId: string | null = target.contentId ?? null;
 
-      if (season) {
+      if (targetEpisodeId) {
+        requestedKind = "EPISODE";
+        const [episode] = await tx
+          .select({
+            id: episodesTable.id,
+            seasonId: episodesTable.seasonId,
+          })
+          .from(episodesTable)
+          .where(eq(episodesTable.id, targetEpisodeId))
+          .limit(1);
+
+        if (!episode) {
+          return { granted: false, reason: "EPISODE_NOT_FOUND" };
+        }
+
+        if (target.seasonId && target.seasonId !== episode.seasonId) {
+          return { granted: false, reason: "TARGET_HIERARCHY_MISMATCH" };
+        }
+
+        targetSeasonId = episode.seasonId;
+        const [season] = await tx
+          .select({
+            id: seasonsTable.id,
+            seriesId: seasonsTable.seriesId,
+          })
+          .from(seasonsTable)
+          .where(eq(seasonsTable.id, episode.seasonId))
+          .limit(1);
+
+        if (!season) {
+          return { granted: false, reason: "SEASON_NOT_FOUND" };
+        }
+
+        if (target.contentId && target.contentId !== season.seriesId) {
+          return { granted: false, reason: "TARGET_HIERARCHY_MISMATCH" };
+        }
+
         targetSeriesContentId = season.seriesId;
         rootContentId = season.seriesId;
-      }
-    } else if (targetSeasonId) {
-      const [season] = await this.db
-        .select({
-          id: seasonsTable.id,
-          seriesId: seasonsTable.seriesId,
-        })
-        .from(seasonsTable)
-        .where(eq(seasonsTable.id, targetSeasonId))
-        .limit(1);
+      } else if (targetSeasonId) {
+        requestedKind = "SEASON";
+        const [season] = await tx
+          .select({
+            id: seasonsTable.id,
+            seriesId: seasonsTable.seriesId,
+          })
+          .from(seasonsTable)
+          .where(eq(seasonsTable.id, targetSeasonId))
+          .limit(1);
 
-      if (!season) {
-        return { granted: false, reason: "SEASON_NOT_FOUND" };
-      }
-
-      targetSeriesContentId = season.seriesId;
-      rootContentId = season.seriesId;
-    } else if (rootContentId) {
-      const [content] = await this.db
-        .select({
-          id: contentTable.id,
-          contentType: contentTable.contentType,
-        })
-        .from(contentTable)
-        .where(eq(contentTable.id, rootContentId))
-        .limit(1);
-
-      if (!content) {
-        return { granted: false, reason: "CONTENT_NOT_FOUND" };
-      }
-
-      if (content.contentType === "movie") {
-        targetMovieContentId = content.id;
-      } else if (content.contentType === "series") {
-        targetSeriesContentId = content.id;
-      }
-    } else {
-      return { granted: false, reason: "MISSING_TARGET_PARAMETER" };
-    }
-
-    const now = new Date();
-
-    // 3. Exact-target entitlement evaluation with D4 hierarchy inheritance
-    const customerEntitlements = await this.db
-      .select()
-      .from(entitlementsTable)
-      .where(
-        and(
-          eq(entitlementsTable.customerId, customerId),
-          sql`${entitlementsTable.targetKind} <> 'CATALOG'`,
-        ),
-      );
-
-    for (const ent of customerEntitlements) {
-      if (ent.status === "REVOKED") {
-        continue;
-      }
-
-      const startsAt = new Date(ent.startsAt);
-      const expiresAt = new Date(ent.expiresAt);
-
-      if (now.getTime() < startsAt.getTime() || now.getTime() >= expiresAt.getTime()) {
-        continue;
-      }
-
-      // Check matching candidate targets
-      if (ent.targetKind === "MOVIE" && targetMovieContentId && ent.targetMovieContentId === targetMovieContentId) {
-        return {
-          granted: true,
-          grantType: "EXACT_ENTITLEMENT",
-          targetKind: ent.targetKind,
-          entitlementId: ent.id,
-          expiresAt,
-        };
-      }
-
-      if (ent.targetKind === "SERIES" && targetSeriesContentId && ent.targetSeriesContentId === targetSeriesContentId) {
-        return {
-          granted: true,
-          grantType: "EXACT_ENTITLEMENT",
-          targetKind: ent.targetKind,
-          entitlementId: ent.id,
-          expiresAt,
-        };
-      }
-
-      if (ent.targetKind === "SEASON" && targetSeasonId && ent.targetSeasonId === targetSeasonId) {
-        return {
-          granted: true,
-          grantType: "EXACT_ENTITLEMENT",
-          targetKind: ent.targetKind,
-          entitlementId: ent.id,
-          expiresAt,
-        };
-      }
-
-      if (ent.targetKind === "EPISODE" && targetEpisodeId && ent.targetEpisodeId === targetEpisodeId) {
-        return {
-          granted: true,
-          grantType: "EXACT_ENTITLEMENT",
-          targetKind: ent.targetKind,
-          entitlementId: ent.id,
-          expiresAt,
-        };
-      }
-    }
-
-    // 4. Multi-Tier Catalog Grants Evaluation
-    // Find customer's CATALOG anchor
-    const [anchor] = await this.db
-      .select()
-      .from(entitlementsTable)
-      .where(
-        and(
-          eq(entitlementsTable.customerId, customerId),
-          eq(entitlementsTable.targetKind, "CATALOG"),
-        ),
-      )
-      .limit(1);
-
-    if (!anchor || anchor.status === "REVOKED") {
-      return { granted: false, reason: "NO_ACTIVE_ENTITLEMENT" };
-    }
-
-    // Query active unrevoked catalog grants: valid_from <= now < valid_until
-    const activeGrants = await this.db
-      .select({
-        id: catalogGrantsTable.id,
-        orderId: catalogGrantsTable.orderId,
-        validFrom: catalogGrantsTable.validFrom,
-        validUntil: catalogGrantsTable.validUntil,
-      })
-      .from(catalogGrantsTable)
-      .where(
-        and(
-          eq(catalogGrantsTable.entitlementId, anchor.id),
-          sql`${catalogGrantsTable.validFrom} <= transaction_timestamp()`,
-          sql`${catalogGrantsTable.validUntil} > transaction_timestamp()`,
-          sql`${catalogGrantsTable.orderId} NOT IN (SELECT order_id FROM ${catalogGrantRevocationsTable})`,
-        ),
-      )
-      .orderBy(desc(catalogGrantsTable.validUntil));
-
-    if (activeGrants.length === 0) {
-      return { granted: false, reason: "NO_ACTIVE_ENTITLEMENT" };
-    }
-
-    // Evaluate snapshot coverage for each active grant
-    const activeOrderIds = activeGrants.map((g) => g.orderId);
-    const orders = await this.db
-      .select({
-        id: ordersTable.id,
-        catalogPolicySnapshotId: ordersTable.catalogPolicySnapshotId,
-      })
-      .from(ordersTable)
-      .where(inArray(ordersTable.id, activeOrderIds));
-
-    const orderMap = new Map(orders.map((o) => [o.id, o]));
-
-    for (const grant of activeGrants) {
-      const order = orderMap.get(grant.orderId);
-      if (!order || !order.catalogPolicySnapshotId) {
-        continue;
-      }
-
-      const [snapshot] = await this.db
-        .select()
-        .from(commercialPolicySnapshotsTable)
-        .where(eq(commercialPolicySnapshotsTable.id, order.catalogPolicySnapshotId))
-        .limit(1);
-
-      if (!snapshot) {
-        continue;
-      }
-
-      const expiresAt = new Date(grant.validUntil);
-
-      if (snapshot.policyType === "ALL_CATALOG") {
-        return {
-          granted: true,
-          grantType: "CATALOG_GRANT",
-          policyType: "ALL_CATALOG",
-          orderId: grant.orderId,
-          entitlementId: anchor.id,
-          expiresAt,
-        };
-      }
-
-      if (snapshot.policyType === "CONTENT_SET" || snapshot.policyType === "CATEGORY_SET") {
-        // Check if root content ID (movie ID or series ID) is included in snapshot content members
-        if (rootContentId) {
-          const [member] = await this.db
-            .select()
-            .from(commercialPolicySnapshotContentsTable)
-            .where(
-              and(
-                eq(
-                  commercialPolicySnapshotContentsTable.snapshotId,
-                  snapshot.id,
-                ),
-                eq(
-                  commercialPolicySnapshotContentsTable.contentId,
-                  rootContentId,
-                ),
-              ),
-            )
-            .limit(1);
-
-          if (member) {
-            return {
-              granted: true,
-              grantType: "CATALOG_GRANT",
-              policyType: snapshot.policyType,
-              orderId: grant.orderId,
-              entitlementId: anchor.id,
-              expiresAt,
-            };
-          }
+        if (!season) {
+          return { granted: false, reason: "SEASON_NOT_FOUND" };
         }
-      }
-    }
 
-    return { granted: false, reason: "NO_ACTIVE_ENTITLEMENT" };
+        if (target.contentId && target.contentId !== season.seriesId) {
+          return { granted: false, reason: "TARGET_HIERARCHY_MISMATCH" };
+        }
+
+        targetSeriesContentId = season.seriesId;
+        rootContentId = season.seriesId;
+      } else if (rootContentId) {
+        const [content] = await tx
+          .select({
+            id: contentTable.id,
+            contentType: contentTable.contentType,
+          })
+          .from(contentTable)
+          .where(eq(contentTable.id, rootContentId))
+          .limit(1);
+
+        if (!content) {
+          return { granted: false, reason: "CONTENT_NOT_FOUND" };
+        }
+
+        if (content.contentType === "movie") {
+          requestedKind = "MOVIE";
+          targetMovieContentId = content.id;
+        } else {
+          requestedKind = "SERIES";
+          targetSeriesContentId = content.id;
+        }
+      } else {
+        return { granted: false, reason: "MISSING_TARGET_PARAMETER" };
+      }
+
+      // 3. Exact & inherited hierarchy entitlements scoped to this target hierarchy
+      const targetMatchPredicates = [];
+      if (targetMovieContentId) {
+        targetMatchPredicates.push(
+          and(
+            eq(entitlementsTable.targetKind, "MOVIE"),
+            eq(entitlementsTable.targetMovieContentId, targetMovieContentId),
+          ),
+        );
+      }
+      if (targetSeriesContentId) {
+        targetMatchPredicates.push(
+          and(
+            eq(entitlementsTable.targetKind, "SERIES"),
+            eq(entitlementsTable.targetSeriesContentId, targetSeriesContentId),
+          ),
+        );
+      }
+      if (targetSeasonId) {
+        targetMatchPredicates.push(
+          and(
+            eq(entitlementsTable.targetKind, "SEASON"),
+            eq(entitlementsTable.targetSeasonId, targetSeasonId),
+          ),
+        );
+      }
+      if (targetEpisodeId) {
+        targetMatchPredicates.push(
+          and(
+            eq(entitlementsTable.targetKind, "EPISODE"),
+            eq(entitlementsTable.targetEpisodeId, targetEpisodeId),
+          ),
+        );
+      }
+
+      const matchingEntitlements =
+        targetMatchPredicates.length > 0
+          ? await tx
+              .select()
+              .from(entitlementsTable)
+              .where(
+                and(
+                  eq(entitlementsTable.customerId, customerId),
+                  sql`${entitlementsTable.status} <> 'REVOKED'`,
+                  sql`${entitlementsTable.startsAt} <= transaction_timestamp()`,
+                  sql`${entitlementsTable.expiresAt} > transaction_timestamp()`,
+                  or(...targetMatchPredicates),
+                ),
+              )
+          : [];
+
+      if (matchingEntitlements.length > 0) {
+        const rankedEntitlements = matchingEntitlements
+          .map((ent) => {
+            const { tier, tierCode } = this.classifyHierarchyTier(
+              requestedKind,
+              ent.targetKind,
+            );
+            return {
+              ent,
+              tier,
+              tierCode,
+              expiresAt: new Date(ent.expiresAt),
+            };
+          })
+          .sort((a, b) => {
+            if (a.tier !== b.tier) return a.tier - b.tier;
+            const expDiff = b.expiresAt.getTime() - a.expiresAt.getTime();
+            if (expDiff !== 0) return expDiff;
+            return a.ent.id.localeCompare(b.ent.id);
+          });
+
+        const winner = rankedEntitlements[0]!;
+        return {
+          granted: true,
+          grantType: "EXACT_ENTITLEMENT",
+          targetKind: winner.ent.targetKind,
+          entitlementId: winner.ent.id,
+          expiresAt: winner.expiresAt,
+          tier: winner.tier,
+          tierCode: winner.tierCode,
+        };
+      }
+
+      // 4. Multi-Tier Catalog Grants Evaluation
+      const [anchor] = await tx
+        .select({
+          id: entitlementsTable.id,
+          status: entitlementsTable.status,
+        })
+        .from(entitlementsTable)
+        .where(
+          and(
+            eq(entitlementsTable.customerId, customerId),
+            eq(entitlementsTable.targetKind, "CATALOG"),
+          ),
+        )
+        .limit(1);
+
+      if (!anchor || anchor.status === "REVOKED") {
+        return { granted: false, reason: "NO_ACTIVE_ENTITLEMENT" };
+      }
+
+      // Single indexed query for active, unrevoked, snapshot-covering catalog grants
+      const coveredCatalogGrants = await tx
+        .select({
+          id: catalogGrantsTable.id,
+          orderId: catalogGrantsTable.orderId,
+          validFrom: catalogGrantsTable.validFrom,
+          validUntil: catalogGrantsTable.validUntil,
+          policyType: commercialPolicySnapshotsTable.policyType,
+        })
+        .from(catalogGrantsTable)
+        .innerJoin(ordersTable, eq(ordersTable.id, catalogGrantsTable.orderId))
+        .innerJoin(
+          commercialPolicySnapshotsTable,
+          eq(commercialPolicySnapshotsTable.id, ordersTable.catalogPolicySnapshotId),
+        )
+        .where(
+          and(
+            eq(catalogGrantsTable.entitlementId, anchor.id),
+            sql`${catalogGrantsTable.validFrom} <= transaction_timestamp()`,
+            sql`${catalogGrantsTable.validUntil} > transaction_timestamp()`,
+            sql`NOT EXISTS (
+              SELECT 1 FROM ${catalogGrantRevocationsTable} cgr
+              WHERE cgr.order_id = ${catalogGrantsTable.orderId}
+            )`,
+            rootContentId
+              ? sql`(
+                  ${commercialPolicySnapshotsTable.policyType} = 'ALL_CATALOG'
+                  OR (
+                    ${commercialPolicySnapshotsTable.policyType} IN ('CONTENT_SET', 'CATEGORY_SET')
+                    AND EXISTS (
+                      SELECT 1 FROM ${commercialPolicySnapshotContentsTable} cpsc
+                      WHERE cpsc.snapshot_id = ${commercialPolicySnapshotsTable.id}
+                        AND cpsc.content_id = ${rootContentId}::uuid
+                    )
+                  )
+                )`
+              : eq(commercialPolicySnapshotsTable.policyType, "ALL_CATALOG"),
+          ),
+        );
+
+      if (coveredCatalogGrants.length === 0) {
+        return { granted: false, reason: "NO_ACTIVE_ENTITLEMENT" };
+      }
+
+      const rankedCatalogGrants = coveredCatalogGrants
+        .map((grant) => {
+          const { tier, tierCode } = this.classifyCatalogPolicyTier(grant.policyType);
+          return {
+            grant,
+            tier,
+            tierCode,
+            validFrom: new Date(grant.validFrom),
+            validUntil: new Date(grant.validUntil),
+          };
+        })
+        .sort((a, b) => {
+          if (a.tier !== b.tier) return a.tier - b.tier;
+          const expDiff = b.validUntil.getTime() - a.validUntil.getTime();
+          if (expDiff !== 0) return expDiff;
+          const actDiff = b.validFrom.getTime() - a.validFrom.getTime();
+          if (actDiff !== 0) return actDiff;
+          return a.grant.id.localeCompare(b.grant.id);
+        });
+
+      const winningCatalogGrant = rankedCatalogGrants[0]!;
+      return {
+        granted: true,
+        grantType: "CATALOG_GRANT",
+        policyType: winningCatalogGrant.grant.policyType,
+        orderId: winningCatalogGrant.grant.orderId,
+        entitlementId: anchor.id,
+        expiresAt: winningCatalogGrant.validUntil,
+        tier: winningCatalogGrant.tier,
+        tierCode: winningCatalogGrant.tierCode,
+      };
+    });
+  }
+
+  private classifyHierarchyTier(
+    requestedKind: "MOVIE" | "SERIES" | "SEASON" | "EPISODE",
+    grantKind: string,
+  ): { tier: 1 | 2 | 3; tierCode: PolicyTierCode } {
+    if (requestedKind === grantKind) {
+      return { tier: 1, tierCode: "EXACT_TARGET" };
+    }
+    if (
+      (requestedKind === "EPISODE" && grantKind === "SEASON") ||
+      (requestedKind === "SEASON" && grantKind === "SERIES")
+    ) {
+      return { tier: 2, tierCode: "INHERITED_PARENT" };
+    }
+    return { tier: 3, tierCode: "INHERITED_GRANDPARENT" };
+  }
+
+  private classifyCatalogPolicyTier(
+    policyType: string,
+  ): { tier: 4 | 5 | 6; tierCode: PolicyTierCode } {
+    if (policyType === "CONTENT_SET") {
+      return { tier: 4, tierCode: "CATALOG_CONTENT_SET" };
+    }
+    if (policyType === "CATEGORY_SET") {
+      return { tier: 5, tierCode: "CATALOG_CATEGORY_SET" };
+    }
+    return { tier: 6, tierCode: "CATALOG_ALL_CATALOG" };
   }
 
   /**
@@ -415,12 +469,15 @@ export class CommercialAccessService {
         .where(eq(catalogGrantsTable.entitlementId, anchor.id))
         .orderBy(desc(catalogGrantsTable.validUntil));
 
-      const revocations = await this.db
-        .select()
-        .from(catalogGrantRevocationsTable);
+      const grantOrderIds = grants.map((g) => g.orderId);
+      const revocations = grantOrderIds.length > 0
+        ? await this.db
+            .select()
+            .from(catalogGrantRevocationsTable)
+            .where(inArray(catalogGrantRevocationsTable.orderId, grantOrderIds))
+        : [];
       const revocationMap = new Map(revocations.map((r) => [r.orderId, r]));
 
-      const grantOrderIds = grants.map((g) => g.orderId);
       const orders = grantOrderIds.length > 0
         ? await this.db
             .select({

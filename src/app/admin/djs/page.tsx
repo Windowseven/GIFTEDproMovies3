@@ -35,7 +35,10 @@ export default function AdminDJsPage() {
   };
 
   useEffect(() => {
-    loadDjs();
+    const timer = setTimeout(() => {
+      void loadDjs();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const filteredDjs = djs.filter(
@@ -166,7 +169,7 @@ export default function AdminDJsPage() {
           <div className="col-span-full p-8 text-center bg-[#111318] border border-[#262932] rounded-2xl space-y-2">
             <Mic2 className="w-8 h-8 text-[#70737C] mx-auto" />
             <p className="text-sm font-semibold text-white">No translators match your search</p>
-            <p className="text-xs text-[#70737C]">Click "Add DJ / Translator" above to register a new voice tag.</p>
+            <p className="text-xs text-[#70737C]">Click &quot;Add DJ / Translator&quot; above to register a new voice tag.</p>
           </div>
         ) : (
           filteredDjs.map((dj) => (

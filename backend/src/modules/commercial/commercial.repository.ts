@@ -53,6 +53,38 @@ import type {
 } from "../../infrastructure/database/schemas/commercial.schema.js";
 
 
+export interface CustomerOfferQueryFilters {
+  targetKind?: "MOVIE" | "SERIES" | "SEASON" | "EPISODE" | "CATALOG";
+  contentId?: string;
+  seasonId?: string;
+  episodeId?: string;
+}
+
+export interface CustomerOfferView {
+  id: string;
+  code: string;
+  name: string;
+  status: "active";
+  targetKind: "MOVIE" | "SERIES" | "SEASON" | "EPISODE" | "CATALOG";
+  targetMovieContentId: string | null;
+  targetSeriesContentId: string | null;
+  targetSeasonId: string | null;
+  targetEpisodeId: string | null;
+  catalogPolicyType: "ALL_CATALOG" | "CATEGORY_SET" | "CONTENT_SET" | null;
+  priceTzs: number;
+  currency: "TZS";
+  planName: string;
+  planCode: string;
+  durationValue: number;
+  durationUnit: "HOUR" | "DAY";
+  downloadLimit: number | null;
+  downloadLimitType: string | null;
+  deviceLimit: number | null;
+  concurrentStreamLimit: number | null;
+  startsAt: string;
+  endsAt: string | null;
+}
+
 @Injectable()
 export class CommercialRepository {
 
@@ -120,6 +152,126 @@ export class CommercialRepository {
 
   async listOffers(client: DatabaseClient): Promise<OfferRecord[]> {
     return await client.select().from(offersTable).orderBy(offersTable.createdAt);
+  }
+
+  async listActiveCustomerOffers(
+    client: DatabaseClient,
+    filters: CustomerOfferQueryFilters = {},
+  ): Promise<CustomerOfferView[]> {
+    const conditions = [
+      sql`o.status = 'active'`,
+      sql`o.starts_at <= transaction_timestamp()`,
+      sql`(o.ends_at IS NULL OR o.ends_at > transaction_timestamp())`,
+    ];
+
+    if (filters.targetKind) {
+      conditions.push(sql`o.target_kind = ${filters.targetKind}::commercial_target_kind`);
+    }
+
+    if (filters.contentId) {
+      conditions.push(
+        sql`(
+          o.target_movie_content_id = ${filters.contentId}::uuid
+          OR o.target_series_content_id = ${filters.contentId}::uuid
+          OR o.target_season_id IN (
+            SELECT s.id FROM seasons s WHERE s.series_id = ${filters.contentId}::uuid
+          )
+          OR o.target_episode_id IN (
+            SELECT ep.id
+            FROM episodes ep
+            INNER JOIN seasons s ON s.id = ep.season_id
+            WHERE s.series_id = ${filters.contentId}::uuid
+          )
+        )`,
+      );
+    }
+
+    if (filters.seasonId) {
+      conditions.push(sql`o.target_season_id = ${filters.seasonId}::uuid`);
+    }
+
+    if (filters.episodeId) {
+      conditions.push(sql`o.target_episode_id = ${filters.episodeId}::uuid`);
+    }
+
+    const whereClause = sql.join(conditions, sql` AND `);
+
+    const result = await client.execute<{
+      id: string;
+      code: string;
+      name: string;
+      target_kind: "MOVIE" | "SERIES" | "SEASON" | "EPISODE" | "CATALOG";
+      target_movie_content_id: string | null;
+      target_series_content_id: string | null;
+      target_season_id: string | null;
+      target_episode_id: string | null;
+      catalog_policy_type: "ALL_CATALOG" | "CATEGORY_SET" | "CONTENT_SET" | null;
+      price_tzs: number;
+      plan_name: string;
+      plan_code: string;
+      duration_value: number;
+      duration_unit: "HOUR" | "DAY";
+      download_limit: number | null;
+      download_limit_type: string | null;
+      device_limit: number | null;
+      concurrent_stream_limit: number | null;
+      starts_at: Date | string;
+      ends_at: Date | string | null;
+    }>(sql`
+      SELECT
+        o.id,
+        o.code,
+        o.name,
+        o.target_kind,
+        o.target_movie_content_id,
+        o.target_series_content_id,
+        o.target_season_id,
+        o.target_episode_id,
+        o.catalog_policy_type,
+        o.price_tzs,
+        ap.name AS plan_name,
+        ap.code AS plan_code,
+        pv.duration_value,
+        pv.duration_unit,
+        pv.download_limit,
+        pv.download_limit_type,
+        pv.device_limit,
+        pv.concurrent_stream_limit,
+        o.starts_at,
+        o.ends_at
+      FROM offers o
+      INNER JOIN plan_versions pv ON pv.id = o.plan_version_id
+      INNER JOIN access_plans ap ON ap.id = pv.access_plan_id
+      WHERE ${whereClause}
+      ORDER BY o.price_tzs ASC, pv.duration_value ASC, o.id ASC
+    `);
+
+    const rows = result.rows ?? [];
+    return rows.map((row) => ({
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      status: "active" as const,
+      targetKind: row.target_kind,
+      targetMovieContentId: row.target_movie_content_id,
+      targetSeriesContentId: row.target_series_content_id,
+      targetSeasonId: row.target_season_id,
+      targetEpisodeId: row.target_episode_id,
+      catalogPolicyType: row.catalog_policy_type,
+      priceTzs: Number(row.price_tzs),
+      currency: "TZS" as const,
+      planName: row.plan_name,
+      planCode: row.plan_code,
+      durationValue: Number(row.duration_value),
+      durationUnit: row.duration_unit,
+      downloadLimit: row.download_limit !== null ? Number(row.download_limit) : null,
+      downloadLimitType: row.download_limit_type,
+      deviceLimit: row.device_limit !== null ? Number(row.device_limit) : null,
+      concurrentStreamLimit:
+        row.concurrent_stream_limit !== null ? Number(row.concurrent_stream_limit) : null,
+      startsAt: new Date(row.starts_at).toISOString(),
+      endsAt: row.ends_at ? new Date(row.ends_at).toISOString() : null,
+    }));
   }
 
   async insertOffer(client: DatabaseClient, values: NewOfferRecord): Promise<OfferRecord> {

@@ -44,6 +44,29 @@ export class TaxonomyService {
     private readonly audit: AuditService,
   ) {}
 
+  async listAllTaxonomies(): Promise<{
+    categories: CategoryRecord[];
+    countries: CountryRecord[];
+    voiceArtists: DjVoiceArtistRecord[];
+  }> {
+    const [categories, countries, voiceArtists] = await Promise.all([
+      this.db
+        .select()
+        .from(categoriesTable)
+        .orderBy(categoriesTable.displayOrder, categoriesTable.name),
+      this.db
+        .select()
+        .from(countriesTable)
+        .orderBy(countriesTable.name),
+      this.db
+        .select()
+        .from(djVoiceArtistsTable)
+        .orderBy(djVoiceArtistsTable.stageName),
+    ]);
+
+    return { categories, countries, voiceArtists };
+  }
+
   // =========================================================================
   // CATEGORIES
   // =========================================================================

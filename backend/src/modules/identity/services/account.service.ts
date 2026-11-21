@@ -5,11 +5,13 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { DRIZZLE_DATABASE } from "../../../infrastructure/database/database.tokens.js";
 import type { ApplicationDatabase } from "../../../infrastructure/database/database.module.js";
 import { usersTable, type UserRecord } from "../../../infrastructure/database/schemas/users.schema.js";
 import { userCapabilitiesTable } from "../../../infrastructure/database/schemas/capabilities.schema.js";
+import { devicesTable } from "../../../infrastructure/database/schemas/devices.schema.js";
+import { sessionsTable } from "../../../infrastructure/database/schemas/sessions.schema.js";
 import { SessionService } from "./session.service.js";
 import { AuditService } from "../../audit/audit.service.js";
 import { sanitizeUser, type SafeUser } from "./auth.service.js";
@@ -27,6 +29,42 @@ export const VALID_CAPABILITIES = [
 ] as const;
 
 export type StaffCapability = (typeof VALID_CAPABILITIES)[number];
+
+export interface AdminUserListQuery {
+  role?: "customer" | "media_team" | "admin";
+  status?: "active" | "pending_verification" | "suspended" | "deactivated";
+  search?: string;
+  limit?: number;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  email: string;
+  role: string;
+  status: string;
+  emailVerifiedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  capabilities: string[];
+  devices: {
+    id: string;
+    deviceName: string;
+    deviceType: string;
+    lastUsedAt: string;
+  }[];
+  ordersCount: number;
+  paidOrdersCount: number;
+  totalSpentTzs: number;
+  hasActiveCatalogPass: boolean;
+}
+
+const VALID_ROLES = new Set(["customer", "media_team", "admin"]);
+const VALID_STATUSES = new Set([
+  "active",
+  "pending_verification",
+  "suspended",
+  "deactivated",
+]);
 
 @Injectable()
 export class AccountService {
@@ -277,5 +315,223 @@ export class AccountService {
       .where(eq(userCapabilitiesTable.userId, userId));
 
     return records.map((r) => r.capability);
+  }
+
+  /**
+   * Admin-only paginated list of sanitized users enriched with live capabilities,
+   * devices, commercial spend aggregates, and active catalog pass status.
+   */
+  async listUsers(query: AdminUserListQuery = {}): Promise<AdminUserSummary[]> {
+    const conditions = [sql`TRUE`];
+
+    if (query.role) {
+      if (!VALID_ROLES.has(query.role)) {
+        throw new BadRequestException("role must be customer, media_team, or admin.");
+      }
+      conditions.push(sql`u.role = ${query.role}`);
+    }
+
+    if (query.status) {
+      if (!VALID_STATUSES.has(query.status)) {
+        throw new BadRequestException(
+          "status must be active, pending_verification, suspended, or deactivated.",
+        );
+      }
+      conditions.push(sql`u.status = ${query.status}`);
+    }
+
+    if (query.search && query.search.trim().length > 0) {
+      const pattern = `%${query.search.trim()}%`;
+      conditions.push(sql`u.email ILIKE ${pattern}`);
+    }
+
+    const limit = Math.min(Math.max(Number(query.limit ?? 100) || 100, 1), 200);
+    const whereClause = sql.join(conditions, sql` AND `);
+
+    const usersRes = await this.db.execute<{
+      id: string;
+      email: string;
+      role: string;
+      status: string;
+      email_verified_at: Date | string | null;
+      created_at: Date | string;
+      updated_at: Date | string;
+    }>(sql`
+      SELECT u.id, u.email, u.role, u.status, u.email_verified_at, u.created_at, u.updated_at
+      FROM users u
+      WHERE ${whereClause}
+      ORDER BY u.created_at DESC, u.id DESC
+      LIMIT ${limit}
+    `);
+
+    const userRows = usersRes.rows ?? [];
+    if (userRows.length === 0) {
+      return [];
+    }
+
+    const userIdParams = sql.join(
+      userRows.map((u) => sql`${u.id}::uuid`),
+      sql`, `,
+    );
+
+    const [capsRes, devicesRes, orderStatsRes, activeVipRes] = await Promise.all([
+      this.db.execute<{ user_id: string; capability: string }>(sql`
+        SELECT user_id, capability
+        FROM user_capabilities
+        WHERE user_id IN (${userIdParams})
+      `),
+      this.db.execute<{
+        id: string;
+        user_id: string;
+        device_name: string;
+        device_type: string;
+        last_used_at: Date | string;
+      }>(sql`
+        SELECT id, user_id, device_name, device_type, last_used_at
+        FROM devices
+        WHERE user_id IN (${userIdParams})
+        ORDER BY last_used_at DESC
+      `),
+      this.db.execute<{
+        customer_id: string;
+        orders_count: number;
+        paid_orders_count: number;
+        total_spent_tzs: number;
+      }>(sql`
+        SELECT
+          customer_id,
+          COUNT(*)::int AS orders_count,
+          COUNT(*) FILTER (WHERE status = 'PAID')::int AS paid_orders_count,
+          COALESCE(SUM(amount_tzs) FILTER (WHERE status = 'PAID'), 0)::int AS total_spent_tzs
+        FROM orders
+        WHERE customer_id IN (${userIdParams})
+        GROUP BY customer_id
+      `),
+      this.db.execute<{ customer_id: string }>(sql`
+        SELECT DISTINCT e.customer_id
+        FROM catalog_grants cg
+        INNER JOIN entitlements e ON e.id = cg.entitlement_id
+        WHERE e.customer_id IN (${userIdParams})
+          AND e.status = 'ACTIVE'
+          AND cg.valid_from <= transaction_timestamp()
+          AND cg.valid_until > transaction_timestamp()
+          AND NOT EXISTS (
+            SELECT 1 FROM catalog_grant_revocations cgr
+            WHERE cgr.order_id = cg.order_id
+          )
+      `),
+    ]);
+
+    const capsByUser = new Map<string, string[]>();
+    for (const c of capsRes.rows ?? []) {
+      const list = capsByUser.get(c.user_id) ?? [];
+      list.push(c.capability);
+      capsByUser.set(c.user_id, list);
+    }
+
+    const devicesByUser = new Map<
+      string,
+      { id: string; deviceName: string; deviceType: string; lastUsedAt: string }[]
+    >();
+    for (const d of devicesRes.rows ?? []) {
+      const list = devicesByUser.get(d.user_id) ?? [];
+      list.push({
+        id: d.id,
+        deviceName: d.device_name,
+        deviceType: d.device_type,
+        lastUsedAt: new Date(d.last_used_at).toISOString(),
+      });
+      devicesByUser.set(d.user_id, list);
+    }
+
+    const orderStatsByUser = new Map(
+      (orderStatsRes.rows ?? []).map((o) => [o.customer_id, o]),
+    );
+    const vipUsers = new Set((activeVipRes.rows ?? []).map((r) => r.customer_id));
+
+    return userRows.map((u) => {
+      const stats = orderStatsByUser.get(u.id);
+      return {
+        id: u.id,
+        email: u.email,
+        role: u.role,
+        status: u.status,
+        emailVerifiedAt: u.email_verified_at
+          ? new Date(u.email_verified_at).toISOString()
+          : null,
+        createdAt: new Date(u.created_at).toISOString(),
+        updatedAt: new Date(u.updated_at).toISOString(),
+        capabilities: capsByUser.get(u.id) ?? [],
+        devices: devicesByUser.get(u.id) ?? [],
+        ordersCount: Number(stats?.orders_count ?? 0),
+        paidOrdersCount: Number(stats?.paid_orders_count ?? 0),
+        totalSpentTzs: Number(stats?.total_spent_tzs ?? 0),
+        hasActiveCatalogPass: vipUsers.has(u.id),
+      };
+    });
+  }
+
+  /**
+   * Admin-only device revocation: revokes sessions tied to the device, removes the device,
+   * and records a fail-closed audit event.
+   */
+  async revokeUserDevice(
+    adminId: string,
+    targetUserId: string,
+    deviceId: string,
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const [device] = await tx
+        .select()
+        .from(devicesTable)
+        .where(
+          and(
+            eq(devicesTable.id, deviceId),
+            eq(devicesTable.userId, targetUserId),
+          ),
+        )
+        .limit(1);
+
+      if (!device) {
+        throw new NotFoundException("Device not found for user");
+      }
+
+      const now = new Date();
+      await tx
+        .update(sessionsTable)
+        .set({
+          revokedAt: now,
+          revokedReason: "admin_device_revoked",
+        })
+        .where(
+          and(
+            eq(sessionsTable.userId, targetUserId),
+            eq(sessionsTable.deviceId, deviceId),
+          ),
+        );
+
+      await tx
+        .delete(devicesTable)
+        .where(
+          and(
+            eq(devicesTable.id, deviceId),
+            eq(devicesTable.userId, targetUserId),
+          ),
+        );
+
+      await this.audit.recordEvent({
+        tx,
+        actorId: adminId,
+        action: "admin.device_revoked",
+        resourceType: "device",
+        resourceId: deviceId,
+        metadata: {
+          targetUserId,
+          deviceName: device.deviceName,
+          deviceType: device.deviceType,
+        },
+        failClosed: true,
+      });
+    });
   }
 }

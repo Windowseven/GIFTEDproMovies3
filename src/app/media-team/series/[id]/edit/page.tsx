@@ -28,11 +28,7 @@ import {
 import { mediaTeamRepository } from '@/lib/repositories/mediaTeamRepository';
 import { adminRepository } from '@/lib/repositories/adminRepository';
 import { useAuth } from '@/context/AuthContext';
-import {
-  mockAvailableCategories,
-  mockAvailableCountries,
-  mockAvailableDjs,
-} from '@/data/mock/mediaTeamData';
+import { useStaffTaxonomies } from '@/hooks/useStaffTaxonomies';
 import {
   SeriesContentItem,
   SeasonItem,
@@ -57,6 +53,7 @@ export default function MediaTeamEditSeriesPage() {
 
   const [series, setSeries] = useState<SeriesContentItem | null>(null);
   const { role } = useAuth();
+  const { availableCategories, availableCountries, availableDjs } = useStaffTaxonomies();
   const [currentStep, setCurrentStep] = useState(1);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -125,7 +122,7 @@ export default function MediaTeamEditSeriesPage() {
           if (data.seasons?.[0]?.episodes?.[0]) {
             setExpandedEpId(data.seasons[0].episodes[0].id);
             if (data.seasons[0].episodes[0].djName) {
-              const matchedDj = mockAvailableDjs.find(
+              const matchedDj = availableDjs.find(
                 d => d.name.toLowerCase() === data.seasons[0].episodes[0].djName?.toLowerCase()
               );
               if (matchedDj) {
@@ -142,33 +139,36 @@ export default function MediaTeamEditSeriesPage() {
     };
 
     if (seriesId) {
-      fetchSeries();
+      void fetchSeries();
     }
 
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       const stepParam = urlParams.get('step');
       const tabParam = urlParams.get('tab');
-      if (stepParam) {
-        const parsed = parseInt(stepParam, 10);
-        if (parsed >= 1 && parsed <= 6) setCurrentStep(parsed);
-      } else if (tabParam) {
-        const tabMap: Record<string, number> = {
-          metadata: 1,
-          artwork: 2,
-          taxonomies: 3,
-          djs: 4,
-          episodes: 5,
-          media: 5,
-          checklist: 6,
-        };
-        if (tabMap[tabParam]) setCurrentStep(tabMap[tabParam]);
-      }
+      const timer = setTimeout(() => {
+        if (stepParam) {
+          const parsed = parseInt(stepParam, 10);
+          if (parsed >= 1 && parsed <= 6) setCurrentStep(parsed);
+        } else if (tabParam) {
+          const tabMap: Record<string, number> = {
+            metadata: 1,
+            artwork: 2,
+            taxonomies: 3,
+            djs: 4,
+            episodes: 5,
+            media: 5,
+            checklist: 6,
+          };
+          if (tabMap[tabParam]) setCurrentStep(tabMap[tabParam]);
+        }
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [seriesId]);
 
   // DJ Helper
-  const currentDj = mockAvailableDjs.find(d => d.id === selectedDjId) || mockAvailableDjs[0];
+  const currentDj = availableDjs.find(d => d.id === selectedDjId) || availableDjs[0] || { id: '', name: 'Unassigned', stageName: 'Unassigned', dialect: '', tier: 'Approved', activeTitlesCount: 0 };
 
   // Season & Episode Operations
   const handleAddSeason = () => {
@@ -691,7 +691,7 @@ export default function MediaTeamEditSeriesPage() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {mockAvailableCategories.map(cat => {
+                {availableCategories.map(cat => {
                   const isSelected = selectedCategories.includes(cat);
                   return (
                     <button
@@ -727,7 +727,7 @@ export default function MediaTeamEditSeriesPage() {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {mockAvailableCountries.map(country => {
+                {availableCountries.map(country => {
                   const isSelected = selectedCountries.includes(country);
                   const flagMap: Record<string, string> = {
                     'Tanzania': '🇹🇿',
@@ -789,7 +789,7 @@ export default function MediaTeamEditSeriesPage() {
 
             {/* DJ Selector Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-              {mockAvailableDjs.map((dj) => {
+              {availableDjs.map((dj) => {
                 const isSelected = selectedDjId === dj.id;
                 return (
                   <button
@@ -1066,7 +1066,7 @@ export default function MediaTeamEditSeriesPage() {
                                   }}
                                   className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
                                 >
-                                  {mockAvailableDjs.map(d => (
+                                  {availableDjs.map(d => (
                                     <option key={d.id} value={d.name}>
                                       {d.name} ({d.dialect.split(' ')[0]})
                                     </option>

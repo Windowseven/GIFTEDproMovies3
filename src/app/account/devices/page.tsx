@@ -43,11 +43,14 @@ export default function DeviceManagementPage() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchDevices();
-    } else if (!isAuthLoading) {
-      setIsLoading(false);
-    }
+    const timer = setTimeout(() => {
+      if (isAuthenticated) {
+        void fetchDevices();
+      } else if (!isAuthLoading) {
+        setIsLoading(false);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [isAuthenticated, isAuthLoading, fetchDevices]);
 
   const handleConfirmRemove = async () => {

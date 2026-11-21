@@ -66,11 +66,14 @@ export default function CustomerLibraryPage() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchLibraryData();
-    } else if (!isAuthLoading) {
-      setIsLoading(false);
-    }
+    const timer = setTimeout(() => {
+      if (isAuthenticated) {
+        void fetchLibraryData();
+      } else if (!isAuthLoading) {
+        setIsLoading(false);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [isAuthenticated, isAuthLoading, fetchLibraryData]);
 
   const handleAuthorizeAndDownload = async (license: DownloadLicenseItem) => {

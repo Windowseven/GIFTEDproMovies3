@@ -46,7 +46,10 @@ export default function MediaTeamAssetsPage() {
   };
 
   useEffect(() => {
-    loadAssets();
+    const timer = setTimeout(() => {
+      void loadAssets();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const filteredAssets = useMemo(() => {

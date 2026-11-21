@@ -65,15 +65,18 @@ export default function AdminMoviesPage() {
   };
 
   useEffect(() => {
-    loadMovies();
-    adminRepository.isPublishingApprovalRequired().then(setPublishingRequiresApproval);
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const urlStatus = params.get("status");
-      if (urlStatus) {
-        setStatusFilter(urlStatus);
+    const timer = setTimeout(() => {
+      void loadMovies();
+      void adminRepository.isPublishingApprovalRequired().then(setPublishingRequiresApproval);
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const urlStatus = params.get("status");
+        if (urlStatus) {
+          setStatusFilter(urlStatus);
+        }
       }
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const pendingCount = useMemo(() => movies.filter(m => m.status === "pending_review").length, [movies]);
@@ -81,9 +84,13 @@ export default function AdminMoviesPage() {
   const draftCount = useMemo(() => movies.filter(m => m.status === "draft").length, [movies]);
 
   const handleApproveMovie = async (movie: AdminMovie) => {
-    await adminRepository.updateMovie(movie.id, { status: "published" });
-    showToast(`"${movie.title}" has been approved and published live to viewers!`);
-    loadMovies();
+    try {
+      await adminRepository.updateMovie(movie.id, { status: "published" });
+      showToast(`"${movie.title}" has been approved and published live to viewers!`);
+      await loadMovies();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to publish movie.");
+    }
   };
 
   const filteredMovies = useMemo(() => {

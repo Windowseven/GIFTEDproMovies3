@@ -36,8 +36,10 @@ export class CustomerAccessController {
   async checkAccess(
     @Param("contentId", new ParseUUIDPipe({ version: "4" })) contentId: string,
     @CurrentUser("id") customerId: string,
-    @Query("seasonId") seasonId?: string,
-    @Query("episodeId") episodeId?: string,
+    @Query("seasonId", new ParseUUIDPipe({ version: "4", optional: true }))
+    seasonId?: string,
+    @Query("episodeId", new ParseUUIDPipe({ version: "4", optional: true }))
+    episodeId?: string,
   ): Promise<AccessDecision> {
     return await this.accessService.canAccess(customerId, {
       contentId,

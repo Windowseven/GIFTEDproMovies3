@@ -135,7 +135,7 @@ test("PC-01: Anonymous call without session cookie is rejected with 401 Unauthor
   assert.equal(res.statusCode, 401);
   const body = JSON.parse(res.payload);
   assert.equal(body.success, false);
-  assert.equal(body.error.code, "REQUEST_REJECTED");
+  assert.equal(body.error.code, "UNAUTHORIZED");
 });
 
 test("PC-02: Incorrect current password returns 401 and records failure audit event", async () => {
@@ -463,7 +463,7 @@ test("PC-09: CSRF Defense-in-depth: untrusted Origin header is rejected with 403
   assert.equal(res.statusCode, 403);
   const body = JSON.parse(res.payload);
   assert.equal(body.success, false);
-  assert.equal(body.error.code, "REQUEST_REJECTED");
+  assert.equal(body.error.code, "FORBIDDEN");
 });
 
 test("PC-10: Failure-audit resilience: incorrect password attempt returns 401 even if audit write fails", async () => {
@@ -501,7 +501,7 @@ test("PC-10: Failure-audit resilience: incorrect password attempt returns 401 ev
     assert.equal(res.statusCode, 401);
     const body = JSON.parse(res.payload);
     assert.equal(body.success, false);
-    assert.equal(body.error.code, "REQUEST_REJECTED");
+    assert.equal(body.error.code, "UNAUTHORIZED");
     assert.ok(body.error.message.includes("Invalid current password"));
 
     // 2. Must not expose passwords, session tokens, or internal database exception details in response

@@ -40,6 +40,10 @@ export interface EnvironmentConfig {
   readonly paymentReconciliationPollIntervalMs?: number;
   readonly paymentReconciliationBatchSize?: number;
   readonly paymentReconciliationStaleThresholdMinutes?: number;
+  readonly fulfillmentWorkerEnabled?: boolean;
+  readonly fulfillmentWorkerPollIntervalMs?: number;
+  readonly fulfillmentWorkerBatchSize?: number;
+  readonly fulfillmentWorkerMaxAttempts?: number;
   readonly playbackSigningSecret?: string;
   readonly playbackSigningKeyId?: string;
   readonly playbackTokenTtlSeconds?: number;
@@ -604,6 +608,33 @@ export function loadEnvironment(
 
   const r2Config = parseR2Configuration(env);
 
+  const transcodeWebhookSecret =
+    env.TRANSCODE_WEBHOOK_SECRET?.trim() ||
+    (rawEnvironment !== "production"
+      ? "test-transcode-webhook-secret-32-chars-min"
+      : undefined);
+
+  const playbackSigningSecret =
+    env.PLAYBACK_SIGNING_SECRET?.trim() ||
+    (rawEnvironment === "production"
+      ? undefined
+      : "dev-playback-signing-secret-minimum-32-chars-long");
+
+  if (rawEnvironment === "production") {
+    if (!playbackSigningSecret || playbackSigningSecret.length < 32) {
+      throw new InvalidEnvironmentError(
+        "PLAYBACK_SIGNING_SECRET",
+        "is required in production and must be at least 32 characters long",
+      );
+    }
+    if (!transcodeWebhookSecret || transcodeWebhookSecret.length < 32) {
+      throw new InvalidEnvironmentError(
+        "TRANSCODE_WEBHOOK_SECRET",
+        "is required in production and must be at least 32 characters long",
+      );
+    }
+  }
+
   return {
     appEnvironment: rawEnvironment,
     port: parseInteger(env, "PORT", 8000, 1, 65_535),
@@ -682,15 +713,11 @@ export function loadEnvironment(
     clickPesaApiKey: env.CLICKPESA_API_KEY?.trim() || undefined,
     clickPesaWebhookSecret: env.CLICKPESA_WEBHOOK_SECRET?.trim() || undefined,
     clickPesaBaseUrl: env.CLICKPESA_BASE_URL?.trim() || undefined,
-    transcodeWebhookSecret:
-      env.TRANSCODE_WEBHOOK_SECRET?.trim() ||
-      (rawEnvironment !== "production"
-        ? "test-transcode-webhook-secret-32-chars-min"
-        : undefined),
+    transcodeWebhookSecret,
     paymentReconciliationWorkerEnabled: parseBoolean(
       env,
       "PAYMENT_RECONCILIATION_WORKER_ENABLED",
-      false,
+      rawEnvironment === "production",
     ),
     paymentReconciliationPollIntervalMs: parseInteger(
       env,
@@ -713,11 +740,33 @@ export function loadEnvironment(
       1,
       1440,
     ),
-    playbackSigningSecret:
-      env.PLAYBACK_SIGNING_SECRET?.trim() ||
-      (rawEnvironment === "production"
-        ? undefined
-        : "dev-playback-signing-secret-minimum-32-chars-long"),
+    fulfillmentWorkerEnabled: parseBoolean(
+      env,
+      "FULFILLMENT_WORKER_ENABLED",
+      rawEnvironment !== "test",
+    ),
+    fulfillmentWorkerPollIntervalMs: parseInteger(
+      env,
+      "FULFILLMENT_WORKER_POLL_INTERVAL_MS",
+      2000,
+      100,
+      60_000,
+    ),
+    fulfillmentWorkerBatchSize: parseInteger(
+      env,
+      "FULFILLMENT_WORKER_BATCH_SIZE",
+      10,
+      1,
+      100,
+    ),
+    fulfillmentWorkerMaxAttempts: parseInteger(
+      env,
+      "FULFILLMENT_WORKER_MAX_ATTEMPTS",
+      3,
+      1,
+      20,
+    ),
+    playbackSigningSecret,
     playbackSigningKeyId: env.PLAYBACK_SIGNING_KEY_ID?.trim() || "k1",
     playbackTokenTtlSeconds: parseInteger(
       env,

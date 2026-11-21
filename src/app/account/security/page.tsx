@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
+import { DangerZone } from '@/components/customer/DangerZone';
 import { authApi } from '@/lib/api/authApi';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -15,7 +16,6 @@ import {
   Lock,
   Eye,
   EyeOff,
-  UserX,
   ArrowLeft,
   Smartphone,
 } from 'lucide-react';
@@ -298,36 +298,7 @@ export default function AccountSecurityPage() {
             </section>
 
             {/* Danger Zone: GDPR & Tanzania PDPA 2022 Data Erasure */}
-            <section className="p-6 sm:p-8 rounded-3xl bg-[#111318] border border-red-950/60 space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-red-950/40 border border-red-500/40 text-red-400">
-                  <UserX className="w-5 h-5" />
-                </div>
-                <div className="space-y-1">
-                  <h2 className="text-base font-bold text-red-400">Danger Zone: Account Deletion &amp; Data Erasure</h2>
-                  <p className="text-xs text-gray-400 leading-relaxed max-w-2xl">
-                    Under Tanzania Personal Data Protection Act 2022 and GDPR Article 17, you have the right to request deletion of your account and personal identifiers.
-                    Financial transaction ledgers and mobile money audit trails are retained for 7 years pursuant to statutory tax and anti-fraud regulations.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/account-deletion"
-                  className="px-5 py-2.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-500/50 text-red-300 font-mono text-xs font-bold transition-colors inline-flex items-center gap-2"
-                >
-                  <UserX className="w-4 h-4" />
-                  Request Account Deletion &amp; Erasure →
-                </Link>
-                <Link
-                  href="/privacy"
-                  className="text-xs text-gray-400 hover:text-white underline font-mono"
-                >
-                  Review Privacy Policy
-                </Link>
-              </div>
-            </section>
+            <DangerZone />
           </div>
         )}
       </main>

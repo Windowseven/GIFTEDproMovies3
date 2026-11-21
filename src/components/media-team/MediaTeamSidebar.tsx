@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -35,17 +35,22 @@ interface MediaTeamSidebarProps {
   onOpenUploadModal?: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export const MediaTeamSidebar: React.FC<MediaTeamSidebarProps> = ({
   onCloseMobileMenu,
   onOpenUploadModal,
 }) => {
   const pathname = usePathname();
   const { user, logout } = useAuth();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [movieCount, setMovieCount] = useState<number | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     let isMounted = true;
     catalogApi.listTitles({ limit: 100 }).then((res) => {
       if (isMounted && res?.items) {

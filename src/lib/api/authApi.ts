@@ -80,4 +80,15 @@ export const authApi = {
       body: { currentPassword, newPassword },
     });
   },
+
+  async deleteAccount(payload: {
+    confirmationText: string;
+    currentPassword?: string;
+    confirmEmail?: string;
+  }): Promise<{ message: string }> {
+    return apiFetch<{ message: string }>('/auth/delete-account', {
+      method: 'POST',
+      body: payload,
+    });
+  },
 };

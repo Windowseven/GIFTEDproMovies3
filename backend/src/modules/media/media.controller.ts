@@ -9,8 +9,10 @@ import {
   ParseUUIDPipe,
   Post,
   Query,
+  Req,
   UseGuards,
 } from "@nestjs/common";
+import type { RawBodyFastifyRequest } from "../../http/configure-http-application.js";
 import { CurrentUser, Public, RequireCapability, Roles } from "../identity/decorators/index.js";
 import { SessionAuthGuard } from "../identity/guards/session-auth.guard.js";
 import { RolesGuard } from "../identity/guards/roles.guard.js";
@@ -62,10 +64,16 @@ export class MediaController {
   @HttpCode(HttpStatus.OK)
   async handleTranscodeWebhook(
     @Body() dto: TranscodeWebhookDto,
-    @Headers("x-transcode-signature") signatureHeader?: string,
-    @Headers("x-transcode-secret") secretHeader?: string,
+    @Headers("x-transcode-signature") signatureHeader: string | undefined,
+    @Headers("x-transcode-secret") secretHeader: string | undefined,
+    @Req() req: RawBodyFastifyRequest,
   ): Promise<{ success: boolean; status: string }> {
-    return this.mediaService.processTranscodeWebhook(dto, signatureHeader, secretHeader);
+    return this.mediaService.processTranscodeWebhook(
+      dto,
+      signatureHeader,
+      secretHeader,
+      req.rawBody,
+    );
   }
 
   @Post("playback/authorize")

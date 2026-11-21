@@ -2,18 +2,44 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { PasswordField } from './PasswordField';
 
 export function ResetPasswordForm() {
   const { resetPassword } = useAuth();
+  const searchParams = useSearchParams();
+  const token = searchParams.get('token')?.trim() || '';
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  if (!token && !isSuccess) {
+    return (
+      <div className="space-y-6 text-center animate-fadeIn">
+        <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-base font-bold text-white">Reset Link Incomplete</h2>
+          <p className="text-xs text-[#A6A8B0] leading-relaxed">
+            This password reset page requires a valid token from your reset email. Request a new password reset link below.
+          </p>
+        </div>
+        <Link
+          href="/forgot-password"
+          className="w-full py-3 px-4 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#E50914]/25 flex items-center justify-center gap-2"
+        >
+          <span>Request New Reset Link</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,8 +49,12 @@ export function ResetPasswordForm() {
       setError('New password is required.');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long.');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+      setError('Password must contain at least one uppercase letter, one lowercase letter, and one number.');
       return;
     }
     if (password !== confirmPassword) {
@@ -33,13 +63,13 @@ export function ResetPasswordForm() {
     }
 
     setIsSubmitting(true);
-    const res = await resetPassword({ password, confirmPassword });
+    const res = await resetPassword({ token, password, confirmPassword });
     setIsSubmitting(false);
 
     if (res.success) {
       setIsSuccess(true);
     } else {
-      setError(res.error || 'Failed to reset password. Please try again.');
+      setError(res.error || 'Failed to reset password. Please request a fresh link and try again.');
     }
   };
 
@@ -53,7 +83,7 @@ export function ResetPasswordForm() {
         <div className="space-y-2">
           <h2 className="text-base font-bold text-white">Password Updated</h2>
           <p className="text-xs text-[#A6A8B0] leading-relaxed">
-            Your password has been changed successfully. You can now use your new password to sign in.
+            Your password has been changed successfully and all prior sessions were signed out. You can now use your new password to sign in.
           </p>
         </div>
 
@@ -84,7 +114,7 @@ export function ResetPasswordForm() {
           id="new-password"
           name="newPassword"
           label="New Password"
-          placeholder="At least 6 characters"
+          placeholder="Min 8 chars (upper, lower, number)"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           disabled={isSubmitting}

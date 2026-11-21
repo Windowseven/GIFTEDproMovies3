@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   TrendingUp,
   Flame,
@@ -43,7 +43,7 @@ export default function AdminTrendingPage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     const [trend, mov, ser] = await Promise.all([
       adminRepository.getTrendingItems(),
       adminRepository.getMovies(),
@@ -52,10 +52,24 @@ export default function AdminTrendingPage() {
     setItems(trend);
     setMovies(mov);
     setSeriesList(ser);
-  };
+  }, []);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    void (async () => {
+      const [trend, mov, ser] = await Promise.all([
+        adminRepository.getTrendingItems(),
+        adminRepository.getMovies(),
+        adminRepository.getSeries(),
+      ]);
+      if (!active) return;
+      setItems(trend);
+      setMovies(mov);
+      setSeriesList(ser);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Filtered Trending List
@@ -89,28 +103,44 @@ export default function AdminTrendingPage() {
 
   // Handlers
   const handleToggleManual = async (id: string) => {
-    await adminRepository.toggleManualTrending(id);
-    showToast("Promotion status updated.");
-    loadData();
+    try {
+      await adminRepository.toggleManualTrending(id);
+      showToast("Promotion status updated.");
+      await loadData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
+    }
   };
 
   const handlePinToTop = async (id: string, title: string) => {
-    await adminRepository.pinTrendingToTop(id);
-    showToast(`"${title}" pinned to Rank #1.`);
-    loadData();
+    try {
+      await adminRepository.pinTrendingToTop(id);
+      showToast(`"${title}" pinned to Rank #1.`);
+      await loadData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
+    }
   };
 
   const handleMove = async (id: string, direction: "up" | "down") => {
-    await adminRepository.moveTrendingItem(id, direction);
-    showToast("Rank position updated.");
-    loadData();
+    try {
+      await adminRepository.moveTrendingItem(id, direction);
+      showToast("Rank position updated.");
+      await loadData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
+    }
   };
 
   const handleRemove = async (id: string, title: string) => {
     if (confirm(`Remove "${title}" from the Top 10 Trending list?`)) {
-      await adminRepository.removeTrendingItem(id);
-      showToast(`"${title}" removed from Trending.`);
-      loadData();
+      try {
+        await adminRepository.removeTrendingItem(id);
+        showToast(`"${title}" removed from Trending.`);
+        await loadData();
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
+      }
     }
   };
 
@@ -142,22 +172,27 @@ export default function AdminTrendingPage() {
       }
     }
 
-    await adminRepository.addTrendingItem({
-      contentId: selectedContent.id,
-      contentType: modalContentType,
-      title: selectedContent.title,
-      posterUrl: selectedContent.posterUrl,
-      category:
-        modalContentType === "movie"
-          ? (selectedContent as AdminMovie).genres?.[0] || "Action"
-          : (selectedContent as AdminSeries).genres?.[0] || "Drama",
-    });
+    try {
+      await adminRepository.addTrendingItem({
+        contentId: selectedContent.id,
+        contentType: modalContentType,
+        title: selectedContent.title,
+        posterUrl: selectedContent.posterUrl,
+        category:
+          modalContentType === "movie"
+            ? (selectedContent as AdminMovie).genres?.[0] || "Action"
+            : (selectedContent as AdminSeries).genres?.[0] || "Drama",
+      });
 
-    setIsModalOpen(false);
-    setSelectedContent(null);
-    setModalSearchQuery("");
-    showToast(`"${selectedContent.title}" added to Trending Top 10!`);
-    loadData();
+      setIsModalOpen(false);
+      setSelectedContent(null);
+      setModalSearchQuery("");
+      showToast(`"${selectedContent.title}" added to Trending Top 10!`);
+      await loadData();
+    } catch (err) {
+      setIsModalOpen(false);
+      showToast(err instanceof Error ? err.message : "Manual trending editing is deferred beyond V1.");
+    }
   };
 
   return (

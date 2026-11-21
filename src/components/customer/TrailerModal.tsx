@@ -1,15 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
+import Link from 'next/link';
 import { useCustomer } from '@/context/CustomerContext';
-import { X, Play, Pause, Volume2, VolumeX, Maximize, Film } from 'lucide-react';
+import { X, Play, Film, ArrowRight } from 'lucide-react';
 
 export function TrailerModal() {
-  const { trailerModal, closeTrailer, openLipa } = useCustomer();
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(false);
+  const { trailerModal, closeTrailer } = useCustomer();
 
   if (!trailerModal.isOpen) return null;
+
+  const destinationHref = trailerModal.itemSlug
+    ? `/movies/${trailerModal.itemSlug}`
+    : '/movies';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-xl animate-billboard-fade">
@@ -42,64 +45,42 @@ export function TrailerModal() {
 
         {/* Video Canvas Area */}
         <div className="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
-          {/* Mock Cinematic Video Frame */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 z-10 pointer-events-none" />
-          
-          <div className="relative z-0 w-full h-full flex flex-col items-center justify-center bg-neutral-950">
-            <div className="w-20 h-20 rounded-full bg-[#E50914]/20 border border-[#E50914] flex items-center justify-center text-[#E50914] animate-pulse">
-              <Play className="w-10 h-10 fill-current translate-x-0.5" />
-            </div>
-            <p className="text-sm font-semibold text-white/90 mt-4 tracking-wide">
-              {trailerModal.title} — Official 4K Trailer
-            </p>
-            <p className="text-xs text-gray-500 font-mono mt-1">
-              Audio: Swahili DJ Commentary Edition (Sample)
-            </p>
-          </div>
-
-          {/* Player Controls Bar */}
-          <div className="absolute bottom-0 left-0 right-0 z-20 p-4 sm:p-6 bg-gradient-to-t from-black via-black/80 to-transparent flex flex-col gap-3">
-            {/* Scrubber line */}
-            <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden cursor-pointer">
-              <div className="w-1/3 h-full bg-[#E50914] rounded-full" />
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-gray-300">
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setIsPlaying((prev) => !prev)}
-                  className="p-1.5 rounded-lg hover:bg-white/10 text-white transition-colors"
-                >
-                  {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-                </button>
-                <button
-                  onClick={() => setIsMuted((prev) => !prev)}
-                  className="p-1.5 rounded-lg hover:bg-white/10 text-white transition-colors"
-                >
-                  {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-                </button>
-                <span className="font-mono text-[11px] text-gray-400">00:42 / 02:18</span>
+          {trailerModal.videoUrl ? (
+            <video
+              src={trailerModal.videoUrl}
+              controls
+              autoPlay
+              playsInline
+              className="w-full h-full object-contain bg-black"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center bg-neutral-950 px-6 text-center space-y-3">
+              <div className="w-16 h-16 rounded-full bg-[#E50914]/15 border border-[#E50914]/40 flex items-center justify-center text-[#E50914]">
+                <Play className="w-8 h-8 fill-current translate-x-0.5" />
               </div>
-
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => {
-                    closeTrailer();
-                    openLipa({
-                      itemTitle: trailerModal.title,
-                      itemType: 'movie',
-                      accessType: 'stream',
-                      amountTsh: 1500,
-                      durationLabel: '48 Hours Access',
-                    });
-                  }}
-                  className="px-4 py-1.5 rounded-full bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-xs shadow-md shadow-[#E50914]/30 transition-transform active:scale-95"
-                >
-                  Watch Full Movie
-                </button>
-              </div>
+              <p className="text-sm font-semibold text-white/90 tracking-wide">
+                {trailerModal.title}
+              </p>
+              <p className="text-xs text-gray-500 font-mono max-w-md">
+                Official video preview has not been uploaded for this title yet. Open the title page to inspect DJ commentary editions and offline download passes.
+              </p>
             </div>
-          </div>
+          )}
+        </div>
+
+        {/* Footer CTA Bar */}
+        <div className="px-6 py-4 bg-[#0E1015] border-t border-[#262932] flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs font-mono text-gray-400">
+            Sign in to view live TZS pricing and download passes.
+          </p>
+          <Link
+            href={destinationHref}
+            onClick={closeTrailer}
+            className="px-5 py-2 rounded-full bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-xs shadow-md shadow-[#E50914]/30 transition-transform active:scale-95 inline-flex items-center gap-1.5"
+          >
+            <span>View Title &amp; Passes</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
     </div>

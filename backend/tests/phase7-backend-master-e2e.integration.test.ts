@@ -148,15 +148,11 @@ test("Phase 7 Stage 2 Master Backend Completion & Integrated Security Suite", as
   process.env.DATABASE_URL = DATABASE_URL;
   process.env.APP_ENV = "test";
 
-  let app: NestFastifyApplication;
-  let moduleFixture: TestingModule;
-  let deviceService: DeviceService;
-
-  moduleFixture = await Test.createTestingModule({
+  const moduleFixture: TestingModule = await Test.createTestingModule({
     imports: [AppModule],
   }).compile();
 
-  app = moduleFixture.createNestApplication<NestFastifyApplication>(
+  const app: NestFastifyApplication = moduleFixture.createNestApplication<NestFastifyApplication>(
     new FastifyAdapter({
       disableRequestLogging: true,
       logController: new LogController({ disableRequestLogging: true }),
@@ -169,7 +165,7 @@ test("Phase 7 Stage 2 Master Backend Completion & Integrated Security Suite", as
   app.useGlobalFilters(new ApiExceptionFilter(fastifyInstance.log));
   await app.init();
 
-  deviceService = moduleFixture.get(DeviceService);
+  const deviceService: DeviceService = moduleFixture.get(DeviceService);
 
   const customerASession = await makeSessionCookie(pool, customerAId);
   const customerBSession = await makeSessionCookie(pool, customerBId);

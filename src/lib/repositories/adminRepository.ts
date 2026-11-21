@@ -6,6 +6,7 @@ import {
   TransactionRecord,
   AdminMovie,
   AdminSeries,
+  AdminEpisode,
   AdminCategory,
   AdminCountry,
   AdminDJ,
@@ -24,27 +25,298 @@ import {
   ContentAnalytics,
   CustomerStatus,
   ContentPublishStatus,
+  PaymentMethod,
+  PurchaseType,
   TelcoGateway,
   SystemPolicySettings,
   MasterPlatformControls,
   DJRoyaltyConfig,
   MediaAuditLog,
-} from "@/types/admin";
-import { catalogApi } from "@/lib/api/catalogApi";
-import { staffCatalogApi } from "@/lib/api/staffCatalogApi";
-import { adminApi, AccessPlanRecord, AuditEventItem } from "@/lib/api/adminApi";
-import { CustomerTitleCard, PublicTaxonomiesResponse } from "@/lib/api/types";
+} from '@/types/admin';
+import { catalogApi } from '@/lib/api/catalogApi';
+import {
+  staffCatalogApi,
+  type StaffCatalogItemRecord,
+} from '@/lib/api/staffCatalogApi';
+import {
+  adminApi,
+  type AccessPlanRecord,
+  type AdminOrderView,
+  type AdminUserSummary,
+  type AuditEventItem,
+  type OfferRecord,
+} from '@/lib/api/adminApi';
+import type { CustomerTitleCard } from '@/lib/api/types';
+
+function mapStaffStatusToAdmin(status: StaffCatalogItemRecord['status']): ContentPublishStatus {
+  switch (status) {
+    case 'published':
+      return 'published';
+    case 'pending_review':
+      return 'pending_review';
+    case 'archived':
+      return 'archived';
+    default:
+      return 'draft';
+  }
+}
+
+function mapStaffMovieToAdmin(item: StaffCatalogItemRecord): AdminMovie {
+  const editions = item.editions || [];
+  const hasStreamReady = editions.some((e) => e.streamingStatus === 'ready');
+  const hasDownloadReady = editions.some((e) => e.downloadStatus === 'ready');
+
+  return {
+    id: item.id,
+    title: item.title,
+    originalTitle: item.originalTitle || item.title,
+    slug: item.slug,
+    releaseYear: item.releaseYear || new Date().getFullYear(),
+    durationMinutes: item.durationMinutes || 0,
+    posterUrl: item.posterUrl || '/images/placeholders/movie_card_empty.svg',
+    backdropUrl: item.backdropUrl || item.posterUrl || '/images/placeholders/movie_card_empty.svg',
+    trailerUrl: item.trailerUrl || undefined,
+    description: item.description || '',
+    genres: (item.categories || []).map((c) => c.name),
+    countries: (item.countries || []).map((c) => c.name),
+    ageRating: '18+',
+    rating: 0,
+    streamingStatus: hasStreamReady ? 'streaming_ready' : 'processing',
+    downloadStatus: hasDownloadReady ? 'download_ready' : 'unavailable',
+    status: mapStaffStatusToAdmin(item.status),
+    isFeatured: item.isFeatured,
+    isTrending: item.isTrending,
+    versions: editions.map((ed) => ({
+      id: ed.id,
+      djId: ed.djId,
+      djName: ed.djStageName || ed.djName,
+      streamingPriceTsh: 0,
+      downloadPriceTsh: 0,
+      accessDurationHours: 0,
+      streamingStatus: ed.streamingStatus === 'ready' ? 'streaming_ready' : 'processing',
+      downloadStatus: ed.downloadStatus === 'ready' ? 'download_ready' : 'unavailable',
+      isDefault: ed.isDefault,
+    })),
+    viewsCount: 0,
+    purchasesCount: 0,
+    downloadsCount: 0,
+    publishedAt: item.publishedAt || item.updatedAt,
+  };
+}
+
+function mapPublicTitleToAdminMovie(t: CustomerTitleCard): AdminMovie {
+  return {
+    id: t.id,
+    title: t.title,
+    originalTitle: t.originalTitle || t.title,
+    slug: t.slug,
+    releaseYear: t.releaseYear || new Date().getFullYear(),
+    durationMinutes: t.durationMinutes || 0,
+    posterUrl: t.posterUrl || '/images/placeholders/movie_card_empty.svg',
+    backdropUrl: t.backdropUrl || t.posterUrl || '/images/placeholders/movie_card_empty.svg',
+    trailerUrl: t.trailerUrl || undefined,
+    description: t.description || '',
+    genres: (t.categories || []).map((c) => c.name),
+    countries: (t.countries || []).map((c) => c.name),
+    ageRating: '18+',
+    rating: 0,
+    streamingStatus: 'streaming_ready',
+    downloadStatus: 'download_ready',
+    status: 'published',
+    isFeatured: false,
+    isTrending: false,
+    versions: [],
+    viewsCount: 0,
+    purchasesCount: 0,
+    downloadsCount: 0,
+    publishedAt: t.publishedAt,
+  };
+}
+
+function mapStaffSeriesToAdmin(item: StaffCatalogItemRecord): AdminSeries {
+  const seasons = (item.seasons || []).map((s) => ({
+    id: s.id,
+    seasonNumber: s.seasonNumber,
+    title: s.title || `Season ${s.seasonNumber}`,
+    seasonPassPriceTsh: 0,
+    episodes: (s.episodes || []).map((ep) => ({
+      id: ep.id,
+      episodeNumber: ep.episodeNumber,
+      title: ep.title,
+      durationMinutes: ep.durationMinutes || 0,
+      description: ep.description || '',
+      thumbnailUrl: ep.thumbnailUrl || undefined,
+      streamPriceTsh: 0,
+      downloadPriceTsh: 0,
+      streamingStatus:
+        ep.streamingStatus === 'ready' ? ('streaming_ready' as const) : ('processing' as const),
+      downloadStatus:
+        ep.downloadStatus === 'ready' ? ('download_ready' as const) : ('unavailable' as const),
+      status: ep.status === 'published' ? ('published' as const) : ('draft' as const),
+    })),
+  }));
+
+  return {
+    id: item.id,
+    title: item.title,
+    slug: item.slug,
+    releaseYear: item.releaseYear || new Date().getFullYear(),
+    posterUrl: item.posterUrl || '/images/placeholders/movie_card_empty.svg',
+    backdropUrl: item.backdropUrl || item.posterUrl || '/images/placeholders/movie_card_empty.svg',
+    genres: (item.categories || []).map((c) => c.name),
+    countries: (item.countries || []).map((c) => c.name),
+    pricingModel: 'combination',
+    seasonsCount: seasons.length,
+    episodesCount: seasons.reduce((sum, s) => sum + s.episodes.length, 0),
+    status: mapStaffStatusToAdmin(item.status),
+    isFeatured: item.isFeatured,
+    isTrending: item.isTrending,
+    totalStreams: 0,
+    publishedAt: item.publishedAt || item.updatedAt,
+    seasons,
+  };
+}
+
+function mapUserToAdminCustomer(u: AdminUserSummary): AdminCustomer {
+  const statusMap: Record<AdminUserSummary['status'], CustomerStatus> = {
+    active: 'active',
+    suspended: 'suspended',
+    deactivated: 'suspended',
+    pending_verification: 'active',
+  };
+
+  return {
+    id: u.id,
+    name: u.email.split('@')[0] || u.email,
+    phone: '—',
+    email: u.email,
+    avatarUrl: undefined,
+    vipTier: u.hasActiveCatalogPass ? 'VIP Catalog Pass' : 'Free User',
+    isVip: u.hasActiveCatalogPass,
+    totalSpentTsh: u.totalSpentTzs,
+    moviesPurchasedCount: u.paidOrdersCount,
+    ordersCount: u.ordersCount,
+    registeredDateFormatted: new Date(u.createdAt).toLocaleDateString(),
+    lastActiveFormatted: new Date(u.updatedAt).toLocaleDateString(),
+    status: statusMap[u.status] || 'active',
+    primaryPaymentMethod: 'mpesa',
+    devices: (u.devices || []).map((d) => ({
+      id: d.id,
+      deviceName: d.deviceName,
+      deviceType:
+        d.deviceType === 'mobile' ||
+        d.deviceType === 'tablet' ||
+        d.deviceType === 'desktop' ||
+        d.deviceType === 'tv'
+          ? d.deviceType
+          : 'desktop',
+      lastActive: new Date(d.lastUsedAt).toLocaleString(),
+      isCurrent: false,
+    })),
+    purchasedMovieIds: [],
+  };
+}
+
+function mapOrderStatus(status: AdminOrderView['status']): AdminOrder['status'] {
+  switch (status) {
+    case 'PAID':
+      return 'completed';
+    case 'PENDING_PAYMENT':
+      return 'pending';
+    default:
+      return 'cancelled';
+  }
+}
+
+function mapOrderStatusLabel(status: AdminOrder['status']): string {
+  switch (status) {
+    case 'completed':
+      return 'Completed';
+    case 'pending':
+      return 'Pending Payment';
+    case 'processing':
+      return 'Processing';
+    default:
+      return 'Cancelled';
+  }
+}
+
+function mapProviderToPaymentMethod(providerName?: string | null): PaymentMethod {
+  const lower = (providerName || '').toLowerCase();
+  if (lower.includes('tigo') || lower.includes('yas') || lower.includes('mixx')) return 'tigo';
+  if (lower.includes('airtel')) return 'airtel';
+  if (lower.includes('halo')) return 'halopesa';
+  if (lower.includes('card')) return 'card';
+  return 'mpesa';
+}
+
+function mapPaymentMethodLabel(method: PaymentMethod): string {
+  switch (method) {
+    case 'tigo':
+      return 'Mixx by Yas / Tigo Pesa';
+    case 'airtel':
+      return 'Airtel Money';
+    case 'halopesa':
+      return 'HaloPesa';
+    case 'card':
+      return 'Card';
+    default:
+      return 'M-Pesa / PalmPesa';
+  }
+}
+
+function mapTargetKindToPurchaseType(targetKind: string): {
+  type: PurchaseType;
+  label: string;
+} {
+  switch (targetKind) {
+    case 'CATALOG':
+      return { type: 'vip_pass', label: 'VIP Catalog Pass' };
+    case 'MOVIE':
+      return { type: 'ppv_download', label: 'Movie Download Pass' };
+    case 'SEASON':
+      return { type: 'series_season', label: 'Season Pass' };
+    case 'EPISODE':
+      return { type: 'series_episode', label: 'Episode Pass' };
+    default:
+      return { type: 'series_bundle', label: 'Series Bundle' };
+  }
+}
+
+function mapOrderToAdminOrder(o: AdminOrderView): AdminOrder {
+  const method = mapProviderToPaymentMethod(o.paymentAttempt?.providerName);
+  const status = mapOrderStatus(o.status);
+  const purchase = mapTargetKindToPurchaseType(o.targetKind);
+
+  return {
+    id: o.id,
+    orderNumber: o.id.slice(0, 8).toUpperCase(),
+    customerId: o.customerId,
+    customerName: o.customerEmail.split('@')[0] || o.customerEmail,
+    customerEmail: o.customerEmail,
+    customerPhoneMasked: o.customerEmail,
+    itemType: purchase.type,
+    purchaseTypeLabel: purchase.label,
+    itemTitle: `${o.offerName} (${o.planName})`,
+    amountTsh: o.amountTzs,
+    paymentMethod: method,
+    paymentMethodLabel: mapPaymentMethodLabel(method),
+    status,
+    statusLabel: mapOrderStatusLabel(status),
+    createdAt: o.createdAt,
+  };
+}
 
 class AdminRepository {
   private platformSettings: AdminPlatformSettings = {
-    platformName: "GIFTEDproMovies",
-    supportEmail: "support@giftedpromovies.com",
-    supportPhone: "+255 700 000 000",
-    defaultCurrency: "TZS",
+    platformName: 'GIFTEDproMovies',
+    supportEmail: 'support@giftedpromovies.com',
+    supportPhone: '+255 700 000 000',
+    defaultCurrency: 'TZS',
     maintenanceMode: false,
-    maintenanceMessage: "System maintenance in progress. Please check back shortly.",
-    defaultStreamingPriceTsh: 2500,
-    defaultDownloadPriceTsh: 3500,
+    maintenanceMessage: 'System maintenance in progress. Please check back shortly.',
+    defaultStreamingPriceTsh: 0,
+    defaultDownloadPriceTsh: 0,
     defaultAccessDurationHours: 48,
     maxActiveDevicesPerUser: 3,
     publishingRequiresApproval: true,
@@ -53,11 +325,11 @@ class AdminRepository {
 
   private systemPolicies: SystemPolicySettings = {
     paywallEnforced: true,
-    promoCodesActive: true,
+    promoCodesActive: false,
     activePromoCampaignsCount: 0,
     allowOfflineDownloads: true,
     publishingRequiresApproval: true,
-    traVat18AutoDeduction: true,
+    traVat18AutoDeduction: false,
     botComplianceActive: true,
     sslEncrypted: true,
     lastSyncSecondsAgo: 0,
@@ -66,46 +338,56 @@ class AdminRepository {
   private masterControls: MasterPlatformControls = {
     maintenanceMode: false,
     globalPaywall: true,
-    systemName: "GIFTEDproMovies",
-    systemCurrency: "TZS",
-    traAutoFiscalization: true,
+    systemName: 'GIFTEDproMovies',
+    systemCurrency: 'TZS',
+    traAutoFiscalization: false,
     widevineDrmL1: false,
-    dynamicWatermarking: true,
+    dynamicWatermarking: false,
     freeTrialAllocatedCount: 0,
   };
 
-  // 1. Overview & KPIs (Grounded in Verified Live Data)
+  // 1. Overview & Live KPIs (PostgreSQL Aggregates — Decision A2)
   async getKPIs(): Promise<AdminKPIs> {
     try {
-      const [titlesRes, taxRes, auditRes] = await Promise.all([
-        catalogApi.listTitles({ limit: 100 }),
-        catalogApi.getTaxonomies(),
-        adminApi.getAuditEvents({ limit: 1 }).catch(() => null),
+      const [summary, taxRes] = await Promise.all([
+        adminApi.getAnalyticsSummary(),
+        staffCatalogApi.listTaxonomies().catch(() => ({
+          categories: [],
+          countries: [],
+          voiceArtists: [],
+        })),
       ]);
 
-      const moviesCount = titlesRes?.items ? titlesRes.items.length : 0;
-      const djsCount = taxRes?.voiceArtists ? taxRes.voiceArtists.length : 0;
+      const successRate =
+        summary.commerce.totalOrders > 0
+          ? Math.round((summary.commerce.paidOrders / summary.commerce.totalOrders) * 100)
+          : 0;
+
+      const latestMonthRevenue = summary.commerce.monthlyRevenue[0]?.revenueTzs ?? 0;
 
       return {
         revenueToday: 0,
         revenueTodayGrowthPercent: 0,
-        revenueThisMonth: 0,
+        revenueThisMonth: latestMonthRevenue,
         revenueThisMonthGrowthPercent: 0,
         revenueMonthlyTarget: 0,
         monthlyTargetPercent: 0,
-        totalOrders: 0,
-        orderSuccessRatePercent: 0,
-        activeSubscriptions: 0,
-        totalCustomers: 1, // Authoritative active customer in DB: tester@giftedpromovies.com
-        totalMovies: moviesCount,
-        totalSeries: 0,
-        totalDjs: djsCount,
+        totalOrders: summary.commerce.totalOrders,
+        orderSuccessRatePercent: successRate,
+        activeSubscriptions: summary.commerce.activeCatalogGrants,
+        totalCustomers: summary.users.customers,
+        totalMovies: summary.catalog.totalMovies,
+        totalSeries: summary.catalog.totalSeries,
+        totalDjs: (taxRes.voiceArtists || []).length,
         totalViews: 0,
-        totalDownloads: 0,
-        successfulTransactions: 0,
-        successRatePercent: 0,
-        pendingSettlementAmount: 0,
-        totalDjTracks: 0,
+        totalDownloads: summary.downloads.completedDownloads,
+        successfulTransactions: summary.commerce.paidOrders,
+        successRatePercent: successRate,
+        pendingSettlementAmount: Math.max(
+          0,
+          summary.commerce.grossRevenueTzs - summary.commerce.settledRevenueTzs,
+        ),
+        totalDjTracks: (taxRes.voiceArtists || []).filter((d) => d.isActive).length,
       };
     } catch {
       return {
@@ -118,7 +400,7 @@ class AdminRepository {
         totalOrders: 0,
         orderSuccessRatePercent: 0,
         activeSubscriptions: 0,
-        totalCustomers: 1,
+        totalCustomers: 0,
         totalMovies: 0,
         totalSeries: 0,
         totalDjs: 0,
@@ -129,23 +411,78 @@ class AdminRepository {
   }
 
   async getRevenueMix(): Promise<RevenueMixItem[]> {
-    // Honest empty representation: No analytical aggregation service exists in backend
-    return [];
+    try {
+      const summary = await adminApi.getAnalyticsSummary();
+      const total = summary.commerce.revenueByTargetKind.reduce(
+        (sum, r) => sum + r.revenueTzs,
+        0,
+      );
+      const colors = ['#E50914', '#D6A84F', '#3B82F6', '#10B981', '#8B5CF6'];
+      return summary.commerce.revenueByTargetKind.map((item, idx) => ({
+        key: item.targetKind.toLowerCase(),
+        label: item.targetKind,
+        amountTsh: item.revenueTzs,
+        percent: total > 0 ? Math.round((item.revenueTzs / total) * 100) : 0,
+        colorHex: colors[idx % colors.length]!,
+      }));
+    } catch {
+      return [];
+    }
   }
 
   async getAttentionItems(): Promise<AttentionItem[]> {
-    // Derived from active pending review records or empty
-    return [];
+    try {
+      const pendingItems = await staffCatalogApi.listCatalog({
+        status: 'pending_review',
+        limit: 20,
+      });
+      return pendingItems.map((item) => ({
+        id: `pending-${item.id}`,
+        title: `Pending Review: ${item.title}`,
+        description: `${item.contentType.toUpperCase()} (${item.codeId}) awaiting Admin publishing review.`,
+        type: 'warning' as const,
+        actionLabel: 'Review Content',
+        actionHref: item.contentType === 'movie' ? '/admin/movies' : '/admin/series',
+        timestamp: new Date(item.updatedAt).toLocaleString(),
+      }));
+    } catch {
+      return [];
+    }
   }
 
-  // 2. Orders & Payments (Zero fake records in DB)
+  // 2. Live Orders, Payments & Transactions (PostgreSQL orders + payment_attempts)
   async getOrders(filter?: {
     status?: string;
     type?: string;
     paymentMethod?: string;
     query?: string;
   }): Promise<AdminOrder[]> {
-    return [];
+    try {
+      const rows = await adminApi.listOrders({ limit: 100 });
+      let orders = rows.map(mapOrderToAdminOrder);
+
+      if (filter?.status && filter.status !== 'all') {
+        orders = orders.filter((o) => o.status === filter.status);
+      }
+      if (filter?.type && filter.type !== 'all') {
+        orders = orders.filter((o) => o.itemType === filter.type);
+      }
+      if (filter?.paymentMethod && filter.paymentMethod !== 'all') {
+        orders = orders.filter((o) => o.paymentMethod === filter.paymentMethod);
+      }
+      if (filter?.query && filter.query.trim()) {
+        const q = filter.query.toLowerCase().trim();
+        orders = orders.filter(
+          (o) =>
+            o.orderNumber.toLowerCase().includes(q) ||
+            o.customerName.toLowerCase().includes(q) ||
+            o.itemTitle.toLowerCase().includes(q),
+        );
+      }
+      return orders;
+    } catch {
+      return [];
+    }
   }
 
   async getPayments(filter?: {
@@ -153,7 +490,53 @@ class AdminRepository {
     method?: string;
     query?: string;
   }): Promise<AdminPaymentRecord[]> {
-    return [];
+    try {
+      const rows = await adminApi.listOrders({ limit: 100 });
+      let records: AdminPaymentRecord[] = rows
+        .filter((o) => o.paymentAttempt !== null)
+        .map((o) => {
+          const method = mapProviderToPaymentMethod(o.paymentAttempt!.providerName);
+          const status: AdminPaymentRecord['status'] =
+            o.paymentAttempt!.status === 'SUCCEEDED'
+              ? 'successful'
+              : o.paymentAttempt!.status === 'PENDING' || o.paymentAttempt!.status === 'UNKNOWN'
+                ? 'pending'
+                : 'failed';
+          return {
+            id: o.paymentAttempt!.id,
+            referenceNo: o.paymentAttempt!.providerReference || o.id.slice(0, 8).toUpperCase(),
+            orderNumber: o.id.slice(0, 8).toUpperCase(),
+            customerName: o.customerEmail.split('@')[0] || o.customerEmail,
+            customerPhoneMasked: o.customerEmail,
+            method,
+            methodLabel: mapPaymentMethodLabel(method),
+            amountTsh: o.paymentAttempt!.amountTzs,
+            status,
+            statusLabel:
+              status === 'successful' ? 'Successful' : status === 'pending' ? 'Pending' : 'Failed',
+            timestamp: o.createdAt,
+          };
+        });
+
+      if (filter?.status && filter.status !== 'all') {
+        records = records.filter((r) => r.status === filter.status);
+      }
+      if (filter?.method && filter.method !== 'all') {
+        records = records.filter((r) => r.method === filter.method);
+      }
+      if (filter?.query && filter.query.trim()) {
+        const q = filter.query.toLowerCase().trim();
+        records = records.filter(
+          (r) =>
+            r.referenceNo.toLowerCase().includes(q) ||
+            r.customerName.toLowerCase().includes(q) ||
+            r.orderNumber.toLowerCase().includes(q),
+        );
+      }
+      return records;
+    } catch {
+      return [];
+    }
   }
 
   async getTransactions(filter?: {
@@ -161,54 +544,81 @@ class AdminRepository {
     provider?: string;
     query?: string;
   }): Promise<TransactionRecord[]> {
-    return [];
+    try {
+      const rows = await adminApi.listOrders({ limit: 100 });
+      let records: TransactionRecord[] = rows.map((o) => {
+        const provider = mapProviderToPaymentMethod(o.paymentAttempt?.providerName);
+        const purchase = mapTargetKindToPurchaseType(o.targetKind);
+        const status: TransactionRecord['status'] =
+          o.status === 'PAID'
+            ? 'completed'
+            : o.status === 'PENDING_PAYMENT'
+              ? 'pending'
+              : 'failed';
+        return {
+          id: o.paymentAttempt?.id || o.id,
+          referenceNo: o.paymentAttempt?.providerReference || o.id.slice(0, 10).toUpperCase(),
+          customerName: o.customerEmail.split('@')[0] || o.customerEmail,
+          customerPhoneMasked: o.customerEmail,
+          contentTitle: `${o.offerName} (${o.planName})`,
+          purchaseType: purchase.type,
+          purchaseTypeName: purchase.label,
+          amountTsh: o.amountTzs,
+          provider,
+          providerName: mapPaymentMethodLabel(provider),
+          status,
+          statusText:
+            status === 'completed' ? 'Completed' : status === 'pending' ? 'Pending' : 'Failed',
+          timestampFormatted: new Date(o.createdAt).toLocaleString(),
+        };
+      });
+
+      if (filter?.status && filter.status !== 'all') {
+        records = records.filter((r) => r.status === filter.status);
+      }
+      if (filter?.provider && filter.provider !== 'all') {
+        records = records.filter((r) => r.provider === filter.provider);
+      }
+      if (filter?.query && filter.query.trim()) {
+        const q = filter.query.toLowerCase().trim();
+        records = records.filter(
+          (r) =>
+            r.referenceNo.toLowerCase().includes(q) ||
+            (r.customerName || '').toLowerCase().includes(q) ||
+            (r.contentTitle || '').toLowerCase().includes(q),
+        );
+      }
+      return records;
+    } catch {
+      return [];
+    }
   }
 
-  // 3. Movies Catalog (Connected to Live PostgreSQL via Backend API)
+  // 3. Movies Catalog (Staff all-status read with public storefront fallback)
   async getMovies(filter?: {
     status?: string;
     genre?: string;
     query?: string;
   }): Promise<AdminMovie[]> {
     try {
-      const res = await catalogApi.listTitles({
-        type: 'movie',
-        limit: 100,
-      });
+      let items: AdminMovie[];
+      try {
+        const staffRows = await staffCatalogApi.listCatalog({
+          contentType: 'movie',
+          limit: 200,
+        });
+        items = staffRows.map(mapStaffMovieToAdmin);
+      } catch {
+        const pubRes = await catalogApi.listTitles({ type: 'movie', limit: 100 });
+        items = (pubRes.items || []).map(mapPublicTitleToAdminMovie);
+      }
 
-      let items: AdminMovie[] = (res.items || []).map((t: CustomerTitleCard) => ({
-        id: t.id,
-        title: t.title,
-        originalTitle: t.originalTitle || t.title,
-        slug: t.slug,
-        releaseYear: t.releaseYear || 2024,
-        durationMinutes: t.durationMinutes || 120,
-        posterUrl: t.posterUrl || "/posters/default.jpg",
-        backdropUrl: t.backdropUrl || "/backdrops/default.jpg",
-        trailerUrl: t.trailerUrl || undefined,
-        description: t.description || "African cinematic release.",
-        genres: t.categories ? t.categories.map((c) => c.name) : [],
-        countries: t.countries ? t.countries.map((c) => c.name) : [],
-        ageRating: "16+",
-        rating: 8.5,
-        streamingStatus: "streaming_ready",
-        downloadStatus: "download_ready",
-        status: "published",
-        isFeatured: false,
-        isTrending: false,
-        versions: [],
-        viewsCount: 0,
-        purchasesCount: 0,
-        downloadsCount: 0,
-        publishedAt: t.publishedAt || new Date().toISOString(),
-      }));
-
-      if (filter?.status && filter.status !== "all") {
+      if (filter?.status && filter.status !== 'all') {
         items = items.filter((m) => m.status === filter.status);
       }
-      if (filter?.genre && filter.genre !== "all") {
+      if (filter?.genre && filter.genre !== 'all') {
         items = items.filter((m) =>
-          m.genres.some((g) => g.toLowerCase() === filter.genre?.toLowerCase())
+          m.genres.some((g) => g.toLowerCase() === filter.genre?.toLowerCase()),
         );
       }
       if (filter?.query && filter.query.trim()) {
@@ -216,7 +626,7 @@ class AdminRepository {
         items = items.filter(
           (m) =>
             m.title.toLowerCase().includes(q) ||
-            m.originalTitle.toLowerCase().includes(q)
+            m.originalTitle.toLowerCase().includes(q),
         );
       }
       return items;
@@ -227,35 +637,35 @@ class AdminRepository {
 
   async getMovieById(id: string): Promise<AdminMovie | null> {
     try {
+      const record = await staffCatalogApi.getCatalogItem(id);
+      if (record.contentType === 'movie') {
+        return mapStaffMovieToAdmin(record);
+      }
+      return null;
+    } catch {
       const movies = await this.getMovies();
       return movies.find((m) => m.id === id || m.slug === id) || null;
-    } catch {
-      return null;
     }
   }
 
-  async addMovie(movie: Omit<AdminMovie, "id">): Promise<AdminMovie> {
-    const res = (await staffCatalogApi.createContent({
-      codeId: `#MOV-${Math.floor(1000 + Math.random() * 9000)}`,
+  async addMovie(movie: Omit<AdminMovie, 'id'>): Promise<AdminMovie> {
+    const slug =
+      movie.slug ||
+      `${movie.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${Date.now().toString(36)}`;
+    const created = await staffCatalogApi.createContent({
       contentType: 'movie',
       title: movie.title,
       originalTitle: movie.originalTitle,
-      slug: movie.slug || movie.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      slug,
       releaseYear: movie.releaseYear,
       description: movie.description,
       posterUrl: movie.posterUrl,
       backdropUrl: movie.backdropUrl,
       trailerUrl: movie.trailerUrl,
       durationMinutes: movie.durationMinutes,
-    })) as any;
-    return {
-      ...movie,
-      id: res.id,
-      publishedAt: new Date().toISOString(),
-      viewsCount: 0,
-      purchasesCount: 0,
-      downloadsCount: 0,
-    };
+    });
+    const hydrated = await staffCatalogApi.getCatalogItem(created.id);
+    return mapStaffMovieToAdmin(hydrated);
   }
 
   async updateMovie(id: string, updates: Partial<AdminMovie>): Promise<AdminMovie> {
@@ -271,51 +681,127 @@ class AdminRepository {
       durationMinutes: updates.durationMinutes,
     });
     if (updates.status === 'published') {
-      try {
-        await staffCatalogApi.publishContent(id);
-      } catch {}
+      await staffCatalogApi.publishContent(id);
+    } else if (updates.status === 'archived') {
+      await staffCatalogApi.archiveContent(id);
+    } else if (updates.status === 'pending_review') {
+      await staffCatalogApi.submitForReview(id);
     }
-    const current = await this.getMovieById(id);
-    return current || (updates as AdminMovie);
+    const hydrated = await staffCatalogApi.getCatalogItem(id);
+    return mapStaffMovieToAdmin(hydrated);
   }
 
   async deleteMovie(id: string): Promise<void> {
-    try {
-      await staffCatalogApi.archiveContent(id);
-    } catch {
-      // Archive fallback
-    }
+    await staffCatalogApi.archiveContent(id);
   }
 
-  // 4. Series Catalog
+  // 4. Series Catalog (Live PostgreSQL)
   async getSeries(filter?: {
     status?: string;
     query?: string;
   }): Promise<AdminSeries[]> {
-    // Zero series currently exist in PostgreSQL
-    return [];
+    try {
+      let items: AdminSeries[];
+      try {
+        const staffRows = await staffCatalogApi.listCatalog({
+          contentType: 'series',
+          limit: 200,
+        });
+        items = staffRows.map(mapStaffSeriesToAdmin);
+      } catch {
+        const pubRes = await catalogApi.listTitles({ type: 'series', limit: 100 });
+        items = (pubRes.items || []).map((t) => ({
+          id: t.id,
+          title: t.title,
+          slug: t.slug,
+          releaseYear: t.releaseYear || new Date().getFullYear(),
+          posterUrl: t.posterUrl || '/images/placeholders/movie_card_empty.svg',
+          backdropUrl: t.backdropUrl || t.posterUrl || '/images/placeholders/movie_card_empty.svg',
+          genres: (t.categories || []).map((c) => c.name),
+          countries: (t.countries || []).map((c) => c.name),
+          pricingModel: 'combination' as const,
+          seasonsCount: 0,
+          episodesCount: 0,
+          status: 'published' as const,
+          isFeatured: false,
+          isTrending: false,
+          totalStreams: 0,
+          publishedAt: t.publishedAt,
+          seasons: [],
+        }));
+      }
+
+      if (filter?.status && filter.status !== 'all') {
+        items = items.filter((s) => s.status === filter.status);
+      }
+      if (filter?.query && filter.query.trim()) {
+        const q = filter.query.toLowerCase().trim();
+        items = items.filter((s) => s.title.toLowerCase().includes(q));
+      }
+      return items;
+    } catch {
+      return [];
+    }
   }
 
-  async addSeries(item: Omit<AdminSeries, "id" | "totalStreams" | "publishedAt">): Promise<AdminSeries> {
-    throw new Error("Series creation currently in development.");
+  async addSeries(
+    item: Omit<AdminSeries, 'id' | 'totalStreams' | 'publishedAt'>,
+  ): Promise<AdminSeries> {
+    const slug =
+      item.slug ||
+      `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${Date.now().toString(36)}`;
+    const created = await staffCatalogApi.createContent({
+      contentType: 'series',
+      title: item.title,
+      slug,
+      releaseYear: item.releaseYear,
+      posterUrl: item.posterUrl,
+      backdropUrl: item.backdropUrl,
+    });
+    const hydrated = await staffCatalogApi.getCatalogItem(created.id);
+    return mapStaffSeriesToAdmin(hydrated);
   }
 
   async updateSeries(id: string, updates: Partial<AdminSeries>): Promise<AdminSeries> {
-    throw new Error("Series update currently in development.");
+    await staffCatalogApi.updateContent(id, {
+      title: updates.title,
+      slug: updates.slug,
+      releaseYear: updates.releaseYear,
+      posterUrl: updates.posterUrl,
+      backdropUrl: updates.backdropUrl,
+    });
+    if (updates.status === 'published') {
+      await staffCatalogApi.publishContent(id);
+    } else if (updates.status === 'archived') {
+      await staffCatalogApi.archiveContent(id);
+    }
+    const hydrated = await staffCatalogApi.getCatalogItem(id);
+    return mapStaffSeriesToAdmin(hydrated);
   }
 
   async deleteSeries(id: string): Promise<void> {
-    // No-op
+    await staffCatalogApi.archiveContent(id);
   }
 
   async getSeriesById(id: string): Promise<AdminSeries | null> {
-    return null;
+    try {
+      const record = await staffCatalogApi.getCatalogItem(id);
+      if (record.contentType !== 'series') return null;
+      return mapStaffSeriesToAdmin(record);
+    } catch {
+      return null;
+    }
   }
 
-  async toggleEpisodeStatus(seriesId: string, seasonNumber: number, episodeId: string): Promise<AdminSeries> {
-    const series = await this.getSeriesById(seriesId);
-    if (!series) throw new Error("Series not found");
-    return series;
+  async toggleEpisodeStatus(
+    seriesId: string,
+    seasonNumber: number,
+    episodeId: string,
+  ): Promise<AdminSeries> {
+    void seriesId;
+    void seasonNumber;
+    void episodeId;
+    throw new Error('Manage episode status directly in Media Studio Series Editor.');
   }
 
   async updateEpisodePrice(
@@ -323,62 +809,100 @@ class AdminRepository {
     seasonNumber: number,
     episodeId: string,
     streamPriceTsh: number,
-    downloadPriceTsh: number
+    downloadPriceTsh: number,
   ): Promise<AdminSeries> {
-    const series = await this.getSeriesById(seriesId);
-    if (!series) throw new Error("Series not found");
-    return series;
+    void seriesId;
+    void seasonNumber;
+    void episodeId;
+    void streamPriceTsh;
+    void downloadPriceTsh;
+    throw new Error('Episode pricing is governed via Commercial Offers (/admin/pricing & /admin/subscriptions).');
   }
 
   async addEpisodeToSeason(
     seriesId: string,
     seasonNumber: number,
-    episodeData: any
+    episodeData: Partial<AdminEpisode> & { title: string },
   ): Promise<AdminSeries> {
-    const series = await this.getSeriesById(seriesId);
-    if (!series) throw new Error("Series not found");
-    return series;
+    const item = await staffCatalogApi.getCatalogItem(seriesId);
+    let season = (item.seasons || []).find((s) => s.seasonNumber === seasonNumber);
+    if (!season) {
+      const createdSeason = await staffCatalogApi.createSeason(seriesId, {
+        seasonNumber,
+        title: `Season ${seasonNumber}`,
+        isActive: true,
+      });
+      season = {
+        id: createdSeason.id,
+        seasonNumber: createdSeason.seasonNumber,
+        title: createdSeason.title || `Season ${seasonNumber}`,
+        isActive: true,
+        episodes: [],
+      };
+    }
+
+    await staffCatalogApi.createEpisode(season.id, {
+      episodeNumber: episodeData.episodeNumber ?? season.episodes.length + 1,
+      title: episodeData.title,
+      durationMinutes: episodeData.durationMinutes,
+      description: episodeData.description,
+      thumbnailUrl: episodeData.thumbnailUrl,
+    });
+
+    const refreshed = await staffCatalogApi.getCatalogItem(seriesId);
+    return mapStaffSeriesToAdmin(refreshed);
   }
 
   async updateSeasonPassPrice(
     seriesId: string,
     seasonNumber: number,
-    priceTsh: number
+    newPriceTsh: number,
   ): Promise<AdminSeries> {
-    const series = await this.getSeriesById(seriesId);
-    if (!series) throw new Error("Series not found");
-    return series;
+    void seriesId;
+    void seasonNumber;
+    void newPriceTsh;
+    throw new Error('Season pass pricing is governed via Commercial Offers (SEASON target offers).');
   }
 
-  // 5. Categories & Countries (Connected to Live PostgreSQL via Backend API)
+  // 5. Categories & Countries (Admin-only writes per ARCH-03)
   async getCategories(): Promise<AdminCategory[]> {
     try {
-      const tax = await catalogApi.getTaxonomies();
-      return (tax.categories || []).map((c, idx) => ({
-        id: c.id,
-        name: c.name,
-        slug: c.slug,
-        description: `${c.name} content collection`,
-        displayOrder: idx + 1,
-        contentCount: 0,
-        isActive: true,
-      }));
+      try {
+        const staffTax = await staffCatalogApi.listTaxonomies();
+        return (staffTax.categories || []).map((c) => ({
+          id: c.id,
+          name: c.name,
+          slug: c.slug,
+          description: c.description || '',
+          displayOrder: c.displayOrder,
+          contentCount: 0,
+          isActive: c.isActive,
+        }));
+      } catch {
+        const tax = await catalogApi.getTaxonomies();
+        return (tax.categories || []).map((c, idx) => ({
+          id: c.id,
+          name: c.name,
+          slug: c.slug,
+          description: c.description || `${c.name} content collection`,
+          displayOrder: idx + 1,
+          contentCount: 0,
+          isActive: true,
+        }));
+      }
     } catch {
       return [];
     }
   }
 
-  async addCategory(cat: Omit<AdminCategory, "id">): Promise<AdminCategory> {
+  async addCategory(cat: Omit<AdminCategory, 'id'>): Promise<AdminCategory> {
     const res = (await staffCatalogApi.createCategory({
       name: cat.name,
       slug: cat.slug || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
       description: cat.description,
       displayOrder: cat.displayOrder,
-    })) as any;
-    return {
-      ...cat,
-      id: res.id,
-    };
+    })) as { id: string };
+    return { ...cat, id: res.id };
   }
 
   async updateCategory(id: string, updates: Partial<AdminCategory>): Promise<AdminCategory> {
@@ -387,13 +911,13 @@ class AdminRepository {
       slug: updates.slug,
       description: updates.description,
       displayOrder: updates.displayOrder,
-    })) as any;
+    })) as Partial<AdminCategory>;
     return {
       id,
       name: res.name || updates.name || '',
       slug: res.slug || updates.slug || '',
       description: res.description || updates.description || '',
-      displayOrder: res.displayOrder || updates.displayOrder || 1,
+      displayOrder: res.displayOrder ?? updates.displayOrder ?? 1,
       contentCount: 0,
       isActive: res.isActive !== undefined ? res.isActive : true,
     };
@@ -407,36 +931,45 @@ class AdminRepository {
     await staffCatalogApi.deactivateCategory(id);
     const cats = await this.getCategories();
     const found = cats.find((c) => c.id === id);
-    if (!found) throw new Error("Category not found");
+    if (!found) throw new Error('Category not found');
     return found;
   }
 
   async getCountries(): Promise<AdminCountry[]> {
     try {
-      const tax = await catalogApi.getTaxonomies();
-      return (tax.countries || []).map((c) => ({
-        id: c.id,
-        code: c.code,
-        name: c.name,
-        flagEmoji: c.flagEmoji || "🌍",
-        contentCount: 0,
-        isActive: true,
-      }));
+      try {
+        const staffTax = await staffCatalogApi.listTaxonomies();
+        return (staffTax.countries || []).map((c) => ({
+          id: c.id,
+          code: c.code,
+          name: c.name,
+          flagEmoji: c.flagEmoji || '🌍',
+          contentCount: 0,
+          isActive: c.isActive,
+        }));
+      } catch {
+        const tax = await catalogApi.getTaxonomies();
+        return (tax.countries || []).map((c) => ({
+          id: c.id,
+          code: c.code,
+          name: c.name,
+          flagEmoji: c.flagEmoji || '🌍',
+          contentCount: 0,
+          isActive: true,
+        }));
+      }
     } catch {
       return [];
     }
   }
 
-  async addCountry(country: Omit<AdminCountry, "id">): Promise<AdminCountry> {
+  async addCountry(country: Omit<AdminCountry, 'id'>): Promise<AdminCountry> {
     const res = (await staffCatalogApi.createCountry({
       code: country.code.toUpperCase(),
       name: country.name,
       flagEmoji: country.flagEmoji,
-    })) as any;
-    return {
-      ...country,
-      id: res.id,
-    };
+    })) as { id: string };
+    return { ...country, id: res.id };
   }
 
   async deleteCountry(id: string): Promise<void> {
@@ -447,34 +980,52 @@ class AdminRepository {
     await staffCatalogApi.deactivateCountry(id);
     const countries = await this.getCountries();
     const found = countries.find((c) => c.id === id);
-    if (!found) throw new Error("Country not found");
+    if (!found) throw new Error('Country not found');
     return found;
   }
 
   // 6. DJs & Translators Roster (Live PostgreSQL dj_voice_artists)
   async getDJs(): Promise<AdminDJ[]> {
     try {
-      const tax = await catalogApi.getTaxonomies();
-      return (tax.voiceArtists || []).map((d) => ({
-        id: d.id,
-        name: d.stageName,
-        stageName: d.stageName,
-        slug: d.slug,
-        avatarUrl: d.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80",
-        bio: "Professional East African movie translation & commentary voice artist.",
-        tier: "Standard",
-        contractType: "Standard Royalty",
-        activeTitlesCount: 0,
-        totalStreams: 0,
-        status: "active",
-        colorHex: "#D6A84F",
-      }));
+      try {
+        const staffTax = await staffCatalogApi.listTaxonomies();
+        return (staffTax.voiceArtists || []).map((d) => ({
+          id: d.id,
+          name: d.name,
+          stageName: d.stageName,
+          slug: d.slug,
+          avatarUrl: d.avatarUrl || '/images/placeholders/movie_card_empty.svg',
+          bio: d.bio || 'Approved Swahili translation voice artist.',
+          tier: 'Standard',
+          contractType: 'Standard',
+          activeTitlesCount: 0,
+          totalStreams: 0,
+          status: d.isActive ? 'active' : 'inactive',
+          colorHex: d.colorHex || '#D6A84F',
+        }));
+      } catch {
+        const tax = await catalogApi.getTaxonomies();
+        return (tax.voiceArtists || []).map((d) => ({
+          id: d.id,
+          name: d.stageName,
+          stageName: d.stageName,
+          slug: d.slug,
+          avatarUrl: d.avatarUrl || '/images/placeholders/movie_card_empty.svg',
+          bio: 'Approved Swahili translation voice artist.',
+          tier: 'Standard',
+          contractType: 'Standard',
+          activeTitlesCount: 0,
+          totalStreams: 0,
+          status: 'active',
+          colorHex: '#D6A84F',
+        }));
+      }
     } catch {
       return [];
     }
   }
 
-  async addDJ(dj: Omit<AdminDJ, "id" | "activeTitlesCount" | "totalStreams">): Promise<AdminDJ> {
+  async addDJ(dj: Omit<AdminDJ, 'id' | 'activeTitlesCount' | 'totalStreams'>): Promise<AdminDJ> {
     const res = (await staffCatalogApi.createDj({
       name: dj.name,
       stageName: dj.stageName || dj.name,
@@ -482,7 +1033,7 @@ class AdminRepository {
       avatarUrl: dj.avatarUrl,
       bio: dj.bio,
       colorHex: dj.colorHex,
-    })) as any;
+    })) as { id: string };
     return {
       ...dj,
       id: res.id,
@@ -492,14 +1043,14 @@ class AdminRepository {
   }
 
   async updateDJ(id: string, updates: Partial<AdminDJ>): Promise<AdminDJ> {
-    const res = (await staffCatalogApi.updateDj(id, {
+    await staffCatalogApi.updateDj(id, {
       name: updates.name,
       stageName: updates.stageName,
       slug: updates.slug,
       avatarUrl: updates.avatarUrl,
       bio: updates.bio,
       colorHex: updates.colorHex,
-    })) as any;
+    });
     const djs = await this.getDJs();
     return djs.find((d) => d.id === id) || (updates as AdminDJ);
   }
@@ -512,143 +1063,140 @@ class AdminRepository {
     return [];
   }
 
-  // 7. Discovery (Derived Dynamically from Live Movies)
+  // 7. Discovery (Read-Only from Published Catalog; manual curation pinning deferred beyond V1)
   async getFeaturedItems(): Promise<FeaturedItem[]> {
     try {
-      const movies = await this.getMovies();
-      return movies.slice(0, 3).map((m, idx) => ({
-        id: `feat-${m.id}`,
-        contentId: m.id,
-        contentType: 'movie',
-        title: m.title,
-        backdropUrl: m.backdropUrl,
-        posterUrl: m.posterUrl,
-        category: m.genres[0] || 'Action',
-        displayOrder: idx + 1,
-        placement: 'billboard',
-        isActive: true,
-        startedAt: m.publishedAt,
-      }));
+      const movies = await this.getMovies({ status: 'published' });
+      return movies
+        .filter((m) => m.isFeatured)
+        .map((m, idx) => ({
+          id: `feat-${m.id}`,
+          contentId: m.id,
+          contentType: 'movie',
+          title: m.title,
+          backdropUrl: m.backdropUrl,
+          posterUrl: m.posterUrl,
+          category: m.genres[0] || 'Featured',
+          displayOrder: idx + 1,
+          placement: 'billboard',
+          isActive: true,
+          startedAt: m.publishedAt,
+        }));
     } catch {
       return [];
     }
   }
 
   async toggleFeaturedItem(id: string): Promise<FeaturedItem> {
-    const items = await this.getFeaturedItems();
-    return items[0];
+    void id;
+    throw new Error('Manual featured-rail pinning is deferred beyond V1 (migrations 0000-0013).');
   }
 
-  async addFeaturedItem(item: Omit<FeaturedItem, "id" | "startedAt" | "displayOrder">): Promise<FeaturedItem> {
-    return {
-      ...item,
-      id: `feat-${Date.now()}`,
-      displayOrder: 1,
-      startedAt: new Date().toISOString(),
-    };
+  async addFeaturedItem(item: Partial<FeaturedItem>): Promise<FeaturedItem> {
+    void item;
+    throw new Error('Manual featured-rail pinning is deferred beyond V1 (migrations 0000-0013).');
   }
 
   async removeFeaturedItem(id: string): Promise<void> {
-    // No-op
+    void id;
+    throw new Error('Manual featured-rail pinning is deferred beyond V1 (migrations 0000-0013).');
   }
 
   async moveFeaturedItem(id: string, direction: 'up' | 'down'): Promise<FeaturedItem[]> {
-    return this.getFeaturedItems();
+    void id;
+    void direction;
+    throw new Error('Manual featured-rail ordering is deferred beyond V1 (migrations 0000-0013).');
   }
 
   async getTrendingItems(): Promise<TrendingItem[]> {
     try {
-      const movies = await this.getMovies();
-      return movies.slice(0, 5).map((m, idx) => ({
-        id: `tr-${m.id}`,
-        contentId: m.id,
-        contentType: 'movie',
-        title: m.title,
-        posterUrl: m.posterUrl,
-        rank: idx + 1,
-        viewsVelocity: 0,
-        isManuallyPromoted: false,
-        category: m.genres[0] || 'Trending',
-      }));
+      const movies = await this.getMovies({ status: 'published' });
+      return movies
+        .filter((m) => m.isTrending)
+        .map((m, idx) => ({
+          id: `tr-${m.id}`,
+          contentId: m.id,
+          contentType: 'movie',
+          title: m.title,
+          posterUrl: m.posterUrl,
+          rank: idx + 1,
+          viewsVelocity: 0,
+          isManuallyPromoted: true,
+          category: m.genres[0] || 'Trending',
+        }));
     } catch {
       return [];
     }
   }
 
   async toggleManualTrending(id: string): Promise<TrendingItem | null> {
-    const items = await this.getTrendingItems();
-    return items.find((i) => i.id === id) || null;
+    void id;
+    throw new Error('Manual trending promotion is deferred beyond V1 (migrations 0000-0013).');
   }
 
   async pinTrendingToTop(id: string): Promise<TrendingItem | null> {
-    const items = await this.getTrendingItems();
-    return items.find((i) => i.id === id) || null;
+    void id;
+    throw new Error('Manual trending pinning is deferred beyond V1 (migrations 0000-0013).');
   }
 
-  async moveTrendingItem(id: string, direction: "up" | "down"): Promise<TrendingItem[]> {
-    return this.getTrendingItems();
+  async moveTrendingItem(id: string, direction: 'up' | 'down'): Promise<TrendingItem[]> {
+    void id;
+    void direction;
+    throw new Error('Manual trending ordering is deferred beyond V1 (migrations 0000-0013).');
   }
 
   async removeTrendingItem(id: string): Promise<boolean> {
-    return true;
+    void id;
+    throw new Error('Manual trending editing is deferred beyond V1 (migrations 0000-0013).');
   }
 
-  async addTrendingItem(item: any): Promise<TrendingItem | null> {
-    return null;
+  async addTrendingItem(item: Partial<TrendingItem>): Promise<TrendingItem | null> {
+    void item;
+    throw new Error('Manual trending editing is deferred beyond V1 (migrations 0000-0013).');
   }
 
-  // Customer Dynamic Discovery Methods
+  // Customer Dynamic Discovery Methods (Public Storefront)
   async getHeroBillboardMovies(): Promise<AdminMovie[]> {
-    return this.getMovies();
+    return this.getMovies({ status: 'published' });
   }
 
   async getCustomerNewReleases(): Promise<AdminMovie[]> {
-    return this.getMovies();
+    return this.getMovies({ status: 'published' });
   }
 
   async getCustomerTrendingMovies(): Promise<AdminMovie[]> {
-    return this.getMovies();
+    return this.getMovies({ status: 'published' });
   }
 
   async getCustomerPopularMovies(): Promise<AdminMovie[]> {
-    return this.getMovies();
+    return this.getMovies({ status: 'published' });
   }
 
-  // 8. Customers (Honest Unsupported State — Backend Lacks GET /api/v1/admin/users)
+  // 8. Live Customers Administration (GET /api/v1/admin/users)
   async getCustomers(filter?: {
     vipTier?: string;
     status?: string;
     query?: string;
   }): Promise<AdminCustomer[]> {
-    // The database contains exactly 1 verified customer account: tester@giftedpromovies.com
-    return [
-      {
-        id: "ce1ba52b-751d-4cb7-ba9f-3c02c9e14156",
-        name: "Local Development Tester",
-        phone: "+255 754 000 001",
-        email: "tester@giftedpromovies.com",
-        avatarUrl: undefined,
-        vipTier: "Standard Customer",
-        isVip: false,
-        totalSpentTsh: 0,
-        moviesPurchasedCount: 0,
-        ordersCount: 0,
-        registeredDateFormatted: "Nov 6, 2026",
-        lastActiveFormatted: "Just now",
-        status: "active",
-        primaryPaymentMethod: "mpesa",
-        devices: [
-          {
-            id: "dev-macbook-dev-01",
-            deviceName: "macbook-dev-01",
-            deviceType: "desktop",
-            lastActive: "Active now",
-            isCurrent: true,
-          },
-        ],
-        purchasedMovieIds: [],
-      },
-    ];
+    try {
+      const users = await adminApi.listUsers({
+        role: 'customer',
+        search: filter?.query,
+        limit: 200,
+      });
+      let list = users.map(mapUserToAdminCustomer);
+
+      if (filter?.status && filter.status !== 'all') {
+        list = list.filter((c) => c.status === filter.status);
+      }
+      if (filter?.vipTier && filter.vipTier !== 'all') {
+        const wantVip = filter.vipTier.toLowerCase().includes('vip');
+        list = list.filter((c) => c.isVip === wantVip);
+      }
+      return list;
+    } catch {
+      return [];
+    }
   }
 
   async getCustomerById(id: string): Promise<AdminCustomer | null> {
@@ -657,122 +1205,174 @@ class AdminRepository {
   }
 
   async updateCustomerStatus(id: string, status: CustomerStatus): Promise<AdminCustomer> {
-    const customer = await this.getCustomerById(id);
-    if (!customer) throw new Error("Customer not found");
-    return { ...customer, status };
+    const backendStatus = status === 'suspended' ? 'suspended' : 'active';
+    await adminApi.updateUserStatus(id, backendStatus);
+    const refreshed = await this.getCustomerById(id);
+    if (!refreshed) throw new Error('Customer not found');
+    return refreshed;
   }
 
-  async extendCustomerPass(id: string, additionalDays: number): Promise<AdminCustomer> {
-    const customer = await this.getCustomerById(id);
-    if (!customer) throw new Error("Customer not found");
-    return customer;
+  async extendCustomerPass(customerId: string, days: number): Promise<AdminCustomer> {
+    void customerId;
+    void days;
+    throw new Error(
+      'Manual pass extension is deferred in V1; entitlements are granted strictly via verified orders and fulfillments.',
+    );
   }
 
   async revokeCustomerDevice(customerId: string, deviceId: string): Promise<AdminCustomer> {
-    const customer = await this.getCustomerById(customerId);
-    if (!customer) throw new Error("Customer not found");
-    return customer;
+    await adminApi.revokeUserDevice(customerId, deviceId);
+    const refreshed = await this.getCustomerById(customerId);
+    if (!refreshed) throw new Error('Customer not found');
+    return refreshed;
   }
 
-  // 9. Media Team Staff Administration
+  // 9. Live Media Team Staff Administration (GET /api/v1/admin/users?role=media_team)
   async getMediaTeamStaff(): Promise<MediaTeamStaff[]> {
-    return [
-      {
-        id: "1dc8cea0-8506-4d49-a866-15f77f6c9bb6",
-        name: "Media Team Operator",
-        email: "media@giftedpromovies.com",
-        role: "media_team",
-        status: "active",
-        assignedContentCount: 4,
-        isFullAccess: true,
-        canUpload: true,
-        canEditMetadata: true,
-        canPublish: false,
-        lastActive: "Active today",
-      },
+    try {
+      const users = await adminApi.listUsers({ role: 'media_team', limit: 200 });
+      return users.map((u) => {
+        const caps = new Set(u.capabilities);
+        return {
+          id: u.id,
+          name: u.email.split('@')[0] || u.email,
+          email: u.email,
+          role: 'media_team',
+          status: u.status === 'active' ? 'active' : 'inactive',
+          assignedContentCount: 0,
+          isFullAccess:
+            caps.has('CONTENT_CREATE') &&
+            caps.has('CONTENT_EDIT') &&
+            caps.has('CONTENT_UPLOAD') &&
+            caps.has('CONTENT_PUBLISH'),
+          canUpload: caps.has('CONTENT_UPLOAD'),
+          canEditMetadata: caps.has('CONTENT_EDIT'),
+          canPublish: caps.has('CONTENT_PUBLISH'),
+          lastActive: new Date(u.updatedAt).toLocaleDateString(),
+        };
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  async addStaffMember(staff: Omit<MediaTeamStaff, 'id'>): Promise<MediaTeamStaff> {
+    void staff;
+    throw new Error(
+      'Staff invitations are deferred in V1. Have the operator register an account, then promote their role to media_team via /api/v1/admin/users/:id/role.',
+    );
+  }
+
+  async updateStaffMember(
+    id: string,
+    updates: Partial<MediaTeamStaff>,
+  ): Promise<MediaTeamStaff> {
+    const capMap: [keyof MediaTeamStaff, string][] = [
+      ['canUpload', 'CONTENT_UPLOAD'],
+      ['canEditMetadata', 'CONTENT_EDIT'],
+      ['canPublish', 'CONTENT_PUBLISH'],
     ];
-  }
 
-  async addStaffMember(staff: Omit<MediaTeamStaff, "id">): Promise<MediaTeamStaff> {
-    throw new Error("Staff invitation requires administrative approval.");
-  }
+    for (const [field, cap] of capMap) {
+      if (typeof updates[field] === 'boolean') {
+        if (updates[field]) {
+          await adminApi.grantCapability(id, cap);
+        } else {
+          await adminApi.revokeCapability(id, cap);
+        }
+      }
+    }
 
-  async updateStaffMember(id: string, updates: Partial<MediaTeamStaff>): Promise<MediaTeamStaff> {
     const list = await this.getMediaTeamStaff();
-    return { ...list[0], ...updates };
+    const updated = list.find((s) => s.id === id);
+    if (!updated) throw new Error('Staff member not found');
+    return updated;
   }
 
   async toggleStaffStatus(id: string): Promise<MediaTeamStaff> {
     const list = await this.getMediaTeamStaff();
-    return list[0];
+    const current = list.find((s) => s.id === id);
+    if (!current) throw new Error('Staff member not found');
+    const backendNext = current.status === 'active' ? 'suspended' : 'active';
+    const uiNext: MediaTeamStaff['status'] = backendNext === 'active' ? 'active' : 'inactive';
+    await adminApi.updateUserStatus(id, backendNext);
+    const refreshed = await this.getMediaTeamStaff();
+    return refreshed.find((s) => s.id === id) || { ...current, status: uiNext };
   }
 
   async deleteStaffMember(id: string): Promise<void> {
-    // No-op
+    await adminApi.updateUserStatus(id, 'deactivated');
   }
 
-  // Live Audit Logs (Connected to PostgreSQL audit_events)
-  async getMediaAuditLogs(filter?: {
-    operatorId?: string;
-    action?: string;
-    query?: string;
-  }): Promise<MediaAuditLog[]> {
+  // Live Audit Logs (PostgreSQL audit_events)
+  async getMediaAuditLogs(): Promise<MediaAuditLog[]> {
     try {
       const res = await adminApi.getAuditEvents({ limit: 50 });
       return (res.items || []).map((e: AuditEventItem) => ({
         id: e.id,
-        timestamp: new Date(e.createdAt).toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
+        timestamp: new Date(e.createdAt).toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
         }),
-        operatorId: e.actorId || "system",
-        operatorName: e.actorId ? (e.actorId.slice(0, 8)) : "System Process",
-        action: "STATUS_CHANGE",
+        operatorId: e.actorId || 'system',
+        operatorName: e.actorId ? e.actorId.slice(0, 8) : 'System Process',
+        action: 'STATUS_CHANGE',
         actionLabel: e.action,
-        contentId: e.resourceId || "system",
+        contentId: e.resourceId || 'system',
         contentTitle: `${e.resourceType}: ${e.action}`,
-        contentType: "movie",
-        details: e.metadata ? JSON.stringify(e.metadata) : `Operation performed from ${e.ipAddress || 'internal'}`,
+        contentType: 'movie',
+        details: e.metadata
+          ? JSON.stringify(e.metadata)
+          : `Operation performed from ${e.ipAddress || 'internal'}`,
       }));
     } catch {
       return [];
     }
   }
 
-  // 10. Pricing & Subscriptions (Live access_plans and offers)
+  // 10. Pricing & Subscriptions (Live access_plans, plan_versions, offers)
   async getSubscriptionPlans(): Promise<SubscriptionPlanConfig[]> {
     try {
-      const [plans, offers] = await Promise.all([
-        adminApi.listAccessPlans().catch(() => []),
-        adminApi.listOffers().catch(() => []),
+      const [plans, versions, offers] = await Promise.all([
+        adminApi.listAccessPlans().catch(() => [] as AccessPlanRecord[]),
+        adminApi.listPlanVersions().catch(() => []),
+        adminApi.listOffers().catch(() => [] as OfferRecord[]),
       ]);
 
-      if (plans.length === 0) {
-        return [];
-      }
-
-      return plans.map((p: AccessPlanRecord) => {
-        const matchingOffer = (offers as any[]).find((o) => o.code?.toLowerCase().includes(p.code?.toLowerCase()));
-        const isSvod = p.code.toLowerCase().includes("svod");
-        return {
-          id: p.id,
-          name: p.name,
-          badge: isSvod ? "VIP Pass" : "Single Movie",
-          durationDays: isSvod ? 30 : 2,
-          durationLabel: isSvod ? "30 Days Pass" : "48 Hours Access",
-          priceTsh: matchingOffer?.priceTzs || (isSvod ? 15000 : 2500),
-          isPopular: isSvod,
-          isBestValue: isSvod,
-          features: [
-            isSvod ? "Unlimited streaming across all genres" : "Single movie download and playback",
-            "Multi-DJ audio commentary tracks",
-            "High Definition 1080p video quality",
-          ],
-          status: "active",
-        };
-      });
+      return offers
+        .filter((o) => o.targetKind === 'CATALOG')
+        .map((offer) => {
+          const pv = versions.find((v) => v.id === offer.planVersionId);
+          const plan = pv ? plans.find((p) => p.id === pv.accessPlanId) : undefined;
+          const durationDays =
+            pv?.durationUnit === 'HOUR'
+              ? Math.max(1, Math.round((pv.durationValue || 24) / 24))
+              : pv?.durationValue || 30;
+          return {
+            id: offer.id,
+            name: offer.name || plan?.name || offer.code,
+            badge: offer.catalogPolicyType || 'CATALOG',
+            durationDays,
+            durationLabel: pv
+              ? `${pv.durationValue} ${pv.durationUnit === 'HOUR' ? 'Hours' : 'Days'}`
+              : `${durationDays} Days`,
+            priceTsh: offer.priceTzs,
+            isPopular: offer.catalogPolicyType === 'ALL_CATALOG' && durationDays >= 30,
+            isBestValue: offer.catalogPolicyType === 'ALL_CATALOG' && durationDays >= 30,
+            features: [
+              pv?.downloadLimit !== undefined
+                ? `Up to ${pv.downloadLimit} Offline MP4 Downloads`
+                : 'Offline Mobile MP4 Downloads',
+              pv?.deviceLimit !== undefined
+                ? `Up to ${pv.deviceLimit} Registered Devices`
+                : 'Standard Device Access',
+              'One-time Mobile Money Pass (No Auto-Renewal)',
+            ],
+            status: offer.status === 'active' ? 'active' : 'inactive',
+          };
+        });
     } catch {
       return [];
     }
@@ -782,47 +1382,96 @@ class AdminRepository {
     return this.getSubscriptionPlans();
   }
 
-  async updateSubscriptionPassPrice(id: string, newPriceTsh: number): Promise<SubscriptionPlanConfig> {
-    const plans = await this.getSubscriptionPlans();
-    const found = plans.find((p) => p.id === id);
-    if (!found) throw new Error("Plan not found");
-    found.priceTsh = newPriceTsh;
-    return found;
+  async updateSubscriptionPassPrice(
+    id: string,
+    newPriceTsh: number,
+  ): Promise<SubscriptionPlanConfig> {
+    void id;
+    void newPriceTsh;
+    throw new Error(
+      'Offers are immutable once published. Create a new commercial offer version and transition the old offer status instead.',
+    );
   }
 
   async getPPVRates(): Promise<PPVRateTier[]> {
-    return [
-      {
-        id: "ppv-48h",
-        categoryName: "Standard Movie Rental",
-        streamPriceTsh: 1500,
-        downloadPriceTsh: 2500,
-        accessDurationHours: 48,
-        description: "48-hour access pass for single movie titles.",
-        status: "active",
-      },
-    ];
+    try {
+      const [versions, offers] = await Promise.all([
+        adminApi.listPlanVersions().catch(() => []),
+        adminApi.listOffers().catch(() => [] as OfferRecord[]),
+      ]);
+
+      return offers
+        .filter((o) => o.targetKind !== 'CATALOG')
+        .map((offer) => {
+          const pv = versions.find((v) => v.id === offer.planVersionId);
+          const hours =
+            pv?.durationUnit === 'DAY' ? (pv.durationValue || 1) * 24 : pv?.durationValue || 48;
+          const idPrefix = offer.targetKind === 'MOVIE' ? 'ppv-movie-' : 'ppv-series-';
+          return {
+            id: `${idPrefix}${offer.id}`,
+            categoryName: `${offer.targetKind}: ${offer.name}`,
+            streamPriceTsh: 0,
+            downloadPriceTsh: offer.priceTzs,
+            accessDurationHours: hours,
+            description: `Offer ${offer.code} (${offer.status.toUpperCase()})`,
+            status: offer.status === 'active' ? 'active' : 'inactive',
+          };
+        });
+    } catch {
+      return [];
+    }
   }
 
-  async updatePPVRate(id: string, streamPriceTsh: number, downloadPriceTsh: number): Promise<PPVRateTier> {
-    return {
-      id,
-      categoryName: "Standard Movie Rental",
-      streamPriceTsh,
-      downloadPriceTsh,
-      accessDurationHours: 48,
-      description: "Updated PPV rental tier.",
-      status: "active",
-    };
+  async updatePPVRate(
+    id: string,
+    streamPriceTsh: number,
+    downloadPriceTsh: number,
+  ): Promise<PPVRateTier> {
+    void id;
+    void streamPriceTsh;
+    void downloadPriceTsh;
+    throw new Error(
+      'Commercial offer prices are immutable once created. Create a new offer via Admin Commercial Offers instead.',
+    );
   }
 
-  // 11. Sales & Content Performance Analytics (Honest Empty States)
+  // 11. Live Sales & Audience Analytics (Derived strictly from PostgreSQL — Decision B2)
   async getMonthlySales(): Promise<MonthSalesData[]> {
-    return [];
+    try {
+      const summary = await adminApi.getAnalyticsSummary();
+      return summary.commerce.monthlyRevenue.map((m, idx) => ({
+        monthId: m.month,
+        monthLabel: m.month,
+        isCurrent: idx === 0,
+        totalIncomeTsh: m.revenueTzs,
+        growthPercentVsLastMonth: 0,
+        vipPassesIncomeTsh: 0,
+        vipPassesPercent: 0,
+        moviesIncomeTsh: 0,
+        moviesPercent: 0,
+        seriesIncomeTsh: 0,
+        seriesPercent: 0,
+        totalOrders: m.paidOrders,
+        weeks: [],
+      }));
+    } catch {
+      return [];
+    }
   }
 
-  async getSalesTrends(monthId?: string): Promise<SalesTrend[]> {
-    return [];
+  async getSalesTrends(): Promise<SalesTrend[]> {
+    try {
+      const summary = await adminApi.getAnalyticsSummary();
+      return summary.commerce.monthlyRevenue.map((m) => ({
+        period: m.month,
+        revenueTsh: m.revenueTzs,
+        ordersCount: m.paidOrders,
+        subscriptionRevenueTsh: 0,
+        ppvRevenueTsh: m.revenueTzs,
+      }));
+    } catch {
+      return [];
+    }
   }
 
   async getContentPerformances(): Promise<ContentPerformance[]> {
@@ -830,90 +1479,153 @@ class AdminRepository {
   }
 
   async getAudienceAnalytics(): Promise<AudienceAnalytics> {
-    return {
-      totalRegistered: 1,
-      activeSubscribers: 0,
-      dailyActiveUsers: 1,
-      monthlyActiveUsers: 1,
-      churnRatePercent: 0,
-      retentionRatePercent: 100,
-      averageRevenuePerUserTsh: 0,
-      deviceBreakdown: {
-        mobilePercent: 0,
-        tabletPercent: 0,
-        tvPercent: 0,
-        desktopPercent: 100,
-      },
-      growthTrend: [
-        { month: "Jan", subscribers: 0, revenueTsh: 0 },
-        { month: "Feb", subscribers: 0, revenueTsh: 0 },
-        { month: "Mar", subscribers: 1, revenueTsh: 0 },
-      ],
-    };
+    try {
+      const summary = await adminApi.getAnalyticsSummary();
+      const totalDevices = Math.max(1, summary.devices.totalDevices);
+      const countBy = (key: string) =>
+        summary.devices.byType
+          .filter((d) => d.deviceType.toLowerCase().includes(key))
+          .reduce((s, d) => s + d.count, 0);
+
+      const mobileCount = countBy('mobile') + countBy('phone');
+      const tabletCount = countBy('tablet');
+      const tvCount = countBy('tv');
+      const desktopCount = Math.max(0, summary.devices.totalDevices - mobileCount - tabletCount - tvCount);
+
+      return {
+        totalRegistered: summary.users.customers,
+        activeSubscribers: summary.commerce.activeCatalogGrants,
+        dailyActiveUsers: summary.users.activeCustomers,
+        monthlyActiveUsers: summary.users.activeCustomers,
+        churnRatePercent: 0,
+        retentionRatePercent:
+          summary.users.customers > 0
+            ? Math.round((summary.users.activeCustomers / summary.users.customers) * 100)
+            : 0,
+        averageRevenuePerUserTsh:
+          summary.users.customers > 0
+            ? Math.round(summary.commerce.grossRevenueTzs / summary.users.customers)
+            : 0,
+        deviceBreakdown: {
+          mobilePercent: summary.devices.totalDevices ? Math.round((mobileCount / totalDevices) * 100) : 0,
+          tabletPercent: summary.devices.totalDevices ? Math.round((tabletCount / totalDevices) * 100) : 0,
+          tvPercent: summary.devices.totalDevices ? Math.round((tvCount / totalDevices) * 100) : 0,
+          desktopPercent: summary.devices.totalDevices ? Math.round((desktopCount / totalDevices) * 100) : 0,
+        },
+        growthTrend: summary.commerce.monthlyRevenue.map((m) => ({
+          month: m.month,
+          subscribers: summary.commerce.activeCatalogGrants,
+          revenueTsh: m.revenueTzs,
+        })),
+      };
+    } catch {
+      return {
+        totalRegistered: 0,
+        activeSubscribers: 0,
+        dailyActiveUsers: 0,
+        monthlyActiveUsers: 0,
+        churnRatePercent: 0,
+        retentionRatePercent: 0,
+        averageRevenuePerUserTsh: 0,
+        deviceBreakdown: { mobilePercent: 0, tabletPercent: 0, tvPercent: 0, desktopPercent: 0 },
+        growthTrend: [],
+      };
+    }
   }
 
   async getContentAnalytics(): Promise<ContentAnalytics> {
     return {
       topStreamedMovies: [],
       topDownloadedMovies: [],
-      djListenershipShare: [
-        { djId: "dj-afro", djName: "DJ Afro", sharePercent: 40, totalListens: 0, colorHex: "#E50914" },
-        { djId: "dj-murphy", djName: "DJ Murphy", sharePercent: 30, totalListens: 0, colorHex: "#D6A84F" },
-        { djId: "dj-smith", djName: "DJ Smith", sharePercent: 20, totalListens: 0, colorHex: "#3B82F6" },
-        { djId: "dj-black", djName: "DJ Black", sharePercent: 10, totalListens: 0, colorHex: "#10B981" },
-      ],
+      djListenershipShare: [],
     };
   }
 
-  // 12. Settings & Policies
+  // 12. Settings & Policies (Live PostgreSQL publishingRequiresApproval)
   async getPlatformSettings(): Promise<AdminPlatformSettings> {
-    return { ...this.platformSettings };
+    const approvalRequired = await this.isPublishingApprovalRequired();
+    return { ...this.platformSettings, publishingRequiresApproval: approvalRequired };
   }
 
-  async updatePlatformSettings(settings: Partial<AdminPlatformSettings>): Promise<AdminPlatformSettings> {
+  async updatePlatformSettings(
+    settings: Partial<AdminPlatformSettings>,
+  ): Promise<AdminPlatformSettings> {
+    if (typeof settings.publishingRequiresApproval === 'boolean') {
+      await staffCatalogApi.setPublishingRequiresApproval(settings.publishingRequiresApproval);
+    }
     this.platformSettings = { ...this.platformSettings, ...settings };
-    return { ...this.platformSettings };
+    return this.getPlatformSettings();
   }
 
   async isPublishingApprovalRequired(): Promise<boolean> {
-    return this.platformSettings.publishingRequiresApproval ?? true;
+    try {
+      const res = await staffCatalogApi.getPublishingRequiresApproval();
+      this.platformSettings.publishingRequiresApproval = res.enabled;
+      return res.enabled;
+    } catch {
+      return this.platformSettings.publishingRequiresApproval ?? true;
+    }
   }
 
   async getSystemPolicies(): Promise<SystemPolicySettings> {
-    return { ...this.systemPolicies };
+    const approvalRequired = await this.isPublishingApprovalRequired();
+    return { ...this.systemPolicies, publishingRequiresApproval: approvalRequired };
   }
 
   async toggleSystemPolicy(key: keyof SystemPolicySettings): Promise<SystemPolicySettings> {
-    if (typeof this.systemPolicies[key] === "boolean") {
-      (this.systemPolicies[key] as boolean) = !this.systemPolicies[key];
+    if (key === 'publishingRequiresApproval') {
+      const current = await this.isPublishingApprovalRequired();
+      await staffCatalogApi.setPublishingRequiresApproval(!current);
+      return this.getSystemPolicies();
     }
-    return { ...this.systemPolicies };
+    throw new Error(`Policy toggle '${String(key)}' is managed via server environment config in V1.`);
   }
 
   async getMasterControls(): Promise<MasterPlatformControls> {
     return { ...this.masterControls };
   }
 
-  async updateMasterControls(data: Partial<MasterPlatformControls>): Promise<MasterPlatformControls> {
-    this.masterControls = { ...this.masterControls, ...data };
-    return { ...this.masterControls };
+  async updateMasterControls(
+    updates?: Partial<MasterPlatformControls>,
+  ): Promise<MasterPlatformControls> {
+    void updates;
+    throw new Error(
+      'Master platform infrastructure controls (DRM, Maintenance Mode, Paywall) are managed via production environment variables in V1.',
+    );
   }
 
   async getGateways(): Promise<TelcoGateway[]> {
-    return [
-      { id: "gw-mpesa", code: "MPESA", name: "Vodacom M-Pesa", sharePercent: 65, volumeTsh: 0, status: "online", statusText: "Operational", colorHex: "#E50914" },
-      { id: "gw-tigo", code: "TIGO", name: "Tigo Pesa", sharePercent: 20, volumeTsh: 0, status: "online", statusText: "Operational", colorHex: "#003366" },
-      { id: "gw-airtel", code: "AIRTEL", name: "Airtel Money", sharePercent: 10, volumeTsh: 0, status: "online", statusText: "Operational", colorHex: "#FF0000" },
-      { id: "gw-halo", code: "HALO", name: "Halopesa", sharePercent: 5, volumeTsh: 0, status: "online", statusText: "Operational", colorHex: "#FF8200" },
-    ];
+    try {
+      const summary = await adminApi.getAnalyticsSummary();
+      const totalVolume = summary.commerce.revenueByProvider.reduce(
+        (sum, p) => sum + p.revenueTzs,
+        0,
+      );
+      const colors = ['#E50914', '#003366', '#FF0000', '#FF8200'];
+      return summary.commerce.revenueByProvider.map((p, idx) => ({
+        id: `gw-${p.providerName.toLowerCase()}`,
+        code: p.providerName.toUpperCase(),
+        name: p.providerName,
+        sharePercent: totalVolume > 0 ? Math.round((p.revenueTzs / totalVolume) * 100) : 0,
+        volumeTsh: p.revenueTzs,
+        status: 'online',
+        statusText: `${p.attemptsCount} attempt(s)`,
+        colorHex: colors[idx % colors.length]!,
+      }));
+    } catch {
+      return [];
+    }
   }
 
-  async requestSettlement(amountTsh: number): Promise<{ success: boolean; message: string; remainingTsh: number }> {
-    return {
-      success: true,
-      message: `Commercial settlement of TZS ${amountTsh.toLocaleString()} requested.`,
-      remainingTsh: 0,
-    };
+  async requestSettlement(amountTsh?: number): Promise<{
+    success: boolean;
+    message: string;
+    remainingTsh: number;
+  }> {
+    void amountTsh;
+    throw new Error(
+      'Automated payout/settlement withdrawal requests are deferred in V1 (ADR-026 manual treasury settlement).',
+    );
   }
 }
 

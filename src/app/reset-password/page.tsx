@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { ResetPasswordForm } from '@/components/auth/ResetPasswordForm';
@@ -12,9 +12,17 @@ export default function ResetPasswordPage() {
   return (
     <AuthShell
       title="Create New Password"
-      subtitle="Ensure your new password is secure and at least 6 characters long"
+      subtitle="Use at least 8 characters including uppercase, lowercase, and a number"
     >
-      <ResetPasswordForm />
+      <Suspense
+        fallback={
+          <div className="py-8 flex items-center justify-center">
+            <div className="w-6 h-6 border-2 border-[#E50914]/30 border-t-[#E50914] rounded-full animate-spin" />
+          </div>
+        }
+      >
+        <ResetPasswordForm />
+      </Suspense>
     </AuthShell>
   );
 }

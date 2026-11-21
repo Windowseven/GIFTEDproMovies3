@@ -1766,10 +1766,30 @@ export class PaymentService {
             }
 
             if (isFailure) {
+              const targetFailureStatus: "FAILED" | "CANCELLED" | "EXPIRED" =
+                normalizedStatus === "CANCELLED"
+                  ? "CANCELLED"
+                  : normalizedStatus === "EXPIRED"
+                    ? "EXPIRED"
+                    : "FAILED";
+
+              // Idempotent replay on already-terminal failure: zero duplicate mutations or audit events
+              if (
+                attempt.status === "FAILED" ||
+                attempt.status === "CANCELLED" ||
+                attempt.status === "EXPIRED"
+              ) {
+                return {
+                  processed: true,
+                  status: attempt.status,
+                  idempotentReplay: true,
+                };
+              }
+
               const updatedAttempt = await this.repository.updatePaymentAttemptStatus(
                 tx,
                 attempt.id,
-                "FAILED",
+                targetFailureStatus,
                 providerEventId,
                 attempt.providerReference ?? undefined,
               );
@@ -1781,7 +1801,7 @@ export class PaymentService {
                 actorId: order.customerId,
                 metadata: {
                   orderId: order.id,
-                  outcome: "FAILED",
+                  outcome: targetFailureStatus,
                   providerName: "palmpesa",
                   providerReference: updatedAttempt.providerReference,
                   providerEventId,
@@ -1797,7 +1817,8 @@ export class PaymentService {
 
               return {
                 processed: true,
-                status: "FAILED",
+                status: targetFailureStatus,
+                idempotentReplay: false,
               };
             }
 

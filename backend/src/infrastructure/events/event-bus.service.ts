@@ -47,7 +47,7 @@ export class EventBusService implements OnModuleDestroy {
     eventName: string,
     handler: EventHandler<T>,
   ): () => void {
-    const safeHandler = async (event: T) => {
+    const safeHandler = async (event: T): Promise<void> => {
       try {
         await handler(event);
       } catch (err: unknown) {

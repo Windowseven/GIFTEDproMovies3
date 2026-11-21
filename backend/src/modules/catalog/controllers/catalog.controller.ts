@@ -1,11 +1,14 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from "@nestjs/common";
 import { SessionAuthGuard } from "../../identity/guards/session-auth.guard.js";
@@ -16,7 +19,10 @@ import {
   RequireCapability,
   CurrentUser,
 } from "../../identity/decorators/index.js";
-import { PolymorphicCatalogService } from "../services/polymorphic-catalog.service.js";
+import {
+  PolymorphicCatalogService,
+  type StaffCatalogItemView,
+} from "../services/polymorphic-catalog.service.js";
 import { ContentLifecycleService } from "../services/content-lifecycle.service.js";
 import { SystemSettingsService } from "../services/system-settings.service.js";
 import { CreateContentDto } from "../dto/create-content.dto.js";
@@ -47,6 +53,43 @@ export class CatalogController {
   // =========================================================================
   // CONTENT MANAGEMENT
   // =========================================================================
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async listStaffCatalog(
+    @Query("contentType") contentType?: string,
+    @Query("status") status?: string,
+    @Query("search") search?: string,
+    @Query("limit") limit?: string,
+  ): Promise<StaffCatalogItemView[]> {
+    return await this.polymorphicCatalog.listStaffCatalog({
+      contentType: contentType as "movie" | "series" | undefined,
+      status: status as
+        | "draft"
+        | "pending_review"
+        | "published"
+        | "unpublished"
+        | "archived"
+        | undefined,
+      search,
+      limit: limit ? parseInt(limit, 10) : undefined,
+    });
+  }
+
+  @Get("settings/publishing-requires-approval")
+  @HttpCode(HttpStatus.OK)
+  async getPublishingRequiresApproval(): Promise<{ enabled: boolean }> {
+    const enabled = await this.settings.isPublishingApprovalRequired();
+    return { enabled };
+  }
+
+  @Get(":id")
+  @HttpCode(HttpStatus.OK)
+  async getStaffCatalogItem(
+    @Param("id", new ParseUUIDPipe({ version: "4" })) id: string,
+  ): Promise<StaffCatalogItemView> {
+    return await this.polymorphicCatalog.getStaffCatalogItem(id);
+  }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

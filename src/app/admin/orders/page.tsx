@@ -32,7 +32,10 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
-    loadOrders();
+    const timer = setTimeout(() => {
+      void loadOrders();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [statusFilter, typeFilter, searchQuery]);
 
   return (

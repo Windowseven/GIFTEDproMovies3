@@ -68,7 +68,10 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    loadData();
+    const timer = setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [timeRange]);
 
   const handleOpenOrder = (order: AdminOrder) => {

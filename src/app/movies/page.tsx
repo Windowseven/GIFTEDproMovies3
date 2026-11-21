@@ -38,13 +38,18 @@ export default function MoviesCatalogPage() {
   }, []);
 
   useEffect(() => {
-    loadData();
+    const initTimer = setTimeout(() => {
+      void loadData();
+    }, 0);
 
-    const handleUpdate = () => loadData();
+    const handleUpdate = () => {
+      void loadData();
+    };
     window.addEventListener('giftedpro_data_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
 
     return () => {
+      clearTimeout(initTimer);
       window.removeEventListener('giftedpro_data_updated', handleUpdate);
       window.removeEventListener('storage', handleUpdate);
     };
@@ -78,7 +83,7 @@ export default function MoviesCatalogPage() {
     }
 
     return list;
-  }, [selectedGenre, selectedDj, sortBy]);
+  }, [moviesList, selectedGenre, selectedDj, sortBy]);
 
   return (
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
@@ -168,7 +173,9 @@ export default function MoviesCatalogPage() {
               <span className="text-[11px] font-mono text-gray-500">Sort By:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) =>
+                  setSortBy(e.target.value as 'newest' | 'trending' | 'rating' | 'price')
+                }
                 className="bg-[#181A21] border border-[#262932] text-xs text-white rounded-lg px-2.5 py-1 outline-none font-mono cursor-pointer"
               >
                 <option value="newest">New Releases (Latest Uploads)</option>

@@ -52,7 +52,10 @@ export default function AdminCategoriesPage() {
   };
 
   useEffect(() => {
-    loadCategories();
+    const timer = setTimeout(() => {
+      void loadCategories();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const filteredCategories = useMemo(() => {
@@ -464,7 +467,7 @@ export default function AdminCategoriesPage() {
               </div>
               <div className="min-w-0">
                 <h3 className="text-sm font-bold text-white">
-                  Delete "{deletingCategory.name}"?
+                  Delete &quot;{deletingCategory.name}&quot;?
                 </h3>
                 <p className="text-xs text-amber-400 font-mono mt-0.5">
                   {deletingCategory.contentCount} titles currently assigned

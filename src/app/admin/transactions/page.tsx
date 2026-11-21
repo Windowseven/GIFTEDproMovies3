@@ -29,7 +29,10 @@ export default function TransactionsExplorerPage() {
   };
 
   useEffect(() => {
-    loadTransactions();
+    const timer = setTimeout(() => {
+      void loadTransactions();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [statusFilter, searchQuery]);
 
   return (

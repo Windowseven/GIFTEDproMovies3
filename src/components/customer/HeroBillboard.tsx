@@ -194,7 +194,7 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
 
                     {movie.trailerUrl && (
                       <button
-                        onClick={() => openTrailer(movie.title, movie.trailerUrl || undefined)}
+                        onClick={() => openTrailer(movie.title, movie.trailerUrl || undefined, movie.slug)}
                         className="px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md border border-white/15 transition-all active:scale-95"
                       >
                         <Film className="w-4 h-4" />

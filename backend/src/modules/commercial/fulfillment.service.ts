@@ -114,7 +114,7 @@ export class FulfillmentService {
 
   /**
    * Claims and processes the next pending or retryable fulfillment item using FOR UPDATE SKIP LOCKED.
-   * Filters strictly to Task #5 exact targets (MOVIE, SERIES, SEASON, EPISODE).
+   * Covers all commercial target kinds (MOVIE, SERIES, SEASON, EPISODE, CATALOG).
    */
   async processNextPendingFulfillment(
     maxAttempts: number = 3,
@@ -123,14 +123,14 @@ export class FulfillmentService {
     let claimedOrderId: string | null = null;
 
     try {
-      return await this.db.transaction(
+      const outcome = await this.db.transaction(
         async (tx) => {
           const rows = await tx.execute<{ id: string; order_id: string }>(sql`
             SELECT f.id, f.order_id
             FROM fulfillments f
             JOIN orders o ON f.order_id = o.id
             WHERE f.status IN ('PENDING', 'FAILED_RETRYABLE')
-              AND o.target_kind IN ('MOVIE', 'SERIES', 'SEASON', 'EPISODE')
+              AND o.target_kind IN ('MOVIE', 'SERIES', 'SEASON', 'EPISODE', 'CATALOG')
             ORDER BY f.created_at ASC
             LIMIT 1
             FOR UPDATE OF f SKIP LOCKED;
@@ -153,6 +153,20 @@ export class FulfillmentService {
         },
         { isolationLevel: "read committed" },
       );
+
+      if (outcome && outcome.status === "COMPLETED") {
+        this.eventBus?.publish(
+          new EntitlementGrantedEvent({
+            entitlementId: outcome.entitlement.id,
+            customerId: outcome.entitlement.customerId,
+            orderId: outcome.fulfillment.orderId,
+            targetKind: outcome.entitlement.targetKind,
+            grantedAt: outcome.entitlement.createdAt,
+          }),
+        );
+      }
+
+      return outcome;
     } catch (error: unknown) {
       if (
         error instanceof AmbiguousCommitException ||

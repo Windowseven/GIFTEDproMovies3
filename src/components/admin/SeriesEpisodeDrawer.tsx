@@ -57,7 +57,9 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
 
   useEffect(() => {
     if (series?.seasons && series.seasons.length > 0) {
-      setActiveSeasonNum(series.seasons[0].seasonNumber);
+      const firstSeason = series.seasons[0].seasonNumber;
+      const timer = setTimeout(() => setActiveSeasonNum(firstSeason), 0);
+      return () => clearTimeout(timer);
     }
   }, [series]);
 
@@ -321,7 +323,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                 <div className="p-8 text-center bg-[#181A21] border border-[#262932] rounded-xl space-y-2">
                   <Tv className="w-8 h-8 text-[#70737C] mx-auto" />
                   <p className="text-sm font-semibold text-white">No episodes configured in this season</p>
-                  <p className="text-xs text-[#70737C]">Click "Add Episode" above to register the first episode.</p>
+                  <p className="text-xs text-[#70737C]">Click &quot;Add Episode&quot; above to register the first episode.</p>
                 </div>
               ) : (
                 episodes.map((ep) => (

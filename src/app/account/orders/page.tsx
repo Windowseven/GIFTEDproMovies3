@@ -63,11 +63,14 @@ export default function CustomerOrdersPage() {
   };
 
   useEffect(() => {
-    if (isAuthenticated) {
-      fetchOrders();
-    } else if (!isAuthLoading) {
-      setIsLoading(false);
-    }
+    const timer = setTimeout(() => {
+      if (isAuthenticated) {
+        void fetchOrders();
+      } else if (!isAuthLoading) {
+        setIsLoading(false);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [isAuthenticated, isAuthLoading, fetchOrders]);
 
   const formatTzs = (amount: number) => {

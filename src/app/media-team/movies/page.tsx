@@ -27,12 +27,10 @@ import { adminRepository } from '@/lib/repositories/adminRepository';
 import { useAuth } from '@/context/AuthContext';
 import { MediaContentItem, MediaContentStatus } from '@/types/mediaTeam';
 import { ContentCompletenessBadge } from '@/components/media-team/ContentCompletenessBadge';
-import {
-  mockAvailableCategories,
-  mockAvailableDjs,
-} from '@/data/mock/mediaTeamData';
+import { useStaffTaxonomies } from '@/hooks/useStaffTaxonomies';
 
 export default function MediaTeamMoviesPage() {
+  const { availableCategories, availableDjs } = useStaffTaxonomies();
   const [movies, setMovies] = useState<MediaContentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,8 +61,11 @@ export default function MediaTeamMoviesPage() {
   };
 
   useEffect(() => {
-    loadMovies();
-    adminRepository.isPublishingApprovalRequired().then(setPublishingRequiresApproval);
+    const timer = setTimeout(() => {
+      void loadMovies();
+      void adminRepository.isPublishingApprovalRequired().then(setPublishingRequiresApproval);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const filteredMovies = useMemo(() => {
@@ -226,7 +227,7 @@ export default function MediaTeamMoviesPage() {
               className="bg-transparent text-white focus:outline-none text-xs font-medium cursor-pointer"
             >
               <option value="all" className="bg-[#181A21]">All Categories</option>
-              {mockAvailableCategories.map(cat => (
+              {availableCategories.map(cat => (
                 <option key={cat} value={cat} className="bg-[#181A21]">
                   {cat}
                 </option>
@@ -243,7 +244,7 @@ export default function MediaTeamMoviesPage() {
               className="bg-transparent text-white focus:outline-none text-xs font-medium cursor-pointer"
             >
               <option value="all" className="bg-[#181A21]">All DJs</option>
-              {mockAvailableDjs.map(dj => (
+              {availableDjs.map(dj => (
                 <option key={dj.id} value={dj.name} className="bg-[#181A21]">
                   {dj.name}
                 </option>

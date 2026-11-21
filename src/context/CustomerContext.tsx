@@ -1,17 +1,13 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import {
   CustomerProfile,
   CustomerEntitlement,
   ContinueWatchingItem,
 } from '@/types/customer';
-import {
-  mockCustomerProfile,
-  mockCustomerEntitlements,
-  mockContinueWatching,
-} from '@/data/mock/customerData';
-
+import type { CustomerLibraryResponse } from '@/lib/api/types';
+import { commercialApi } from '@/lib/api/commercialApi';
 import { useAuth } from '@/context/AuthContext';
 
 export interface LipaTarget {
@@ -23,6 +19,9 @@ export interface LipaTarget {
   djName?: string;
   durationLabel?: string;
   itemSlug?: string;
+  contentId?: string;
+  seasonId?: string;
+  episodeId?: string;
   offerId?: string;
 }
 
@@ -30,24 +29,37 @@ export interface TrailerTarget {
   isOpen: boolean;
   title: string;
   videoUrl?: string;
+  itemSlug?: string;
 }
+
+const GUEST_PROFILE: CustomerProfile = {
+  id: '',
+  fullName: 'Guest',
+  email: '',
+  phoneMasked: '',
+  avatarUrl: '',
+  vipTierName: 'Guest',
+  vipExpiresAt: '',
+  isVip: false,
+};
 
 interface CustomerContextType {
   isAuthenticated: boolean;
   toggleAuth: () => void;
   profile: CustomerProfile;
+  library: CustomerLibraryResponse | null;
+  refreshLibrary: () => Promise<void>;
   entitlements: CustomerEntitlement[];
   continueWatching: ContinueWatchingItem[];
   isSearchOpen: boolean;
   openSearch: () => void;
   closeSearch: () => void;
   trailerModal: TrailerTarget;
-  openTrailer: (title: string, videoUrl?: string) => void;
+  openTrailer: (title: string, videoUrl?: string, itemSlug?: string) => void;
   closeTrailer: () => void;
   lipaModal: LipaTarget;
   openLipa: (target: Omit<LipaTarget, 'isOpen'>) => void;
   closeLipa: () => void;
-  completePurchase: (method: string, phone: string) => Promise<boolean>;
   lastPurchaseSuccess: boolean;
   resetPurchaseState: () => void;
 }
@@ -56,9 +68,9 @@ const CustomerContext = createContext<CustomerContextType | undefined>(undefined
 
 export function CustomerProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
-  const [profile, setProfile] = useState<CustomerProfile>(mockCustomerProfile);
+  const [library, setLibrary] = useState<CustomerLibraryResponse | null>(null);
   const [entitlements, setEntitlements] = useState<CustomerEntitlement[]>([]);
-  const [continueWatching, setContinueWatching] = useState<ContinueWatchingItem[]>([]);
+  const [continueWatching] = useState<ContinueWatchingItem[]>([]);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [lastPurchaseSuccess, setLastPurchaseSuccess] = useState<boolean>(false);
 
@@ -71,55 +83,123 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     isOpen: false,
     itemTitle: '',
     itemType: 'movie',
-    accessType: 'stream',
+    accessType: 'download',
     amountTsh: 0,
   });
 
-  // Sync profile & live entitlements when auth user updates
-  useEffect(() => {
-    if (auth.user) {
-      setProfile({
-        id: auth.user.id,
-        fullName: auth.user.displayName,
-        email: auth.user.email,
-        phoneMasked: '0754 ••• 456',
-        avatarUrl: auth.user.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
-        vipTierName: auth.user.vipTier || 'Customer',
-        vipExpiresAt: '2026-12-31T23:59:59Z',
-        isVip: auth.user.vipTier ? auth.user.vipTier.includes('VIP') : false,
-      });
+  const refreshLibrary = useCallback(async () => {
+    if (!auth.user) {
+      return;
+    }
 
-      // Fetch authentic customer entitlements from backend
-      import('@/lib/api/commercialApi').then(({ commercialApi }) => {
-        commercialApi.getMyLibrary().then((lib) => {
-          if (lib && lib.exactEntitlements) {
-            const mapped: CustomerEntitlement[] = lib.exactEntitlements.map((e) => ({
-              id: e.id,
-              itemTitle: 'Access Pass',
-              itemSlug: e.targetMovieContentId || 'pass',
-              itemType: e.targetKind === 'CATALOG' ? 'subscription' : 'movie',
-              accessType: 'vip_pass',
-              expiresAt: new Date(e.expiresAt).toLocaleDateString(),
-              isActive: e.status === 'ACTIVE',
-              orderNumber: `ORD-${e.id.slice(0, 4)}`,
-              amountTsh: 0,
-            }));
-            setEntitlements(mapped);
-          }
-        }).catch(() => {
-          setEntitlements([]);
-        });
-      });
-    } else {
+    try {
+      const lib = await commercialApi.getMyLibrary();
+      setLibrary(lib);
+
+      const mapped: CustomerEntitlement[] = (lib.exactEntitlements || []).map((e) => ({
+        id: e.id,
+        itemTitle: e.targetKind === 'CATALOG' ? 'VIP Catalog Pass' : `${e.targetKind} Access Pass`,
+        itemSlug:
+          e.targetMovieContentId ||
+          e.targetSeriesContentId ||
+          e.targetSeasonId ||
+          e.targetEpisodeId ||
+          'pass',
+        itemType:
+          e.targetKind === 'CATALOG'
+            ? 'subscription'
+            : e.targetKind === 'MOVIE'
+              ? 'movie'
+              : 'series',
+        accessType: e.targetKind === 'CATALOG' ? 'vip_pass' : 'download',
+        expiresAt: new Date(e.expiresAt).toLocaleDateString(),
+        isActive: e.status === 'ACTIVE',
+        orderNumber: `ENT-${e.id.slice(0, 6).toUpperCase()}`,
+        amountTsh: 0,
+      }));
+      setEntitlements(mapped);
+    } catch {
+      setLibrary(null);
       setEntitlements([]);
     }
   }, [auth.user]);
+
+  useEffect(() => {
+    if (!auth.user) {
+      return;
+    }
+    let cancelled = false;
+    async function syncLibrary() {
+      try {
+        const lib = await commercialApi.getMyLibrary();
+        if (cancelled) return;
+        setLibrary(lib);
+        const mapped: CustomerEntitlement[] = (lib.exactEntitlements || []).map((e) => ({
+          id: e.id,
+          itemTitle: e.targetKind === 'CATALOG' ? 'VIP Catalog Pass' : `${e.targetKind} Access Pass`,
+          itemSlug:
+            e.targetMovieContentId ||
+            e.targetSeriesContentId ||
+            e.targetSeasonId ||
+            e.targetEpisodeId ||
+            'pass',
+          itemType:
+            e.targetKind === 'CATALOG'
+              ? 'subscription'
+              : e.targetKind === 'MOVIE'
+                ? 'movie'
+                : 'series',
+          accessType: e.targetKind === 'CATALOG' ? 'vip_pass' : 'download',
+          expiresAt: new Date(e.expiresAt).toLocaleDateString(),
+          isActive: e.status === 'ACTIVE',
+          orderNumber: `ENT-${e.id.slice(0, 6).toUpperCase()}`,
+          amountTsh: 0,
+        }));
+        setEntitlements(mapped);
+      } catch {
+        if (!cancelled) {
+          setLibrary(null);
+          setEntitlements([]);
+        }
+      }
+    }
+    void syncLibrary();
+    return () => {
+      cancelled = true;
+    };
+  }, [auth.user]);
+
+  const effectiveLibrary = auth.user ? library : null;
+  const effectiveEntitlements = useMemo(
+    () => (auth.user ? entitlements : []),
+    [auth.user, entitlements],
+  );
+
+  const profile = useMemo<CustomerProfile>(() => {
+    if (!auth.user) {
+      return GUEST_PROFILE;
+    }
+    const latestCatalogGrant = (effectiveLibrary?.catalogGrants || []).find(
+      (g) => g.status === 'ACTIVE',
+    );
+    const hasVip = Boolean(effectiveLibrary?.hasActiveCatalogAccess);
+    return {
+      id: auth.user.id,
+      fullName: auth.user.displayName,
+      email: auth.user.email,
+      phoneMasked: '',
+      avatarUrl: auth.user.avatarUrl || '',
+      vipTierName: hasVip ? 'VIP Catalog Pass' : auth.user.vipTier || 'Standard Customer',
+      vipExpiresAt: latestCatalogGrant?.validUntil || '',
+      isVip: hasVip,
+    };
+  }, [auth.user, effectiveLibrary]);
 
   const isAuthenticated = auth.isAuthenticated;
 
   const toggleAuth = () => {
     if (auth.isAuthenticated) {
-      auth.logout();
+      void auth.logout();
     } else if (typeof window !== 'undefined') {
       window.location.href = '/login';
     }
@@ -128,11 +208,12 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
   const openSearch = () => setIsSearchOpen(true);
   const closeSearch = () => setIsSearchOpen(false);
 
-  const openTrailer = (title: string, videoUrl?: string) => {
+  const openTrailer = (title: string, videoUrl?: string, itemSlug?: string) => {
     setTrailerModal({
       isOpen: true,
       title,
-      videoUrl: videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4',
+      videoUrl: videoUrl || undefined,
+      itemSlug: itemSlug || undefined,
     });
   };
 
@@ -152,35 +233,10 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     setLipaModal((prev) => ({ ...prev, isOpen: false }));
   };
 
-  const completePurchase = async (method: string, phone: string): Promise<boolean> => {
-    // Simulate mobile money push and settlement
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const newEntitlement: CustomerEntitlement = {
-          id: `ent-${Date.now()}`,
-          itemTitle: lipaModal.itemTitle,
-          itemSlug: lipaModal.itemSlug || 'content',
-          itemType: lipaModal.itemType,
-          accessType: lipaModal.accessType,
-          djName: lipaModal.djName,
-          expiresAt: 'Oct 25, 2026',
-          isActive: true,
-          orderNumber: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
-          amountTsh: lipaModal.amountTsh,
-        };
-
-        setEntitlements((prev) => [newEntitlement, ...prev]);
-        setLastPurchaseSuccess(true);
-        resolve(true);
-      }, 1200);
-    });
-  };
-
   const resetPurchaseState = () => {
     setLastPurchaseSuccess(false);
   };
 
-  // Keyboard shortcut ⌘K / Ctrl+K for global search
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -202,7 +258,9 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated,
         toggleAuth,
         profile,
-        entitlements,
+        library: effectiveLibrary,
+        refreshLibrary,
+        entitlements: effectiveEntitlements,
         continueWatching,
         isSearchOpen,
         openSearch,
@@ -213,7 +271,6 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
         lipaModal,
         openLipa,
         closeLipa,
-        completePurchase,
         lastPurchaseSuccess,
         resetPurchaseState,
       }}

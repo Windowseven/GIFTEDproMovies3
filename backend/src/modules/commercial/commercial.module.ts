@@ -18,6 +18,9 @@ import { EntitlementService } from "./entitlement.service.js";
 import { FulfillmentService } from "./fulfillment.service.js";
 import { CommercialAccessService } from "./commercial-access.service.js";
 import { CustomerAccessController } from "./customer-access.controller.js";
+import { CustomerOffersController } from "./customer-offers.controller.js";
+import { AdminAnalyticsService } from "./admin-analytics.service.js";
+import { AdminOrdersController } from "./admin-orders.controller.js";
 import { PAYMENT_GATEWAY_PORT } from "./commercial.tokens.js";
 import type { PaymentGatewayPort } from "./ports/payment-gateway.port.js";
 import { ENVIRONMENT_CONFIG } from "../../config/tokens.js";
@@ -28,6 +31,7 @@ import { SimulatedClickPesaAdapter } from "./adapters/simulated-clickpesa.adapte
 import { PalmPesaPaymentAdapter } from "./adapters/palmpesa.adapter.js";
 import { SimulatedPalmPesaAdapter } from "./adapters/simulated-palmpesa.adapter.js";
 import { PaymentReconciliationWorker } from "./workers/payment-reconciliation.worker.js";
+import { FulfillmentWorker } from "./workers/fulfillment.worker.js";
 
 @Module({
   controllers: [
@@ -37,6 +41,8 @@ import { PaymentReconciliationWorker } from "./workers/payment-reconciliation.wo
     CommercialWebhooksController,
     ReconciliationController,
     CustomerAccessController,
+    CustomerOffersController,
+    AdminOrdersController,
   ],
   providers: [
     CommercialRepository,
@@ -50,7 +56,9 @@ import { PaymentReconciliationWorker } from "./workers/payment-reconciliation.wo
     EntitlementService,
     FulfillmentService,
     CommercialAccessService,
+    AdminAnalyticsService,
     PaymentReconciliationWorker,
+    FulfillmentWorker,
     {
       provide: PAYMENT_GATEWAY_PORT,
       inject: [ENVIRONMENT_CONFIG],
@@ -112,6 +120,7 @@ import { PaymentReconciliationWorker } from "./workers/payment-reconciliation.wo
     FulfillmentService,
     CommercialAccessService,
     PaymentReconciliationWorker,
+    FulfillmentWorker,
     PAYMENT_GATEWAY_PORT,
   ],
 })

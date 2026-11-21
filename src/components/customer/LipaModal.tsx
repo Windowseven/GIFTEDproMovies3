@@ -7,6 +7,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { commercialApi } from '@/lib/api/commercialApi';
 import {
+  evaluateOrderPollOutcome,
+  resolveMatchingOfferId,
+  type OfferCandidate,
+} from '@/lib/commercial/checkoutHelpers';
+import {
   X,
   CreditCard,
   Phone,
@@ -42,12 +47,12 @@ const TELCO_OPTIONS: TelcoOption[] = [
 ];
 
 export function LipaModal() {
-  const { lipaModal, closeLipa } = useCustomer();
-  const { isAuthenticated, user } = useAuth();
+  const { lipaModal, closeLipa, refreshLibrary } = useCustomer();
+  const { isAuthenticated } = useAuth();
   const router = useRouter();
 
   const [selectedTelco, setSelectedTelco] = useState<string>('mpesa');
-  const [phoneNumber, setPhoneNumber] = useState<string>('0754123456');
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [waiverAccepted, setWaiverAccepted] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -93,32 +98,41 @@ export function LipaModal() {
     setErrorMessage(null);
 
     try {
-      // 1. Resolve offer: Use offerId from modal if provided, or resolve from active offers
-      let offerId = (lipaModal as any).offerId;
+      // 1. Resolve offer: Use explicit offerId if provided, or strictly match active offer by target
+      let offerId = lipaModal.offerId ?? null;
       if (!offerId) {
         try {
-          const offers = await commercialApi.listOffers() as any[];
-          if (offers && offers.length > 0) {
-            // Find offer matching target type or take active offer
-            const matched = offers.find(o => o.status === 'active' || o.status === 'ACTIVE');
-            if (matched) {
-              offerId = matched.id;
-            }
-          }
+          const offers = (await commercialApi.listOffers({
+            contentId: lipaModal.contentId,
+            seasonId: lipaModal.seasonId,
+            episodeId: lipaModal.episodeId,
+            targetKind: lipaModal.itemType === 'subscription' ? 'CATALOG' : undefined,
+          })) as OfferCandidate[];
+          offerId = resolveMatchingOfferId(
+            {
+              offerId: lipaModal.offerId,
+              itemType: lipaModal.itemType,
+              contentId: lipaModal.contentId,
+              seasonId: lipaModal.seasonId,
+              episodeId: lipaModal.episodeId,
+              amountTsh: lipaModal.amountTsh,
+            },
+            offers,
+          );
         } catch {
-          // If offer lookup fails, provide informative message
+          // If offer lookup fails, fail closed below
         }
       }
 
       if (!offerId) {
-        // If no offers in system, inform customer clearly
-        throw new Error('Commercial offer is temporarily unavailable for this item. Please select a VIP pass from Pricing.');
+        // Fail closed: never substitute an arbitrary unrelated offer
+        throw new Error('No active commercial offer is currently configured for this item. Please select a VIP pass from Pricing.');
       }
 
       // 2. Create Order
       const order = await commercialApi.createOrder(offerId);
       setConfirmedOrderId(order.id);
-      setConfirmedOrderRef(order.orderReference);
+      setConfirmedOrderRef(order.orderReference ?? order.id);
 
       // 3. Initiate Checkout
       const checkoutRes = await commercialApi.initiateCheckout(
@@ -137,24 +151,30 @@ export function LipaModal() {
         let attempts = 0;
         pollingRef.current = setInterval(async () => {
           attempts++;
+          let currentStatus: string | null = null;
           try {
             const currentOrder = await commercialApi.getOrder(order.id);
-            if (currentOrder.status === 'PAID') {
-              if (pollingRef.current) clearInterval(pollingRef.current);
-              setStep('success');
-            } else if (currentOrder.status === 'FAILED' || currentOrder.status === 'CANCELLED') {
-              if (pollingRef.current) clearInterval(pollingRef.current);
-              setErrorMessage('Payment was declined or cancelled on mobile phone. Please retry.');
-              setStep('select');
-            }
+            currentStatus = currentOrder.status;
           } catch {
             // Non-blocking poll attempt
           }
 
-          if (attempts >= 30) {
+          const outcome = evaluateOrderPollOutcome(currentStatus, attempts, 30);
+          if (outcome === 'paid') {
             if (pollingRef.current) clearInterval(pollingRef.current);
-            // After timeout, provide link to check order in library
+            void refreshLibrary();
             setStep('success');
+          } else if (outcome === 'terminal_failure') {
+            if (pollingRef.current) clearInterval(pollingRef.current);
+            setErrorMessage('Payment was declined, expired, or cancelled on your mobile phone. Please retry.');
+            setStep('select');
+          } else if (outcome === 'timeout') {
+            if (pollingRef.current) clearInterval(pollingRef.current);
+            // Fail closed on timeout: never falsely report payment confirmation
+            setErrorMessage(
+              `Payment confirmation is still pending for order ${order.id}. If you approved the prompt on your phone, please check Account > Orders in a moment before retrying.`,
+            );
+            setStep('select');
           }
         }, 2000);
       }

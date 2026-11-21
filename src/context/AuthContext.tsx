@@ -58,8 +58,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Initialize from backend session on mount
   useEffect(() => {
-    refreshUser();
-  }, [refreshUser]);
+    let active = true;
+    void (async () => {
+      try {
+        const activeUser = await authRepository.getCurrentUser();
+        if (!active) return;
+        if (activeUser) {
+          setUser(activeUser);
+          setStatus('AUTHENTICATED');
+        } else {
+          setUser(null);
+          setStatus('UNAUTHENTICATED');
+        }
+      } catch {
+        if (!active) return;
+        setUser(null);
+        setStatus('UNAUTHENTICATED');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const clearError = useCallback(() => {
     setError(null);
@@ -108,8 +130,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(false);
 
     if (res.success && res.user) {
-      setUser(res.user);
-      setStatus('AUTHENTICATED');
+      if (!res.user.isActive) {
+        // Registration creates an unverified account without a server session cookie
+        setUser(null);
+        setStatus('UNAUTHENTICATED');
+      } else {
+        setUser(res.user);
+        setStatus('AUTHENTICATED');
+      }
       return { success: true, message: res.message };
     } else {
       setError(res.error || 'Registration failed. Please check your details.');
