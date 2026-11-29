@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminMovie, MovieVersion, ContentPublishStatus } from "@/types/admin";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminMoviesPage() {
   const [movies, setMovies] = useState<AdminMovie[]>([]);
@@ -30,6 +31,7 @@ export default function AdminMoviesPage() {
   const [genreFilter, setGenreFilter] = useState("all");
   const [selectedMovie, setSelectedMovie] = useState<AdminMovie | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [pendingDeleteMovie, setPendingDeleteMovie] = useState<{ id: string; title: string } | null>(null);
 
   // Add/Edit Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -131,8 +133,8 @@ export default function AdminMoviesPage() {
         slug: formTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         releaseYear: formYear,
         durationMinutes: formDuration,
-        posterUrl: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&auto=format&fit=crop&q=80",
-        backdropUrl: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=1200&auto=format&fit=crop&q=80",
+        posterUrl: "/images/placeholders/movie_card_empty.svg",
+        backdropUrl: "/images/placeholders/movie_card_empty.svg",
         description: "New catalog addition managed by Admin.",
         genres: formGenres,
         countries: ["Tanzania"],
@@ -169,12 +171,17 @@ export default function AdminMoviesPage() {
     loadMovies();
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (confirm(`Are you sure you want to remove "${title}" from the catalog?`)) {
-      await adminRepository.deleteMovie(id);
-      showToast(`Movie "${title}" removed.`);
-      loadMovies();
-    }
+  const handleDelete = (id: string, title: string) => {
+    setPendingDeleteMovie({ id, title });
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDeleteMovie) return;
+    const { id, title } = pendingDeleteMovie;
+    setPendingDeleteMovie(null);
+    await adminRepository.deleteMovie(id);
+    showToast(`Movie "${title}" removed.`);
+    loadMovies();
   };
 
   return (
@@ -346,7 +353,7 @@ export default function AdminMoviesPage() {
                   <td className="py-3.5">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-14 rounded-lg bg-[#181A21] overflow-hidden shrink-0 border border-[#262932]">
-                        <img src={movie.posterUrl || "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80"} alt={movie.title} onError={(e) => { e.currentTarget.src = "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80"; }} className="w-full h-full object-cover" />
+                        <img src={movie.posterUrl || "/images/placeholders/movie_card_empty.svg"} alt={movie.title} onError={(e) => { e.currentTarget.src = "/images/placeholders/movie_card_empty.svg"; }} className="w-full h-full object-cover" />
                       </div>
                       <div className="min-w-0 max-w-[220px]">
                         <p className="font-bold text-white truncate">{movie.title}</p>
@@ -626,6 +633,16 @@ export default function AdminMoviesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteMovie)}
+        title="Remove Movie?"
+        description={pendingDeleteMovie ? `Are you sure you want to remove "${pendingDeleteMovie.title}" from the catalog?` : ''}
+        confirmLabel="Remove Movie"
+        tone="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDeleteMovie(null)}
+      />
     </div>
   );
 }

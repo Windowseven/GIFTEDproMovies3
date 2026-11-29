@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { MovieItem } from '@/types/customer';
-import { Star, Mic, ArrowRight } from 'lucide-react';
+import { Mic, ArrowRight } from 'lucide-react';
 
 interface MovieCardProps {
   movie: MovieItem;
@@ -35,6 +35,7 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
             src={movie.posterUrl}
             alt={movie.title}
             loading="lazy"
+            decoding="async"
             onError={() => setImgError(true)}
             className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
@@ -55,18 +56,17 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
               #{rank}
             </div>
           ) : featuredBadge ? (
-            <span className="px-2 py-0.5 rounded-md bg-[#D6A84F] backdrop-blur-md text-[10px] font-mono font-bold text-black uppercase tracking-wider shadow">
-              VIP Pick
+            <span className="px-2 py-0.5 rounded-md bg-[#D6A84F] backdrop-blur-md text-[11px] font-mono font-bold text-black uppercase tracking-wider shadow">
+              Featured
             </span>
           ) : (
-            <span className="px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-md text-[10px] font-mono font-semibold text-gray-300 border border-white/10">
-              4K HD
+            <span className="px-2 py-0.5 rounded bg-black/80 backdrop-blur-md text-[11px] font-mono font-semibold text-gray-200 border border-white/15">
+              HD MP4
             </span>
           )}
 
-          <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md border border-white/10 text-[10px] font-mono text-emerald-400 font-bold">
-            <Star className="w-2.5 h-2.5 fill-current text-amber-400" />
-            <span>{movie.rating || '8.5'}</span>
+          <div className="px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-gray-200 font-semibold">
+            {movie.releaseYear}
           </div>
         </div>
 
@@ -77,35 +77,33 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
         <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-3.5 z-10 flex flex-col justify-end">
           {/* DJ Edition Pill + Multi-Dub Indicator */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#E50914]/85 text-[9px] font-mono font-bold text-white uppercase tracking-tight truncate max-w-[130px]">
-              <Mic className="w-2.5 h-2.5 shrink-0" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E50914]/90 text-[10px] font-mono font-bold text-white uppercase tracking-tight truncate max-w-[136px]">
+              <Mic className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{primaryDj}</span>
             </span>
             {additionalDjsCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded bg-[#181A21] border border-white/15 text-[9px] font-mono font-bold text-[#D6A84F] uppercase tracking-tight">
+              <span className="px-1.5 py-0.5 rounded bg-[#181A21] border border-white/15 text-[10px] font-mono font-bold text-[#D6A84F] uppercase tracking-tight">
                 +{additionalDjsCount} dub{additionalDjsCount > 1 ? 's' : ''}
               </span>
             )}
           </div>
 
-          <h4 className="text-xs sm:text-sm font-bold text-white leading-snug mt-1.5 line-clamp-2 group-hover:text-[#E50914] transition-colors">
+          <h3 className="text-xs sm:text-sm font-bold text-white leading-snug mt-1.5 line-clamp-2 group-hover:text-[#E50914] transition-colors">
             {movie.title}
-          </h4>
+          </h3>
 
-          <div className="flex items-center justify-between text-[11px] font-mono text-gray-400 mt-1">
-            <span>{movie.releaseYear}</span>
-            <span>•</span>
-            <span className="truncate max-w-[70px]">{movie.genres?.[0] || 'Cinema'}</span>
-            <span>•</span>
+          <div className="flex items-center justify-between text-xs font-mono text-[#B8BCC6] mt-1">
+            <span className="truncate max-w-[90px]">{movie.genres?.[0] || 'Cinema'}</span>
+            <span aria-hidden="true">•</span>
             <span className="text-emerald-400 font-bold">
-              TSh {(movie.streamPriceTsh || 1500).toLocaleString()}
+              {movie.durationMinutes > 0 ? `${movie.durationMinutes} min` : 'Swahili Dub'}
             </span>
           </div>
 
           {/* Touch-Friendly Action Cue on Hover or Mobile */}
-          <div className="pt-2 mt-1.5 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-gray-400 group-hover:text-white transition-colors">
+          <div className="pt-2 mt-1.5 border-t border-white/10 flex items-center justify-between text-xs font-mono text-[#B8BCC6] group-hover:text-white transition-colors">
             <span>Explore Details</span>
-            <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform text-[#E50914]" />
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform text-[#E50914]" aria-hidden="true" />
           </div>
         </div>
       </div>

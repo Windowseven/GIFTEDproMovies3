@@ -4,10 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
-import { TrailerModal } from '@/components/customer/TrailerModal';
-import { LipaModal } from '@/components/customer/LipaModal';
-import { SearchDrawer } from '@/components/customer/SearchDrawer';
-import { adminRepository } from '@/lib/repositories/adminRepository';
+import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
+import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { DjItem } from '@/types/customer';
 import { Mic, CheckCircle2, ArrowRight, RefreshCw } from 'lucide-react';
 
@@ -19,7 +17,7 @@ export default function DjsHubPage() {
     let isCancelled = false;
     async function load() {
       try {
-        const items = await adminRepository.getDJs();
+        const items = await publicCatalogClient.getDJs();
         if (!isCancelled) setDjs(items || []);
       } catch (err) {
         console.error('Failed to load DJs:', err);
@@ -37,7 +35,7 @@ export default function DjsHubPage() {
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D6A84F]/15 border border-[#D6A84F]/30 text-[#D6A84F] text-xs font-mono font-bold uppercase">
             <Mic className="w-3.5 h-3.5" />
@@ -103,9 +101,7 @@ export default function DjsHubPage() {
         )}
       </main>
 
-      <TrailerModal />
-      <LipaModal />
-      <SearchDrawer />
+      <LazyCustomerModals />
       <CustomerFooter />
     </div>
   );

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminCategory } from "@/types/admin";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
@@ -40,6 +41,7 @@ export default function AdminCategoriesPage() {
 
   // Smart Delete Safeguard State
   const [deletingCategory, setDeletingCategory] = useState<AdminCategory | null>(null);
+  const [pendingEmptyDelete, setPendingEmptyDelete] = useState<AdminCategory | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -122,9 +124,7 @@ export default function AdminCategoriesPage() {
 
   const handleInitiateDelete = (cat: AdminCategory) => {
     if (cat.contentCount === 0) {
-      if (confirm(`Are you sure you want to delete category "${cat.name}"?`)) {
-        confirmDelete(cat.id, cat.name);
-      }
+      setPendingEmptyDelete(cat);
     } else {
       // Content linked — open smart safeguard modal
       setDeletingCategory(cat);
@@ -134,6 +134,7 @@ export default function AdminCategoriesPage() {
   const confirmDelete = async (id: string, name: string) => {
     await adminRepository.deleteCategory(id);
     setDeletingCategory(null);
+    setPendingEmptyDelete(null);
     showToast(`Category "${name}" deleted from platform.`);
     loadCategories();
   };
@@ -513,6 +514,20 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingEmptyDelete)}
+        title="Delete Category?"
+        description={pendingEmptyDelete ? `Are you sure you want to delete category "${pendingEmptyDelete.name}"?` : ''}
+        confirmLabel="Delete Category"
+        tone="danger"
+        onConfirm={() => {
+          if (pendingEmptyDelete) {
+            void confirmDelete(pendingEmptyDelete.id, pendingEmptyDelete.name);
+          }
+        }}
+        onCancel={() => setPendingEmptyDelete(null)}
+      />
     </div>
   );
 }

@@ -200,7 +200,7 @@ export default function MediaTeamReviewPage() {
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-20 rounded-xl bg-[#181A21] border border-[#262932] overflow-hidden shrink-0 flex items-center justify-center">
                     {movie.posterUrl ? (
-                      <img src={movie.posterUrl || "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80"} alt={movie.title} onError={(e) => { e.currentTarget.src = "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80"; }} className="w-full h-full object-cover" />
+                      <img src={movie.posterUrl || "/images/placeholders/movie_card_empty.svg"} alt={movie.title} onError={(e) => { e.currentTarget.src = "/images/placeholders/movie_card_empty.svg"; }} className="w-full h-full object-cover" />
                     ) : (
                       <Film className="w-6 h-6 text-gray-600" />
                     )}

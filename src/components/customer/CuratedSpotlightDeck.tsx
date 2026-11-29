@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { MovieItem } from "@/types/customer";
-import { Mic, Star, Clock, ArrowRight, Play, Sparkles } from "lucide-react";
+import { Mic, Clock, ArrowRight, Play, Sparkles } from "lucide-react";
 
 interface CuratedSpotlightDeckProps {
   movies: MovieItem[];
@@ -57,31 +57,31 @@ export function CuratedSpotlightDeck({ movies }: CuratedSpotlightDeckProps) {
                   src={movie.backdropUrl || movie.posterUrl}
                   alt={movie.title}
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   onError={(e) => {
-                    e.currentTarget.src = "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&auto=format&fit=crop&q=80";
+                    e.currentTarget.src = "/images/placeholders/movie_card_empty.svg";
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-transparent to-black/30" />
 
                 {/* Badges on image */}
                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10 pointer-events-none">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/10 text-[10px] font-mono text-[#D6A84F] font-bold">
-                    <Mic className="w-3 h-3 text-[#E50914]" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-xs font-mono text-[#D6A84F] font-bold">
+                    <Mic className="w-3 h-3 text-[#E50914]" aria-hidden="true" />
                     <span>{primaryDj}</span>
-                    {additionalDjs > 0 && <span className="text-gray-400">+{additionalDjs}</span>}
+                    {additionalDjs > 0 && <span className="text-gray-300">+{additionalDjs}</span>}
                   </span>
 
-                  <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md border border-white/10 text-[10px] font-mono text-emerald-400 font-bold flex items-center gap-1">
-                    <Star className="w-2.5 h-2.5 fill-current text-amber-400" />
-                    <span>{movie.rating || "8.5"}</span>
+                  <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/15 text-xs font-mono text-gray-200 font-semibold">
+                    {movie.releaseYear}
                   </span>
                 </div>
 
                 {/* Subtle Play Overlay */}
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <div className="w-12 h-12 rounded-full bg-[#E50914] text-white flex items-center justify-center shadow-xl transform scale-90 group-hover:scale-100 transition-transform">
-                    <Play className="w-5 h-5 fill-current translate-x-0.5" />
+                    <Play className="w-5 h-5 fill-current translate-x-0.5" aria-hidden="true" />
                   </div>
                 </div>
               </div>
@@ -92,23 +92,28 @@ export function CuratedSpotlightDeck({ movies }: CuratedSpotlightDeckProps) {
                   <h3 className="text-base font-bold text-white group-hover:text-[#E50914] transition-colors line-clamp-1">
                     {movie.title}
                   </h3>
-                  <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-[#B8BCC6] line-clamp-2 leading-relaxed">
                     {movie.description}
                   </p>
                 </div>
 
                 <div className="pt-3 border-t border-[#262932] flex items-center justify-between text-xs font-mono">
-                  <div className="flex items-center gap-2 text-gray-400">
-                    <span>{movie.releaseYear}</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-gray-500" />
-                      <span>{movie.durationMinutes}m</span>
-                    </span>
+                  <div className="flex items-center gap-2 text-[#B8BCC6]">
+                    <span>{movie.genres?.[0] || "Cinema"}</span>
+                    {movie.durationMinutes > 0 && (
+                      <>
+                        <span aria-hidden="true">•</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-[#A6A8B0]" aria-hidden="true" />
+                          <span>{movie.durationMinutes}m</span>
+                        </span>
+                      </>
+                    )}
                   </div>
 
-                  <span className="text-emerald-400 font-bold">
-                    TSh {(movie.streamPriceTsh || 1500).toLocaleString()}
+                  <span className="text-emerald-400 font-bold inline-flex items-center gap-1">
+                    <span>View Passes</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </span>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -32,6 +33,7 @@ export class CustomerCatalogController {
 
   @Get("titles")
   @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "public, max-age=30, stale-while-revalidate=120")
   async listTitles(
     @Query() query: GetCatalogTitlesQueryDto,
   ): Promise<PaginatedResult<CustomerTitleCard>> {
@@ -40,6 +42,7 @@ export class CustomerCatalogController {
 
   @Get("titles/:slug")
   @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "public, max-age=30, stale-while-revalidate=120")
   async getTitleBySlug(
     @Param("slug") slug: string,
   ): Promise<CustomerMovieDetail | CustomerSeriesDetail> {
@@ -48,12 +51,14 @@ export class CustomerCatalogController {
 
   @Get("taxonomies")
   @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "public, max-age=60, stale-while-revalidate=300")
   async getTaxonomies(): Promise<PublicTaxonomiesResponse> {
     return await this.customerCatalogService.getPublicTaxonomies();
   }
 
   @Get("search")
   @HttpCode(HttpStatus.OK)
+  @Header("Cache-Control", "public, max-age=15, stale-while-revalidate=60")
   async searchTitles(
     @Query() query: SearchCatalogQueryDto,
   ): Promise<PaginatedResult<CustomerTitleCard>> {

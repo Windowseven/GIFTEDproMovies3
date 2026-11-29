@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { MediaTeamStaff, MediaAuditLog, MediaAuditAction } from "@/types/admin";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminMediaTeamPage() {
   const [activeTab, setActiveTab] = useState<"staff" | "audit">("staff");
@@ -45,6 +46,7 @@ export default function AdminMediaTeamPage() {
   const [formCanPublish, setFormCanPublish] = useState(false);
   const [formRole, setFormRole] = useState("Full Studio Operator");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [pendingDeleteStaff, setPendingDeleteStaff] = useState<{ id: string; name: string } | null>(null);
 
   // Audit Filter states
   const [auditSearchQuery, setAuditSearchQuery] = useState("");
@@ -108,7 +110,7 @@ export default function AdminMediaTeamPage() {
           name: formName,
           email: formEmail,
           role: formRole,
-          avatarUrl: `https://images.unsplash.com/photo-${1534528741775 + staffList.length}?w=200&auto=format&fit=crop&q=80`,
+          avatarUrl: "/images/placeholders/avatar_empty.svg",
           status: "active",
           assignedContentCount: 0,
           isFullAccess: formIsFullAccess,
@@ -136,12 +138,17 @@ export default function AdminMediaTeamPage() {
     loadData();
   };
 
-  const handleDeleteStaff = async (id: string, name: string) => {
-    if (confirm(`Remove operator "${name}" from Media Team?`)) {
-      await adminRepository.deleteStaffMember(id);
-      showToast(`Removed "${name}".`);
-      loadData();
-    }
+  const handleDeleteStaff = (id: string, name: string) => {
+    setPendingDeleteStaff({ id, name });
+  };
+
+  const confirmDeleteStaff = async () => {
+    if (!pendingDeleteStaff) return;
+    const { id, name } = pendingDeleteStaff;
+    setPendingDeleteStaff(null);
+    await adminRepository.deleteStaffMember(id);
+    showToast(`Removed "${name}".`);
+    loadData();
   };
 
   // Filtered Audit Logs
@@ -733,6 +740,16 @@ export default function AdminMediaTeamPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteStaff)}
+        title="Remove Media Operator?"
+        description={pendingDeleteStaff ? `Remove operator "${pendingDeleteStaff.name}" from Media Team?` : ''}
+        confirmLabel="Remove Operator"
+        tone="danger"
+        onConfirm={confirmDeleteStaff}
+        onCancel={() => setPendingDeleteStaff(null)}
+      />
     </div>
   );
 }

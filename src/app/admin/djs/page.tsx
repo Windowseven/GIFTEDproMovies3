@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminDJ } from "@/types/admin";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminDJsPage() {
   const [djs, setDjs] = useState<AdminDJ[]>([]);
@@ -28,6 +29,7 @@ export default function AdminDJsPage() {
   const [formBio, setFormBio] = useState("");
   const [formAvatar, setFormAvatar] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [pendingDeleteDj, setPendingDeleteDj] = useState<{ id: string; stageName: string } | null>(null);
 
   const loadDjs = async () => {
     const data = await adminRepository.getDJs();
@@ -67,7 +69,7 @@ export default function AdminDJsPage() {
     e.preventDefault();
     if (!formStageName.trim()) return;
 
-    const defaultAvatar = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80";
+    const defaultAvatar = "/images/placeholders/avatar_empty.svg";
 
     if (selectedDj) {
       await adminRepository.updateDJ(selectedDj.id, {
@@ -99,13 +101,18 @@ export default function AdminDJsPage() {
     loadDjs();
   };
 
-  const handleDeleteDj = async (id: string, stageName: string) => {
-    if (confirm(`Are you sure you want to remove "${stageName}" from available translators?`)) {
-      await adminRepository.deleteDJ(id);
-      setToastMessage(`DJ "${stageName}" removed.`);
-      setTimeout(() => setToastMessage(null), 3000);
-      loadDjs();
-    }
+  const handleDeleteDj = (id: string, stageName: string) => {
+    setPendingDeleteDj({ id, stageName });
+  };
+
+  const confirmDeleteDj = async () => {
+    if (!pendingDeleteDj) return;
+    const { id, stageName } = pendingDeleteDj;
+    setPendingDeleteDj(null);
+    await adminRepository.deleteDJ(id);
+    setToastMessage(`DJ "${stageName}" removed.`);
+    setTimeout(() => setToastMessage(null), 3000);
+    loadDjs();
   };
 
   return (
@@ -184,7 +191,7 @@ export default function AdminDJsPage() {
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     // Fallback avatar
-                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80";
+                    (e.target as HTMLImageElement).src = "/images/placeholders/avatar_empty.svg";
                   }}
                 />
               </div>
@@ -290,7 +297,7 @@ export default function AdminDJsPage() {
                   type="url"
                   value={formAvatar}
                   onChange={(e) => setFormAvatar(e.target.value)}
-                  placeholder="https://images.unsplash.com/... (or leave blank for default)"
+                  placeholder="https://cdn.example.com/dj-avatar.jpg (or leave blank for default)"
                   className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none font-mono text-[11px]"
                 />
               </div>
@@ -314,6 +321,16 @@ export default function AdminDJsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteDj)}
+        title="Remove Translator?"
+        description={pendingDeleteDj ? `Are you sure you want to remove "${pendingDeleteDj.stageName}" from available translators?` : ''}
+        confirmLabel="Remove Translator"
+        tone="danger"
+        onConfirm={confirmDeleteDj}
+        onCancel={() => setPendingDeleteDj(null)}
+      />
     </div>
   );
 }

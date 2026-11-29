@@ -168,7 +168,7 @@ export default function SeriesDetailsPage({ params }: SeriesDetailsPageProps) {
     return (
       <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans">
         <CustomerHeader />
-        <main className="flex-1 flex flex-col items-center justify-center py-32 space-y-4">
+        <main id="main-content" className="flex-1 flex flex-col items-center justify-center py-32 space-y-4">
           <RefreshCw className="w-8 h-8 text-[#E50914] animate-spin" />
           <p className="text-xs font-mono text-gray-400">Loading series seasons and episodes...</p>
         </main>
@@ -181,7 +181,7 @@ export default function SeriesDetailsPage({ params }: SeriesDetailsPageProps) {
     return (
       <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans">
         <CustomerHeader />
-        <main className="flex-1 flex flex-col items-center justify-center py-32 space-y-4 px-4 text-center">
+        <main id="main-content" className="flex-1 flex flex-col items-center justify-center py-32 space-y-4 px-4 text-center">
           <Tv className="w-12 h-12 text-gray-600" />
           <h1 className="text-xl font-bold text-white">Series Not Found</h1>
           <p className="text-xs text-gray-400 max-w-sm">
@@ -254,7 +254,7 @@ export default function SeriesDetailsPage({ params }: SeriesDetailsPageProps) {
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 pb-16 space-y-10">
+      <main id="main-content" className="flex-1 pb-16 space-y-10">
         {/* Series Hero */}
         <div className="relative w-full min-h-[480px] lg:min-h-[540px] overflow-hidden bg-[#08090C] flex flex-col justify-end">
           <div

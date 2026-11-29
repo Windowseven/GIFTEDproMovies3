@@ -6,10 +6,8 @@ import { notFound } from 'next/navigation';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
 import { MovieCard } from '@/components/customer/MovieCard';
-import { TrailerModal } from '@/components/customer/TrailerModal';
-import { LipaModal } from '@/components/customer/LipaModal';
-import { SearchDrawer } from '@/components/customer/SearchDrawer';
-import { adminRepository } from '@/lib/repositories/adminRepository';
+import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
+import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { MovieItem, CategoryItem } from '@/types/customer';
 import { Grid, ChevronRight, Film, RefreshCw } from 'lucide-react';
 
@@ -30,11 +28,7 @@ export default function CategoryDetailsPage({ params }: CategoryDetailsPageProps
       setIsLoading(true);
       setNotFoundState(false);
       try {
-        const [cats, allMovies] = await Promise.all([
-          adminRepository.getCategories(),
-          adminRepository.getMovies(),
-        ]);
-
+        const cats = await publicCatalogClient.getCategories();
         const foundCat = cats.find(
           (c) => c.slug.toLowerCase() === slug.toLowerCase() || c.name.toLowerCase() === slug.toLowerCase()
         );
@@ -44,33 +38,19 @@ export default function CategoryDetailsPage({ params }: CategoryDetailsPageProps
           return;
         }
 
-        const filtered = allMovies
-          .filter((m) =>
-            m.genres.some(
-              (g) =>
-                g.toLowerCase() === foundCat.name.toLowerCase() ||
-                g.toLowerCase() === slug.toLowerCase()
-            )
-          )
-          .sort((a, b) => {
-            const timeA = new Date(a.publishedAt).getTime();
-            const timeB = new Date(b.publishedAt).getTime();
-            if (isNaN(timeA)) return 1;
-            if (isNaN(timeB)) return -1;
-            return timeB - timeA;
-          });
+        const filtered = await publicCatalogClient.getMoviesByCategory(foundCat.id, 50);
 
         if (!isCancelled) {
           setCategory(foundCat);
           setMatchingMovies(filtered);
         }
-      } catch (err) {
+      } catch {
         if (!isCancelled) setNotFoundState(true);
       } finally {
         if (!isCancelled) setIsLoading(false);
       }
     }
-    loadData();
+    void loadData();
     return () => {
       isCancelled = true;
     };
@@ -84,7 +64,7 @@ export default function CategoryDetailsPage({ params }: CategoryDetailsPageProps
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
             <Link href="/" className="hover:text-white">Home</Link>
@@ -135,9 +115,7 @@ export default function CategoryDetailsPage({ params }: CategoryDetailsPageProps
         )}
       </main>
 
-      <TrailerModal />
-      <LipaModal />
-      <SearchDrawer />
+      <LazyCustomerModals />
       <CustomerFooter />
     </div>
   );

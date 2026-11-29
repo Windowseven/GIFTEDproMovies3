@@ -5,13 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
 import { MovieCard } from '@/components/customer/MovieCard';
-import { TrailerModal } from '@/components/customer/TrailerModal';
-import { LipaModal } from '@/components/customer/LipaModal';
-import { SearchDrawer } from '@/components/customer/SearchDrawer';
-import { adminRepository } from '@/lib/repositories/adminRepository';
-import { catalogApi } from '@/lib/api/catalogApi';
+import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
+import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { MovieItem, CategoryItem } from '@/types/customer';
-import { CustomerTitleCard } from '@/lib/api/types';
 import { Search, Film, X } from 'lucide-react';
 
 function SearchContent() {
@@ -25,7 +21,7 @@ function SearchContent() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    adminRepository.getCategories().then(cats => setCategoriesList(cats || []));
+    void publicCatalogClient.getCategories().then((cats) => setCategoriesList(cats || []));
   }, []);
 
   useEffect(() => {
@@ -33,54 +29,11 @@ function SearchContent() {
     async function performSearch() {
       setIsLoading(true);
       try {
-        if (query.trim()) {
-          const res = await catalogApi.searchTitles(query.trim());
-          if (!isCancelled) {
-            const mapped: MovieItem[] = (res.items || []).map((t: CustomerTitleCard) => ({
-              id: t.id,
-              title: t.title,
-              originalTitle: t.originalTitle || t.title,
-              slug: t.slug,
-              releaseYear: t.releaseYear || 2024,
-              durationMinutes: t.durationMinutes || 120,
-              posterUrl: t.posterUrl || 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&auto=format&fit=crop&q=80',
-              backdropUrl: t.backdropUrl || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1200&auto=format&fit=crop&q=80',
-              trailerUrl: t.trailerUrl || undefined,
-              description: t.description || 'African cinematic release.',
-              genres: t.categories ? t.categories.map((c) => c.name) : [],
-              countries: t.countries ? t.countries.map((c) => c.name) : [],
-              ageRating: '16+',
-              rating: 8.5,
-              streamingStatus: 'streaming_ready',
-              downloadStatus: 'download_ready',
-              status: 'published',
-              isFeatured: false,
-              isTrending: false,
-              viewsCount: 0,
-              purchasesCount: 0,
-              downloadsCount: 0,
-              publishedAt: t.publishedAt || new Date().toISOString(),
-              versions: [
-                {
-                  id: 'v-' + t.id,
-                  djId: 'dj-murphy',
-                  djName: 'DJ Murphy',
-                  streamingPriceTsh: 1500,
-                  downloadPriceTsh: 2500,
-                  accessDurationHours: 48,
-                  streamingStatus: 'streaming_ready',
-                  downloadStatus: 'download_ready',
-                  isDefault: true,
-                },
-              ],
-            }));
-            setMoviesList(mapped);
-          }
-        } else {
-          const allMovies = await adminRepository.getMovies();
-          if (!isCancelled) {
-            setMoviesList(allMovies || []);
-          }
+        const items = query.trim()
+          ? await publicCatalogClient.searchTitles(query.trim(), 24)
+          : await publicCatalogClient.getMovies(40);
+        if (!isCancelled) {
+          setMoviesList(items || []);
         }
       } catch (err) {
         console.error('Search error:', err);
@@ -103,7 +56,7 @@ function SearchContent() {
   });
 
   return (
-    <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
+    <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
       {/* Search Input Box */}
       <div className="max-w-2xl mx-auto space-y-4">
         <div className="relative">
@@ -201,9 +154,7 @@ export default function SearchPage() {
       <Suspense fallback={<div className="pt-32 text-center text-xs font-mono text-gray-500">Loading search...</div>}>
         <SearchContent />
       </Suspense>
-      <TrailerModal />
-      <LipaModal />
-      <SearchDrawer />
+      <LazyCustomerModals />
       <CustomerFooter />
     </div>
   );

@@ -30,7 +30,7 @@ export default function UnauthorizedPage() {
       </header>
 
       {/* Main card */}
-      <main className="max-w-md mx-auto w-full py-12 text-center space-y-6 relative z-10">
+      <main id="main-content" className="max-w-md mx-auto w-full py-12 text-center space-y-6 relative z-10">
         <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center mx-auto text-rose-500 shadow-xl shadow-rose-900/20">
           <ShieldAlert className="w-8 h-8" />
         </div>

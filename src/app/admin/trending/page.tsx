@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { TrendingItem, AdminMovie, AdminSeries } from "@/types/admin";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminTrendingPage() {
   const [items, setItems] = useState<TrendingItem[]>([]);
@@ -37,6 +38,9 @@ export default function AdminTrendingPage() {
   const [modalContentType, setModalContentType] = useState<"movie" | "series">("movie");
   const [modalSearchQuery, setModalSearchQuery] = useState("");
   const [selectedContent, setSelectedContent] = useState<AdminMovie | AdminSeries | null>(null);
+  const [confirmAction, setConfirmAction] = useState<
+    { kind: "remove"; id: string; title: string } | { kind: "add_overflow" } | null
+  >(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -132,16 +136,51 @@ export default function AdminTrendingPage() {
     }
   };
 
-  const handleRemove = async (id: string, title: string) => {
-    if (confirm(`Remove "${title}" from the Top 10 Trending list?`)) {
+  const handleRemove = (id: string, title: string) => {
+    setConfirmAction({ kind: "remove", id, title });
+  };
+
+  const executeAddTrending = async () => {
+    if (!selectedContent) return;
+
+    try {
+      await adminRepository.addTrendingItem({
+        contentId: selectedContent.id,
+        contentType: modalContentType,
+        title: selectedContent.title,
+        posterUrl: selectedContent.posterUrl,
+        category:
+          modalContentType === "movie"
+            ? (selectedContent as AdminMovie).genres?.[0] || "Action"
+            : (selectedContent as AdminSeries).genres?.[0] || "Drama",
+      });
+
+      setIsModalOpen(false);
+      setSelectedContent(null);
+      setModalSearchQuery("");
+      showToast(`"${selectedContent.title}" added to Trending Top 10!`);
+      await loadData();
+    } catch (err) {
+      setIsModalOpen(false);
+      showToast(err instanceof Error ? err.message : "Manual trending editing is deferred beyond V1.");
+    }
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmAction) return;
+    const action = confirmAction;
+    setConfirmAction(null);
+    if (action.kind === "remove") {
       try {
-        await adminRepository.removeTrendingItem(id);
-        showToast(`"${title}" removed from Trending.`);
+        await adminRepository.removeTrendingItem(action.id);
+        showToast(`"${action.title}" removed from Trending.`);
         await loadData();
       } catch (err) {
         showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
       }
+      return;
     }
+    await executeAddTrending();
   };
 
   // Available Choices for Modal
@@ -167,32 +206,11 @@ export default function AdminTrendingPage() {
     if (!selectedContent) return;
 
     if (items.length >= 10) {
-      if (!confirm("The Top 10 list currently has 10 titles. Adding this will place it in trending. Continue?")) {
-        return;
-      }
+      setConfirmAction({ kind: "add_overflow" });
+      return;
     }
 
-    try {
-      await adminRepository.addTrendingItem({
-        contentId: selectedContent.id,
-        contentType: modalContentType,
-        title: selectedContent.title,
-        posterUrl: selectedContent.posterUrl,
-        category:
-          modalContentType === "movie"
-            ? (selectedContent as AdminMovie).genres?.[0] || "Action"
-            : (selectedContent as AdminSeries).genres?.[0] || "Drama",
-      });
-
-      setIsModalOpen(false);
-      setSelectedContent(null);
-      setModalSearchQuery("");
-      showToast(`"${selectedContent.title}" added to Trending Top 10!`);
-      await loadData();
-    } catch (err) {
-      setIsModalOpen(false);
-      showToast(err instanceof Error ? err.message : "Manual trending editing is deferred beyond V1.");
-    }
+    await executeAddTrending();
   };
 
   return (
@@ -607,6 +625,20 @@ export default function AdminTrendingPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmAction)}
+        title={confirmAction?.kind === "remove" ? "Remove From Trending?" : "Top 10 List Is Full"}
+        description={
+          confirmAction?.kind === "remove"
+            ? `Remove "${confirmAction.title}" from the Top 10 Trending list?`
+            : "The Top 10 list currently has 10 titles. Adding this will place it in trending. Continue?"
+        }
+        confirmLabel={confirmAction?.kind === "remove" ? "Remove Title" : "Continue"}
+        tone={confirmAction?.kind === "remove" ? "danger" : "warning"}
+        onConfirm={handleConfirmAction}
+        onCancel={() => setConfirmAction(null)}
+      />
     </div>
   );
 }

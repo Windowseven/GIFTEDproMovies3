@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { FeaturedItem, AdminMovie, AdminSeries } from "@/types/admin";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminFeaturedPage() {
   const [items, setItems] = useState<FeaturedItem[]>([]);
@@ -31,6 +32,7 @@ export default function AdminFeaturedPage() {
   const [modalContentType, setModalContentType] = useState<"movie" | "series">("movie");
   const [modalSearchQuery, setModalSearchQuery] = useState("");
   const [selectedContent, setSelectedContent] = useState<AdminMovie | AdminSeries | null>(null);
+  const [pendingRemoveItem, setPendingRemoveItem] = useState<{ id: string; title: string } | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -100,15 +102,20 @@ export default function AdminFeaturedPage() {
     }
   };
 
-  const handleRemove = async (id: string, title: string) => {
-    if (confirm(`Remove "${title}" from the homepage hero billboard carousel?`)) {
-      try {
-        await adminRepository.removeFeaturedItem(id);
-        showToast(`"${title}" removed from hero carousel.`);
-        await loadData();
-      } catch (err) {
-        showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
-      }
+  const handleRemove = (id: string, title: string) => {
+    setPendingRemoveItem({ id, title });
+  };
+
+  const confirmRemove = async () => {
+    if (!pendingRemoveItem) return;
+    const { id, title } = pendingRemoveItem;
+    setPendingRemoveItem(null);
+    try {
+      await adminRepository.removeFeaturedItem(id);
+      showToast(`"${title}" removed from hero carousel.`);
+      await loadData();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Action deferred beyond V1.");
     }
   };
 
@@ -443,6 +450,16 @@ export default function AdminFeaturedPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingRemoveItem)}
+        title="Remove From Hero Carousel?"
+        description={pendingRemoveItem ? `Remove "${pendingRemoveItem.title}" from the homepage hero billboard carousel?` : ''}
+        confirmLabel="Remove Slide"
+        tone="danger"
+        onConfirm={confirmRemove}
+        onCancel={() => setPendingRemoveItem(null)}
+      />
     </div>
   );
 }

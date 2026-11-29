@@ -42,7 +42,7 @@ export default function AdminLayout({
         )}
 
         {/* Primary Page Content */}
-        <main className="flex-1 min-w-0 pb-10 p-3 sm:p-5 lg:p-8 overflow-y-auto">
+        <main id="main-content" className="flex-1 min-w-0 pb-10 p-3 sm:p-5 lg:p-8 overflow-y-auto">
           {children}
         </main>
       </div>

@@ -125,38 +125,40 @@ export function DangerZone() {
           </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/50 text-rose-200 text-xs flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+            <div id="danger-zone-error" role="alert" aria-live="assertive" className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/50 text-rose-200 text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Switch between password vs Google-only verification */}
-          <div className="flex items-center gap-2 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
             <button
               type="button"
+              aria-pressed={authMethod === 'password'}
               onClick={() => {
                 setAuthMethod('password');
                 setError(null);
               }}
-              className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              className={`min-h-11 px-3.5 py-2 rounded-lg border transition-colors cursor-pointer ${
                 authMethod === 'password'
                   ? 'bg-red-950/50 border-red-500/50 text-white'
-                  : 'bg-[#111318] border-[#262932] text-gray-400 hover:text-white'
+                  : 'bg-[#111318] border-[#262932] text-[#B8BCC6] hover:text-white'
               }`}
             >
               Password Account
             </button>
             <button
               type="button"
+              aria-pressed={authMethod === 'google'}
               onClick={() => {
                 setAuthMethod('google');
                 setError(null);
               }}
-              className={`px-3 py-1.5 rounded-lg border transition-colors ${
+              className={`min-h-11 px-3.5 py-2 rounded-lg border transition-colors cursor-pointer ${
                 authMethod === 'google'
                   ? 'bg-red-950/50 border-red-500/50 text-white'
-                  : 'bg-[#111318] border-[#262932] text-gray-400 hover:text-white'
+                  : 'bg-[#111318] border-[#262932] text-[#B8BCC6] hover:text-white'
               }`}
             >
               Google Sign-In Only (No Password)
@@ -165,7 +167,7 @@ export function DangerZone() {
 
           {authMethod === 'password' ? (
             <div className="space-y-1.5">
-              <label htmlFor="delete-current-password" className="block text-xs font-mono uppercase tracking-wider text-gray-300">
+              <label htmlFor="delete-current-password" className="block text-xs font-mono uppercase tracking-wider text-gray-200">
                 Re-enter Current Password
               </label>
               <div className="relative">
@@ -174,23 +176,27 @@ export function DangerZone() {
                   type={showPassword ? 'text' : 'password'}
                   required
                   disabled={isDeleting}
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? 'danger-zone-error' : undefined}
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter your current password"
-                  className="w-full px-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-red-500 pr-10"
+                  className="w-full min-h-11 px-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-red-500 focus:ring-1 focus:ring-red-500/30 pr-12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+                  aria-label={showPassword ? 'Hide current password' : 'Show current password'}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-0 min-w-11 px-3 flex items-center justify-center text-[#B8BCC6] hover:text-white cursor-pointer"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                 </button>
               </div>
             </div>
           ) : (
             <div className="space-y-1.5">
-              <label htmlFor="delete-confirm-email" className="block text-xs font-mono uppercase tracking-wider text-gray-300">
+              <label htmlFor="delete-confirm-email" className="block text-xs font-mono uppercase tracking-wider text-gray-200">
                 Confirm Your Account Email
               </label>
               <input
@@ -198,16 +204,18 @@ export function DangerZone() {
                 type="email"
                 required
                 disabled={isDeleting}
+                aria-invalid={Boolean(error) || undefined}
+                aria-describedby={error ? 'danger-zone-error' : undefined}
                 value={confirmEmail}
                 onChange={(e) => setConfirmEmail(e.target.value)}
                 placeholder={user?.email || 'you@example.com'}
-                className="w-full px-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-red-500"
+                className="w-full min-h-11 px-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-red-500 focus:ring-1 focus:ring-red-500/30"
               />
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="delete-confirmation-text" className="block text-xs font-mono uppercase tracking-wider text-gray-300">
+            <label htmlFor="delete-confirmation-text" className="block text-xs font-mono uppercase tracking-wider text-gray-200">
               Type <span className="text-red-400 font-bold">{REQUIRED_CONFIRMATION}</span> to confirm
             </label>
             <input
@@ -215,10 +223,12 @@ export function DangerZone() {
               type="text"
               required
               disabled={isDeleting}
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby={error ? 'danger-zone-error' : undefined}
               value={confirmationText}
               onChange={(e) => setConfirmationText(e.target.value)}
               placeholder={REQUIRED_CONFIRMATION}
-              className="w-full px-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-red-500 font-mono"
+              className="w-full min-h-11 px-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-red-500 focus:ring-1 focus:ring-red-500/30 font-mono"
             />
           </div>
 
@@ -226,9 +236,9 @@ export function DangerZone() {
             <button
               type="submit"
               disabled={isDeleting || !isConfirmationMatch}
-              className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:bg-gray-800 disabled:text-gray-500 text-white font-mono text-xs font-bold transition-colors inline-flex items-center gap-2"
+              className="min-h-11 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:bg-gray-800 disabled:text-gray-400 text-white font-mono text-xs font-bold transition-colors inline-flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
               <span>{isDeleting ? 'Deleting & Anonymizing...' : 'Permanently Delete Account'}</span>
             </button>
             <button
@@ -241,7 +251,7 @@ export function DangerZone() {
                 setConfirmEmail('');
                 setConfirmationText('');
               }}
-              className="px-4 py-2.5 rounded-xl bg-[#181A21] hover:bg-[#262932] border border-[#262932] text-gray-300 font-mono text-xs transition-colors"
+              className="min-h-11 px-4 py-2.5 rounded-xl bg-[#181A21] hover:bg-[#262932] border border-[#262932] text-gray-200 font-mono text-xs transition-colors cursor-pointer"
             >
               Cancel
             </button>

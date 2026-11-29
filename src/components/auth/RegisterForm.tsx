@@ -177,19 +177,19 @@ export function RegisterForm() {
     <div className="space-y-6">
       {/* Rate limit warning */}
       {countdown !== null && countdown > 0 && (
-        <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-400">
-          <Clock className="w-4 h-4 shrink-0 animate-pulse" />
+        <div role="alert" aria-live="assertive" className="flex items-center gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
+          <Clock className="w-4 h-4 shrink-0 animate-pulse" aria-hidden="true" />
           <span>Too many registration requests. Please wait {countdown} seconds before retrying.</span>
         </div>
       )}
 
       {/* Error alert */}
       {activeError && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400 animate-fadeIn">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div id="register-form-error" role="alert" aria-live="assertive" className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 animate-fadeIn">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" aria-hidden="true" />
           <div className="space-y-0.5">
-            <p className="font-semibold">Registration notice</p>
-            <p className="text-rose-300/90 leading-relaxed">{activeError}</p>
+            <p className="font-semibold text-rose-200">Registration notice</p>
+            <p className="text-rose-200/90 leading-relaxed">{activeError}</p>
           </div>
         </div>
       )}
@@ -207,7 +207,7 @@ export function RegisterForm() {
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-[#262932]" />
         </div>
-        <div className="relative px-3 bg-[#0E1015] text-[11px] font-mono text-gray-500 uppercase tracking-widest">
+        <div className="relative px-3 bg-[#0E1015] text-xs font-mono text-[#A6A8B0] uppercase tracking-widest">
           or register with email
         </div>
       </div>
@@ -215,12 +215,12 @@ export function RegisterForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Username Field */}
         <div className="space-y-1.5">
-          <label htmlFor="username" className="text-xs font-semibold text-gray-300">
+          <label htmlFor="username" className="text-xs font-semibold text-gray-200">
             Username
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-              <User className="w-4 h-4" />
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#A6A8B0]">
+              <User className="w-4 h-4" aria-hidden="true" />
             </div>
             <input
               id="username"
@@ -229,22 +229,24 @@ export function RegisterForm() {
               required
               autoComplete="username"
               disabled={isLoading || countdown !== null}
+              aria-invalid={Boolean(activeError) || undefined}
+              aria-describedby={activeError ? 'register-form-error' : undefined}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="e.g. juma_movies"
-              className="w-full pl-10 pr-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/20 hover:border-gray-600 transition-all"
+              className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/30 hover:border-gray-500 transition-all"
             />
           </div>
         </div>
 
         {/* Email Field */}
         <div className="space-y-1.5">
-          <label htmlFor="email" className="text-xs font-semibold text-gray-300">
+          <label htmlFor="email" className="text-xs font-semibold text-gray-200">
             Email Address
           </label>
           <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-500">
-              <Mail className="w-4 h-4" />
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#A6A8B0]">
+              <Mail className="w-4 h-4" aria-hidden="true" />
             </div>
             <input
               id="email"
@@ -253,10 +255,12 @@ export function RegisterForm() {
               required
               autoComplete="email"
               disabled={isLoading || countdown !== null}
+              aria-invalid={Boolean(activeError) || undefined}
+              aria-describedby={activeError ? 'register-form-error' : undefined}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="e.g. juma@gmail.com"
-              className="w-full pl-10 pr-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/20 hover:border-gray-600 transition-all"
+              className="w-full min-h-11 pl-10 pr-4 py-2.5 bg-[#111318] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/30 hover:border-gray-500 transition-all"
             />
           </div>
         </div>
@@ -270,6 +274,8 @@ export function RegisterForm() {
           placeholder="Min 8 characters (A-Z, a-z, 0-9)"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          invalid={Boolean(activeError)}
+          ariaDescribedBy={activeError ? 'register-form-error password-rules' : 'password-rules'}
           disabled={isLoading || countdown !== null}
         />
 
@@ -282,21 +288,23 @@ export function RegisterForm() {
           placeholder="Re-enter your password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
+          invalid={Boolean(activeError)}
+          ariaDescribedBy={activeError ? 'register-form-error' : undefined}
           disabled={isLoading || countdown !== null}
         />
 
         {/* Password Requirements Guide */}
-        <div className="p-3 rounded-xl bg-[#111318] border border-[#262932] space-y-1 text-[11px] text-gray-400">
+        <div id="password-rules" className="p-3 rounded-xl bg-[#111318] border border-[#262932] space-y-1 text-xs text-[#B8BCC6]">
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className={`w-3.5 h-3.5 ${password.length >= 8 ? 'text-emerald-400' : 'text-gray-600'}`} />
+            <CheckCircle2 className={`w-3.5 h-3.5 ${password.length >= 8 ? 'text-emerald-400' : 'text-[#6B7080]'}`} aria-hidden="true" />
             <span>At least 8 characters long</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className={`w-3.5 h-3.5 ${/[A-Z]/.test(password) && /[a-z]/.test(password) ? 'text-emerald-400' : 'text-gray-600'}`} />
+            <CheckCircle2 className={`w-3.5 h-3.5 ${/[A-Z]/.test(password) && /[a-z]/.test(password) ? 'text-emerald-400' : 'text-[#6B7080]'}`} aria-hidden="true" />
             <span>Uppercase and lowercase letters</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <CheckCircle2 className={`w-3.5 h-3.5 ${/[0-9]/.test(password) ? 'text-emerald-400' : 'text-gray-600'}`} />
+            <CheckCircle2 className={`w-3.5 h-3.5 ${/[0-9]/.test(password) ? 'text-emerald-400' : 'text-[#6B7080]'}`} aria-hidden="true" />
             <span>At least one number</span>
           </div>
         </div>
@@ -304,14 +312,14 @@ export function RegisterForm() {
         {/* MANDATORY LEGAL & AGE DECLARATIONS (Unchecked by default) */}
         <div className="pt-2 space-y-3 border-t border-[#262932]">
           {/* Declaration 1: Strict 18+ Age Declaration */}
-          <label className="flex items-start gap-2.5 cursor-pointer text-xs text-gray-300 select-none group">
+          <label htmlFor="age-declaration" className="flex items-start gap-2.5 cursor-pointer text-xs text-gray-200 select-none group">
             <input
               type="checkbox"
               id="age-declaration"
               checked={isAgeDeclared}
               onChange={(e) => setIsAgeDeclared(e.target.checked)}
               disabled={isLoading}
-              className="mt-0.5 w-4 h-4 rounded bg-[#111318] border-[#262932] text-[#E50914] focus:ring-[#E50914]/30 focus:ring-offset-0 focus:ring-1 shrink-0"
+              className="mt-0.5 w-5 h-5 rounded bg-[#111318] border-[#262932] text-[#E50914] focus:ring-[#E50914]/40 focus:ring-offset-0 focus:ring-1 shrink-0"
             />
             <span className="leading-snug">
               I declare that I am at least <strong>18 years of age</strong> (Strict 18+ policy for V1 accounts).
@@ -319,22 +327,22 @@ export function RegisterForm() {
           </label>
 
           {/* Declaration 2: Terms of Service & Privacy Policy Acceptance */}
-          <label className="flex items-start gap-2.5 cursor-pointer text-xs text-gray-300 select-none group">
+          <label htmlFor="terms-acceptance" className="flex items-start gap-2.5 cursor-pointer text-xs text-gray-200 select-none group">
             <input
               type="checkbox"
               id="terms-acceptance"
               checked={isTermsAccepted}
               onChange={(e) => setIsTermsAccepted(e.target.checked)}
               disabled={isLoading}
-              className="mt-0.5 w-4 h-4 rounded bg-[#111318] border-[#262932] text-[#E50914] focus:ring-[#E50914]/30 focus:ring-offset-0 focus:ring-1 shrink-0"
+              className="mt-0.5 w-5 h-5 rounded bg-[#111318] border-[#262932] text-[#E50914] focus:ring-[#E50914]/40 focus:ring-offset-0 focus:ring-1 shrink-0"
             />
             <span className="leading-snug">
               I have read and agree to the{' '}
-              <Link href="/terms" target="_blank" className="text-[#D6A84F] hover:underline font-semibold">
+              <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#D6A84F] hover:underline font-semibold">
                 Terms of Service
               </Link>{' '}
               and{' '}
-              <Link href="/privacy" target="_blank" className="text-[#D6A84F] hover:underline font-semibold">
+              <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#D6A84F] hover:underline font-semibold">
                 Privacy Policy
               </Link>.
             </span>
@@ -345,11 +353,11 @@ export function RegisterForm() {
         <button
           type="submit"
           disabled={isSubmitDisabled}
-          className="w-full py-3 px-4 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#E50914]/25 hover:shadow-[#E50914]/40 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-4"
+          className="w-full min-h-12 py-3 px-4 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#E50914]/25 hover:shadow-[#E50914]/40 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-4 cursor-pointer"
         >
           {isLoading ? (
             <>
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" aria-hidden="true" />
               <span>Registering account...</span>
             </>
           ) : countdown !== null && countdown > 0 ? (
@@ -357,14 +365,14 @@ export function RegisterForm() {
           ) : (
             <>
               <span>Create Account</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </>
           )}
         </button>
       </form>
 
       {/* Login redirect link */}
-      <div className="text-center pt-2 text-xs text-gray-400">
+      <div className="text-center pt-2 text-xs text-[#B8BCC6]">
         Already have an account?{' '}
         <Link
           href={returnTo ? `/login?returnTo=${encodeURIComponent(returnTo)}` : '/login'}

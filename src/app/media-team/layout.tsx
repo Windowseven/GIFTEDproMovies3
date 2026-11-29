@@ -43,7 +43,7 @@ export default function MediaTeamLayout({
         )}
 
         {/* Main Workspace Area */}
-        <main className="flex-1 p-4 lg:p-8 min-w-0 overflow-y-auto pb-12">
+        <main id="main-content" className="flex-1 p-4 lg:p-8 min-w-0 overflow-y-auto pb-12">
           {children}
         </main>
       </div>

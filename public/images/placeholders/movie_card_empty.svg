@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-label="GiftedPro Cinema Poster Placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14161D" />
+      <stop offset="55%" stop-color="#0E1015" />
+      <stop offset="100%" stop-color="#08090C" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#E50914" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#E50914" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)" />
+  <rect width="600" height="900" fill="url(#glow)" />
+  <rect x="28" y="28" width="544" height="844" rx="20" fill="none" stroke="#262932" stroke-width="2" />
+  <g transform="translate(300 410)" fill="none" stroke="#D6A84F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+    <rect x="-56" y="-42" width="112" height="84" rx="14" stroke="#E50914" />
+    <line x1="-56" y1="-16" x2="56" y2="-16" stroke="#E50914" />
+    <line x1="-28" y1="-42" x2="-14" y2="-16" stroke="#D6A84F" />
+    <line x1="6" y1="-42" x2="20" y2="-16" stroke="#D6A84F" />
+    <polygon points="-10,-2 20,14 -10,30" fill="#E50914" stroke="none" />
+  </g>
+  <text x="300" y="510" text-anchor="middle" fill="#F4F4F5" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700" letter-spacing="4">GIFTEDPRO</text>
+  <text x="300" y="544" text-anchor="middle" fill="#A6A8B0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="3">SWAHILI CINEMA EDITION</text>
+</svg>

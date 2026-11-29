@@ -4,10 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
-import { TrailerModal } from '@/components/customer/TrailerModal';
-import { LipaModal } from '@/components/customer/LipaModal';
-import { SearchDrawer } from '@/components/customer/SearchDrawer';
-import { adminRepository } from '@/lib/repositories/adminRepository';
+import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
+import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { CategoryItem } from '@/types/customer';
 import { Grid, Film, ArrowRight, RefreshCw } from 'lucide-react';
 
@@ -19,7 +17,7 @@ export default function CategoriesHubPage() {
     let isCancelled = false;
     async function load() {
       try {
-        const cats = await adminRepository.getCategories();
+        const cats = await publicCatalogClient.getCategories();
         if (!isCancelled) setCategories(cats || []);
       } catch (err) {
         console.error('Failed to load categories:', err);
@@ -37,7 +35,7 @@ export default function CategoriesHubPage() {
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
         <div className="space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E50914]/15 border border-[#E50914]/30 text-[#E50914] text-xs font-mono font-bold uppercase">
             <Grid className="w-3.5 h-3.5" />
@@ -88,9 +86,7 @@ export default function CategoriesHubPage() {
         )}
       </main>
 
-      <TrailerModal />
-      <LipaModal />
-      <SearchDrawer />
+      <LazyCustomerModals />
       <CustomerFooter />
     </div>
   );

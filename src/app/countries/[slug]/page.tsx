@@ -68,7 +68,7 @@ export default function CountryDetailsPage({ params }: CountryDetailsPageProps) 
     return (
       <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans">
         <CustomerHeader />
-        <main className="flex-1 flex flex-col items-center justify-center py-32 space-y-3">
+        <main id="main-content" className="flex-1 flex flex-col items-center justify-center py-32 space-y-3">
           <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
           <p className="text-xs font-mono text-gray-400">Loading country catalog...</p>
         </main>
@@ -81,7 +81,7 @@ export default function CountryDetailsPage({ params }: CountryDetailsPageProps) 
     return (
       <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans">
         <CustomerHeader />
-        <main className="flex-1 flex flex-col items-center justify-center py-32 space-y-4 px-4 text-center">
+        <main id="main-content" className="flex-1 flex flex-col items-center justify-center py-32 space-y-4 px-4 text-center">
           <Globe className="w-12 h-12 text-gray-600" />
           <h1 className="text-xl font-bold text-white">Country Not Found</h1>
           <p className="text-xs text-gray-400 max-w-sm">
@@ -103,7 +103,7 @@ export default function CountryDetailsPage({ params }: CountryDetailsPageProps) 
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
             <Link href="/" className="hover:text-white">Home</Link>

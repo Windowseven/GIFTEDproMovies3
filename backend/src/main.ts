@@ -8,6 +8,7 @@ import type { DestinationStream } from "pino";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
 import { LogController } from "fastify";
+import fastifyCompress from "@fastify/compress";
 import fastifyCookie from "@fastify/cookie";
 import fastifyCors from "@fastify/cors";
 import fastifyHelmet from "@fastify/helmet";
@@ -62,6 +63,11 @@ export async function createApplication(
   app.useGlobalFilters(new ApiExceptionFilter(logger));
 
   await fastify.register(fastifyCookie);
+  await fastify.register(fastifyCompress, {
+    global: true,
+    threshold: 512,
+    encodings: ["br", "gzip", "deflate"],
+  });
   await fastify.register(fastifyHelmet);
   await fastify.register(fastifyCors, {
     origin: [...environment.corsOrigins],

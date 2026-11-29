@@ -75,14 +75,14 @@ export function ResetPasswordForm() {
 
   if (isSuccess) {
     return (
-      <div className="space-y-6 text-center animate-fadeIn">
+      <div role="status" aria-live="polite" className="space-y-6 text-center animate-fadeIn">
         <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
-          <CheckCircle2 className="w-6 h-6" />
+          <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
         </div>
 
         <div className="space-y-2">
           <h2 className="text-base font-bold text-white">Password Updated</h2>
-          <p className="text-xs text-[#A6A8B0] leading-relaxed">
+          <p className="text-xs text-[#B8BCC6] leading-relaxed">
             Your password has been changed successfully and all prior sessions were signed out. You can now use your new password to sign in.
           </p>
         </div>
@@ -90,10 +90,10 @@ export function ResetPasswordForm() {
         <div className="pt-2">
           <Link
             href="/login"
-            className="w-full py-3 px-4 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#E50914]/25 flex items-center justify-center gap-2"
+            className="w-full min-h-12 py-3 px-4 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#E50914]/25 flex items-center justify-center gap-2"
           >
             <span>Sign In Now</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
       </div>
@@ -103,8 +103,8 @@ export function ResetPasswordForm() {
   return (
     <div className="space-y-6">
       {error && (
-        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div id="reset-password-error" role="alert" aria-live="assertive" className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" aria-hidden="true" />
           <p>{error}</p>
         </div>
       )}
@@ -114,9 +114,12 @@ export function ResetPasswordForm() {
           id="new-password"
           name="newPassword"
           label="New Password"
+          autoComplete="new-password"
           placeholder="Min 8 chars (upper, lower, number)"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          invalid={Boolean(error)}
+          ariaDescribedBy={error ? 'reset-password-error' : undefined}
           disabled={isSubmitting}
         />
 
@@ -124,32 +127,35 @@ export function ResetPasswordForm() {
           id="confirm-password"
           name="confirmPassword"
           label="Confirm New Password"
+          autoComplete="new-password"
           placeholder="Re-enter new password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
+          invalid={Boolean(error)}
+          ariaDescribedBy={error ? 'reset-password-error' : undefined}
           disabled={isSubmitting}
         />
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 px-4 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#E50914]/25 hover:shadow-[#E50914]/40 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full min-h-12 py-3 px-4 rounded-xl bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-sm tracking-wide transition-all shadow-lg shadow-[#E50914]/25 hover:shadow-[#E50914]/40 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
         >
           {isSubmitting ? (
             <>
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" aria-hidden="true" />
               <span>Updating password...</span>
             </>
           ) : (
             <>
               <span>Save New Password</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </>
           )}
         </button>
       </form>
 
-      <div className="text-center pt-2 text-xs text-gray-400">
+      <div className="text-center pt-2 text-xs text-[#B8BCC6]">
         Back to{' '}
         <Link
           href="/login"

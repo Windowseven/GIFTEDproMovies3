@@ -3,7 +3,11 @@ import type { NextConfig } from "next";
 const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://127.0.0.1:8001";
 
 const nextConfig: NextConfig = {
-  compress: false,
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   async redirects() {
     return [
       {

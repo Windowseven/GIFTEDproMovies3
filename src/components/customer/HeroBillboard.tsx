@@ -6,11 +6,11 @@ import { MovieItem } from '@/types/customer';
 import { useCustomer } from '@/context/CustomerContext';
 import {
   Play,
+  Pause,
   Film,
   Info,
   ChevronLeft,
   ChevronRight,
-  Star,
   Clock,
   Sparkles,
   Mic,
@@ -18,12 +18,15 @@ import {
 
 interface HeroBillboardProps {
   movies: MovieItem[];
+  isLoading?: boolean;
 }
 
-export function HeroBillboard({ movies }: HeroBillboardProps) {
+export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps) {
   const { openTrailer } = useCustomer();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [progressKey, setProgressKey] = useState(0);
 
   // Touch swipe refs
@@ -31,6 +34,16 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
   const touchEndX = useRef<number | null>(null);
 
   const totalSlides = movies.length;
+  const isPaused = isHoveredOrFocused || isManuallyPaused || prefersReducedMotion;
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setPrefersReducedMotion(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const nextSlide = useCallback(() => {
     if (totalSlides === 0) return;
@@ -62,7 +75,7 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
 
   // Touch handlers for mobile swipe
   const handleTouchStart = (e: React.TouchEvent) => {
-    setIsPaused(true);
+    setIsHoveredOrFocused(true);
     touchStartX.current = e.targetTouches[0].clientX;
     touchEndX.current = null;
   };
@@ -72,7 +85,7 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
   };
 
   const handleTouchEnd = () => {
-    setIsPaused(false);
+    setIsHoveredOrFocused(false);
     if (!touchStartX.current || !touchEndX.current) return;
     const distance = touchStartX.current - touchEndX.current;
     if (distance > 50) {
@@ -86,13 +99,65 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
     touchEndX.current = null;
   };
 
-  if (!movies || movies.length === 0) return null;
+  if (!movies || movies.length === 0) {
+    return (
+      <div
+        aria-label={isLoading ? 'Loading featured movies' : 'Featured cinema showcase'}
+        className="relative w-full h-[68vh] min-h-[520px] max-h-[720px] overflow-hidden bg-gradient-to-b from-[#13161E] via-[#0C0E13] to-[#08090C] flex flex-col justify-end"
+      >
+        <div
+          className={`max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 space-y-4 ${
+            isLoading ? 'animate-pulse' : ''
+          }`}
+        >
+          {isLoading ? (
+            <>
+              <div className="h-6 w-44 rounded-full bg-white/10" />
+              <div className="h-14 w-96 max-w-full rounded-xl bg-white/10" />
+              <div className="h-4 w-64 rounded bg-white/10" />
+              <div className="h-12 w-48 rounded-full bg-[#E50914]/30" />
+            </>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E50914]/20 border border-[#E50914]/40 text-[#E50914] text-[11px] font-mono font-bold uppercase tracking-wider">
+                <Sparkles className="w-3 h-3" />
+                <span>GIFTEDproMovies Cinema</span>
+              </span>
+              <h1 className="text-4xl sm:text-6xl font-bebas text-white tracking-wide leading-none">
+                Swahili-Translated Cinema &amp; Series
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-400 max-w-xl">
+                Explore blockbuster movies and series with certified DJ voice commentary and offline mobile MP4 downloads.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/movies"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-xs sm:text-sm shadow-xl shadow-[#E50914]/35 transition-all"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>Explore Catalog</span>
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div
+    <section
+      aria-roledescription="carousel"
+      aria-label="Featured movies showcase"
       className="relative w-full h-[68vh] min-h-[520px] max-h-[720px] overflow-hidden bg-[#08090C] select-none group/billboard"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHoveredOrFocused(true)}
+      onMouseLeave={() => setIsHoveredOrFocused(false)}
+      onFocus={() => setIsHoveredOrFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsHoveredOrFocused(false);
+        }
+      }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
@@ -104,20 +169,25 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
       >
         {movies.map((movie, index) => {
           const isActive = currentIndex === index;
-          const streamPrice = movie.streamPriceTsh || 1500;
           const primaryDj = movie.availableDjs?.[0] || 'Swahili Dub';
+          const isHeroLcp = index === 0;
 
           return (
             <div
               key={movie.id}
               className="w-full shrink-0 h-full relative overflow-hidden flex flex-col justify-end"
             >
-              {/* Slide Backdrop Image with Smooth Ken-Burns subtle zoom */}
-              <div
-                className={`absolute inset-0 bg-cover bg-center ${
+              {/* Slide Backdrop Image: eager high-priority LCP on first slide, lazy on offscreen slides */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={movie.backdropUrl || movie.posterUrl}
+                alt={movie.title}
+                fetchPriority={isHeroLcp ? 'high' : 'low'}
+                loading={isHeroLcp ? 'eager' : 'lazy'}
+                decoding="async"
+                className={`absolute inset-0 w-full h-full object-cover object-center ${
                   isActive ? 'animate-kenburns' : ''
                 } transition-all duration-700`}
-                style={{ backgroundImage: `url(${movie.backdropUrl})` }}
               />
 
               {/* Multi-Directional Scrim Gradients */}
@@ -147,11 +217,11 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
                       </span>
                     )}
 
-                    <span className="px-2 py-0.5 rounded bg-black/60 backdrop-blur-md border border-white/10 text-[11px] font-mono text-gray-300">
-                      {movie.ageRating || '16+'}
+                    <span className="px-2.5 py-1 rounded bg-black/60 backdrop-blur-md border border-white/15 text-xs font-mono text-gray-200">
+                      {movie.ageRating || '18+'}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-black/60 backdrop-blur-md border border-white/10 text-[11px] font-mono text-emerald-400 font-bold">
-                      4K UHD
+                    <span className="px-2.5 py-1 rounded bg-black/60 backdrop-blur-md border border-white/15 text-xs font-mono text-emerald-400 font-bold">
+                      Swahili Dub
                     </span>
                   </div>
 
@@ -161,20 +231,23 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
                   </h1>
 
                   {/* Metadata line */}
-                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-mono text-gray-300">
-                    <div className="flex items-center gap-1 text-emerald-400 font-bold">
-                      <Star className="w-3.5 h-3.5 fill-current text-amber-400" />
-                      <span>{movie.rating || '8.5'} Rating</span>
-                    </div>
-                    <span>•</span>
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm font-mono text-gray-200">
                     <span>{movie.releaseYear}</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-gray-400" />
-                      <span>{movie.durationMinutes} min</span>
-                    </span>
-                    <span>•</span>
-                    <span className="text-gray-400">{movie.genres.join(', ')}</span>
+                    {movie.durationMinutes > 0 && (
+                      <>
+                        <span aria-hidden="true">•</span>
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5 text-[#B8BCC6]" aria-hidden="true" />
+                          <span>{movie.durationMinutes} min</span>
+                        </span>
+                      </>
+                    )}
+                    {movie.genres.length > 0 && (
+                      <>
+                        <span aria-hidden="true">•</span>
+                        <span className="text-[#D1D5DB]">{movie.genres.join(', ')}</span>
+                      </>
+                    )}
                   </div>
 
                   {/* Synopsis */}
@@ -217,19 +290,36 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
         })}
       </div>
 
-      {/* Slide Navigation Controls */}
-      <div className="absolute bottom-6 right-6 z-30 flex items-center gap-3">
+      {/* Slide Navigation Controls (WCAG 2.1 Auto-Rotating Controls: Pause/Play + Prev/Next) */}
+      <div className="absolute bottom-6 right-6 z-30 flex items-center gap-2.5">
+        {totalSlides > 1 && (
+          <button
+            type="button"
+            onClick={() => setIsManuallyPaused((prev) => !prev)}
+            aria-pressed={isManuallyPaused}
+            aria-label={isManuallyPaused ? 'Resume featured carousel' : 'Pause featured carousel'}
+            className="w-11 h-11 rounded-full bg-black/70 hover:bg-[#181A21] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl cursor-pointer"
+          >
+            {isManuallyPaused ? (
+              <Play className="w-4 h-4 fill-current translate-x-0.5" aria-hidden="true" />
+            ) : (
+              <Pause className="w-4 h-4" aria-hidden="true" />
+            )}
+          </button>
+        )}
+
         {/* Previous button */}
         <button
+          type="button"
           onClick={prevSlide}
-          className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#E50914] border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl"
-          aria-label="Previous blockbuster"
+          className="w-11 h-11 rounded-full bg-black/70 hover:bg-[#E50914] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl cursor-pointer"
+          aria-label="Previous featured movie"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
 
         {/* Live Progress Bar Capsules */}
-        <div className="flex items-center gap-2 px-1">
+        <div className="hidden sm:flex items-center gap-2 px-1">
           {movies.map((_, idx) => {
             const isSelected = currentIndex === idx;
 
@@ -237,9 +327,11 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
               return (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => goToSlide(idx)}
-                  className="w-12 sm:w-16 h-1.5 rounded-full bg-white/25 overflow-hidden relative cursor-pointer transition-all"
-                  aria-label={`Current slide ${idx + 1}`}
+                  className="w-12 sm:w-16 h-2 rounded-full bg-white/25 overflow-hidden relative cursor-pointer transition-all"
+                  aria-label={`Slide ${idx + 1} of ${totalSlides} (current)`}
+                  aria-current="true"
                 >
                   <div
                     key={`progress-${progressKey}-${idx}`}
@@ -254,9 +346,10 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
             return (
               <button
                 key={idx}
+                type="button"
                 onClick={() => goToSlide(idx)}
-                className="w-2 h-1.5 rounded-full bg-white/30 hover:bg-white/80 transition-all cursor-pointer"
-                aria-label={`Go to slide ${idx + 1}`}
+                className="w-2.5 h-2 rounded-full bg-white/35 hover:bg-white/85 transition-all cursor-pointer"
+                aria-label={`Go to slide ${idx + 1} of ${totalSlides}`}
               />
             );
           })}
@@ -264,13 +357,14 @@ export function HeroBillboard({ movies }: HeroBillboardProps) {
 
         {/* Next button */}
         <button
+          type="button"
           onClick={nextSlide}
-          className="w-9 h-9 rounded-full bg-black/60 hover:bg-[#E50914] border border-white/20 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl"
-          aria-label="Next blockbuster"
+          className="w-11 h-11 rounded-full bg-black/70 hover:bg-[#E50914] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl cursor-pointer"
+          aria-label="Next featured movie"
         >
-          <ChevronRight className="w-5 h-5" />
+          <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </section>
   );
 }

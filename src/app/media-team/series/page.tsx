@@ -132,7 +132,7 @@ export default function MediaTeamSeriesPage() {
             <div className="flex items-start gap-4">
               <div className="w-16 h-24 rounded-xl bg-[#181A21] border border-[#262932] overflow-hidden shrink-0 flex items-center justify-center">
                 {series.posterUrl ? (
-                  <img src={series.posterUrl || "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80"} alt={series.title} onError={(e) => { e.currentTarget.src = "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80"; }} className="w-full h-full object-cover" />
+                  <img src={series.posterUrl || "/images/placeholders/movie_card_empty.svg"} alt={series.title} onError={(e) => { e.currentTarget.src = "/images/placeholders/movie_card_empty.svg"; }} className="w-full h-full object-cover" />
                 ) : (
                   <Video className="w-8 h-8 text-blue-400" />
                 )}

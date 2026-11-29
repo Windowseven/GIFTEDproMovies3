@@ -117,7 +117,7 @@ export default function CustomerOrdersPage() {
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col justify-between select-none">
       <CustomerHeader />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1">
+      <main id="main-content" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1">
         {/* Breadcrumb & Navigation */}
         <div className="flex items-center gap-2 text-xs text-gray-400 mb-6">
           <Link href="/" className="hover:text-white transition-colors">

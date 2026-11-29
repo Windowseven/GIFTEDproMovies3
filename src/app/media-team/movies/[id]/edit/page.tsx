@@ -35,6 +35,7 @@ import {
   ContentReadinessChecklist,
 } from '@/types/mediaTeam';
 import { ContentCompletenessBadge } from '@/components/media-team/ContentCompletenessBadge';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 const STEPS = [
   { step: 1, label: 'Title & Info' },
@@ -87,6 +88,7 @@ export default function MediaTeamEditMoviePage() {
 
   // Step 6: Status
   const [status, setStatus] = useState<MediaContentStatus>('DRAFT');
+  const [pendingRemoveVersion, setPendingRemoveVersion] = useState<{ id: string; djName: string } | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -237,16 +239,21 @@ export default function MediaTeamEditMoviePage() {
       return;
     }
     const target = versions.find(v => v.id === versionId);
-    if (confirm(`Remove the ${target?.djName || 'DJ'} edition and its video files from this movie?`)) {
-      setVersions(prev => {
-        const next = prev.filter(v => v.id !== versionId);
-        if (selectedVersionId === versionId && next.length > 0) {
-          setSelectedVersionId(next[0].id);
-        }
-        return next;
-      });
-      showToast(`Removed ${target?.djName || 'DJ'} edition.`);
-    }
+    setPendingRemoveVersion({ id: versionId, djName: target?.djName || 'DJ' });
+  };
+
+  const confirmRemoveVersion = () => {
+    if (!pendingRemoveVersion) return;
+    const { id: versionId, djName } = pendingRemoveVersion;
+    setPendingRemoveVersion(null);
+    setVersions(prev => {
+      const next = prev.filter(v => v.id !== versionId);
+      if (selectedVersionId === versionId && next.length > 0) {
+        setSelectedVersionId(next[0].id);
+      }
+      return next;
+    });
+    showToast(`Removed ${djName} edition.`);
   };
 
   // Checklist & Completeness calculation
@@ -295,7 +302,7 @@ export default function MediaTeamEditMoviePage() {
         releaseYear,
         durationMinutes,
         description: description.trim(),
-        posterUrl: posterUrl || '/posters/placeholder.jpg',
+        posterUrl: posterUrl || '/images/placeholders/movie_card_empty.svg',
         backdropUrl: backdropUrl || undefined,
         trailerUrl: trailerUrl || undefined,
         categoryNames: selectedCategories,
@@ -1384,6 +1391,20 @@ export default function MediaTeamEditMoviePage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingRemoveVersion)}
+        title="Remove DJ Edition?"
+        description={
+          pendingRemoveVersion
+            ? `Remove the ${pendingRemoveVersion.djName} edition and its video files from this movie?`
+            : ''
+        }
+        confirmLabel="Remove Edition"
+        tone="danger"
+        onConfirm={confirmRemoveVersion}
+        onCancel={() => setPendingRemoveVersion(null)}
+      />
     </div>
   );
 }

@@ -18,12 +18,14 @@ import {
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminCountry } from "@/types/admin";
 import { WORLD_COUNTRIES_CATALOG, CountryPreset, getFlagEmoji } from "@/lib/data/worldCountries";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminCountriesPage() {
   const [countries, setCountries] = useState<AdminCountry[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [pendingDeleteCountry, setPendingDeleteCountry] = useState<{ id: string; name: string } | null>(null);
 
   // Smart Add Country Form State
   const [typeSearch, setTypeSearch] = useState("");
@@ -134,12 +136,17 @@ export default function AdminCountriesPage() {
     loadCountries();
   };
 
-  const handleDeleteCountry = async (id: string, name: string) => {
-    if (confirm(`Are you sure you want to remove "${name}" from platform countries?`)) {
-      await adminRepository.deleteCountry(id);
-      showToast(`Country "${name}" removed.`);
-      loadCountries();
-    }
+  const handleDeleteCountry = (id: string, name: string) => {
+    setPendingDeleteCountry({ id, name });
+  };
+
+  const confirmDeleteCountry = async () => {
+    if (!pendingDeleteCountry) return;
+    const { id, name } = pendingDeleteCountry;
+    setPendingDeleteCountry(null);
+    await adminRepository.deleteCountry(id);
+    showToast(`Country "${name}" removed.`);
+    loadCountries();
   };
 
   const handleToggleStatus = async (id: string) => {
@@ -483,6 +490,16 @@ export default function AdminCountriesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteCountry)}
+        title="Remove Country?"
+        description={pendingDeleteCountry ? `Are you sure you want to remove "${pendingDeleteCountry.name}" from platform countries?` : ''}
+        confirmLabel="Remove Country"
+        tone="danger"
+        onConfirm={confirmDeleteCountry}
+        onCancel={() => setPendingDeleteCountry(null)}
+      />
     </div>
   );
 }

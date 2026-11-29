@@ -80,9 +80,12 @@ export interface TaxonomyCountry {
 
 export interface TaxonomyVoiceArtist {
   id: string;
+  name?: string | null;
   stageName: string;
   slug: string;
   avatarUrl?: string | null;
+  bio?: string | null;
+  colorHex?: string | null;
 }
 
 export interface PublicTaxonomiesResponse {

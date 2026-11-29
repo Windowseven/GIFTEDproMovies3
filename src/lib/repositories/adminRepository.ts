@@ -41,6 +41,7 @@ import {
 import {
   adminApi,
   type AccessPlanRecord,
+  type AdminAnalyticsSummary,
   type AdminOrderView,
   type AdminUserSummary,
   type AuditEventItem,
@@ -308,6 +309,32 @@ function mapOrderToAdminOrder(o: AdminOrderView): AdminOrder {
 }
 
 class AdminRepository {
+  private analyticsSummaryCache: { data: AdminAnalyticsSummary; expiresAt: number } | null = null;
+  private analyticsSummaryInFlight: Promise<AdminAnalyticsSummary> | null = null;
+
+  private async getAnalyticsSummaryCached(): Promise<AdminAnalyticsSummary> {
+    const now = Date.now();
+    if (this.analyticsSummaryCache && this.analyticsSummaryCache.expiresAt > now) {
+      return this.analyticsSummaryCache.data;
+    }
+    if (this.analyticsSummaryInFlight) {
+      return this.analyticsSummaryInFlight;
+    }
+    const req = adminApi
+      .getAnalyticsSummary()
+      .then((data) => {
+        this.analyticsSummaryCache = { data, expiresAt: Date.now() + 5_000 };
+        this.analyticsSummaryInFlight = null;
+        return data;
+      })
+      .catch((err) => {
+        this.analyticsSummaryInFlight = null;
+        throw err;
+      });
+    this.analyticsSummaryInFlight = req;
+    return req;
+  }
+
   private platformSettings: AdminPlatformSettings = {
     platformName: 'GIFTEDproMovies',
     supportEmail: 'support@giftedpromovies.com',
@@ -350,7 +377,7 @@ class AdminRepository {
   async getKPIs(): Promise<AdminKPIs> {
     try {
       const [summary, taxRes] = await Promise.all([
-        adminApi.getAnalyticsSummary(),
+        this.getAnalyticsSummaryCached(),
         staffCatalogApi.listTaxonomies().catch(() => ({
           categories: [],
           countries: [],
@@ -412,7 +439,7 @@ class AdminRepository {
 
   async getRevenueMix(): Promise<RevenueMixItem[]> {
     try {
-      const summary = await adminApi.getAnalyticsSummary();
+      const summary = await this.getAnalyticsSummaryCached();
       const total = summary.commerce.revenueByTargetKind.reduce(
         (sum, r) => sum + r.revenueTzs,
         0,
@@ -1438,7 +1465,7 @@ class AdminRepository {
   // 11. Live Sales & Audience Analytics (Derived strictly from PostgreSQL — Decision B2)
   async getMonthlySales(): Promise<MonthSalesData[]> {
     try {
-      const summary = await adminApi.getAnalyticsSummary();
+      const summary = await this.getAnalyticsSummaryCached();
       return summary.commerce.monthlyRevenue.map((m, idx) => ({
         monthId: m.month,
         monthLabel: m.month,
@@ -1461,7 +1488,7 @@ class AdminRepository {
 
   async getSalesTrends(): Promise<SalesTrend[]> {
     try {
-      const summary = await adminApi.getAnalyticsSummary();
+      const summary = await this.getAnalyticsSummaryCached();
       return summary.commerce.monthlyRevenue.map((m) => ({
         period: m.month,
         revenueTsh: m.revenueTzs,
@@ -1480,7 +1507,7 @@ class AdminRepository {
 
   async getAudienceAnalytics(): Promise<AudienceAnalytics> {
     try {
-      const summary = await adminApi.getAnalyticsSummary();
+      const summary = await this.getAnalyticsSummaryCached();
       const totalDevices = Math.max(1, summary.devices.totalDevices);
       const countBy = (key: string) =>
         summary.devices.byType
@@ -1596,7 +1623,7 @@ class AdminRepository {
 
   async getGateways(): Promise<TelcoGateway[]> {
     try {
-      const summary = await adminApi.getAnalyticsSummary();
+      const summary = await this.getAnalyticsSummaryCached();
       const totalVolume = summary.commerce.revenueByProvider.reduce(
         (sum, p) => sum + p.revenueTzs,
         0,

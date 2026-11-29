@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -28,6 +29,8 @@ export class NotificationsController {
   ) {}
 
   @Sse("stream")
+  @Header("Cache-Control", "no-cache, no-transform")
+  @Header("X-Accel-Buffering", "no")
   streamNotifications(@CurrentUser() user: SafeUser): Observable<MessageEvent> {
     return new Observable<MessageEvent>((observer) => {
       // 1. Initial connection acknowledgement event with retry directive

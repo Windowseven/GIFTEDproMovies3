@@ -19,7 +19,7 @@ export function AuthShell({
   showBackToHome = true,
 }: AuthShellProps) {
   return (
-    <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col justify-between relative overflow-hidden select-none">
+    <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col justify-between relative overflow-hidden">
       {/* Background cinematic atmosphere */}
       <div className="absolute inset-0 pointer-events-none">
         {/* Subtle radial glow */}
@@ -70,7 +70,7 @@ export function AuthShell({
       </header>
 
       {/* Main Content Card */}
-      <main className="relative z-10 w-full max-w-md mx-auto px-4 py-8 flex flex-col justify-center">
+      <main id="main-content" className="relative z-10 w-full max-w-md mx-auto px-4 py-8 flex flex-col justify-center">
         <div className="rounded-2xl bg-[#0E1015]/95 border border-[#262932] p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
           {/* Subtle top rim glow on card */}
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#E50914]/60 to-transparent" />
@@ -90,7 +90,7 @@ export function AuthShell({
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 py-6 text-center text-xs text-[#70737C]">
+      <footer className="relative z-10 w-full max-w-7xl mx-auto px-4 py-6 text-center text-xs text-[#A6A8B0]">
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
           <span>© 2026 GIFTEDproMovies. All rights reserved.</span>
           <span>•</span>

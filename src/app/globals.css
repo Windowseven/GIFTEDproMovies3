@@ -24,6 +24,13 @@
 :root {
   --background: #08090c;
   --foreground: #f5f5f5;
+  --text-muted: #a6a8b0;
+  --focus-ring: #e50914;
+  --header-height: 80px;
+}
+
+html {
+  scroll-padding-top: var(--header-height);
 }
 
 body {
@@ -31,6 +38,12 @@ body {
   color: #f5f5f5;
   font-family: var(--font-manrope), sans-serif;
   overflow-x: hidden;
+}
+
+/* Global WCAG 2.2 AA visible keyboard focus indicator */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px;
 }
 
 /* Custom scrollbars */
@@ -142,6 +155,17 @@ body {
   }
 }
 
+@keyframes drawerSlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .animate-kenburns {
   animation: kenburns 30s ease-in-out infinite;
   will-change: transform;
@@ -159,6 +183,10 @@ body {
   animation: modalSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.animate-drawer-right {
+  animation: drawerSlideRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 @keyframes slideProgress {
   from {
     width: 0%;
@@ -174,4 +202,22 @@ body {
 
 .animate-slide-progress.paused {
   animation-play-state: paused;
+}
+
+/* Respect OS Reduced Motion preference (WCAG 2.1 / ui-ux-pro-max) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-kenburns,
+  .animate-pulse,
+  .animate-slide-progress {
+    animation: none !important;
+  }
 }

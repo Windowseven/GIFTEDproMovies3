@@ -10,10 +10,8 @@ import { CategoryRail } from '@/components/customer/CategoryRail';
 import { CountryRail } from '@/components/customer/CountryRail';
 import { DjSpotlightRail } from '@/components/customer/DjSpotlightRail';
 import { VipPassPromoBanner } from '@/components/customer/VipPassPromoBanner';
-import { TrailerModal } from '@/components/customer/TrailerModal';
-import { LipaModal } from '@/components/customer/LipaModal';
-import { SearchDrawer } from '@/components/customer/SearchDrawer';
-import { adminRepository } from '@/lib/repositories/adminRepository';
+import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
+import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { MovieItem, CategoryItem, CountryItem, DjItem } from '@/types/customer';
 import { useCustomer } from '@/context/CustomerContext';
 import { Play } from 'lucide-react';
@@ -22,45 +20,45 @@ import Link from 'next/link';
 export default function CustomerHomePage() {
   const { isAuthenticated, continueWatching } = useCustomer();
 
+  const [isLoading, setIsLoading] = useState(true);
   const [heroList, setHeroList] = useState<MovieItem[]>([]);
   const [releasesList, setReleasesList] = useState<MovieItem[]>([]);
-  const [trendingList, setTrendingList] = useState<MovieItem[]>([]);
-  const [popularList, setPopularList] = useState<MovieItem[]>([]);
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>([]);
   const [countriesList, setCountriesList] = useState<CountryItem[]>([]);
   const [djsList, setDjsList] = useState<DjItem[]>([]);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (forceRefresh = false) => {
     try {
-      const [hero, releases, trending, popular, cats, countries, djs] = await Promise.all([
-        adminRepository.getHeroBillboardMovies(),
-        adminRepository.getCustomerNewReleases(),
-        adminRepository.getCustomerTrendingMovies(),
-        adminRepository.getCustomerPopularMovies(),
-        adminRepository.getCategories(),
-        adminRepository.getCountries(),
-        adminRepository.getDJs(),
+      if (forceRefresh) {
+        publicCatalogClient.invalidate();
+      }
+      // Single batched pair of public catalog calls (zero /staff/* 401 probes, zero duplicates)
+      const [movies, cats, countries, djs] = await Promise.all([
+        publicCatalogClient.getMovies(40),
+        publicCatalogClient.getCategories(),
+        publicCatalogClient.getCountries(),
+        publicCatalogClient.getDJs(),
       ]);
 
-      setHeroList(hero || []);
-      setReleasesList(releases || []);
-      setTrendingList(trending || []);
-      setPopularList(popular || []);
-      setCategoriesList(cats || []);
-      setCountriesList(countries || []);
-      setDjsList(djs || []);
+      setHeroList(movies.slice(0, 5));
+      setReleasesList(movies);
+      setCategoriesList(cats);
+      setCountriesList(countries);
+      setDjsList(djs);
     } catch (e) {
       console.error('Error synchronizing customer home data:', e);
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     const initTimer = setTimeout(() => {
-      void loadData();
+      void loadData(false);
     }, 0);
 
     const handleUpdate = () => {
-      void loadData();
+      void loadData(true);
     };
     window.addEventListener('giftedpro_data_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
@@ -78,9 +76,9 @@ export default function CustomerHomePage() {
       <CustomerHeader />
 
       {/* Main Content Area */}
-      <main className="flex-1 pb-16 space-y-4">
-        {/* 1. Cinematic Hero Billboard Carousel (Live Connected to Admin) */}
-        <HeroBillboard movies={heroList} />
+      <main id="main-content" className="flex-1 pb-16 space-y-4">
+        {/* 1. Cinematic Hero Billboard Carousel */}
+        <HeroBillboard movies={heroList} isLoading={isLoading} />
 
         {/* Continue Watching Rail (Shown when authenticated or has watch history) */}
         {isAuthenticated && continueWatching.length > 0 && (
@@ -164,22 +162,20 @@ export default function CustomerHomePage() {
         )}
 
         {/* 4. Required Order: Movies by Categories */}
-        <CategoryRail categories={categoriesList} />
+        <CategoryRail categories={categoriesList} isLoading={isLoading} />
 
         {/* 5. Required Order: Movies by Country */}
-        <CountryRail countries={countriesList} />
+        <CountryRail countries={countriesList} isLoading={isLoading} />
 
         {/* 6. Required Order: DJs / Translators Collection */}
-        <DjSpotlightRail djs={djsList} />
+        <DjSpotlightRail djs={djsList} isLoading={isLoading} />
 
         {/* VIP Pass Callout Banner */}
         <VipPassPromoBanner />
       </main>
 
-      {/* Global Interactive Modals */}
-      <TrailerModal />
-      <LipaModal />
-      <SearchDrawer />
+      {/* Global Interactive Modals (Lazy-Loaded On Demand) */}
+      <LazyCustomerModals />
 
       {/* Global Customer Footer */}
       <CustomerFooter />

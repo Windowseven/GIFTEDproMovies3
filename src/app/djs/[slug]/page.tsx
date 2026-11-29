@@ -6,10 +6,8 @@ import { notFound } from 'next/navigation';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
 import { MovieCard } from '@/components/customer/MovieCard';
-import { TrailerModal } from '@/components/customer/TrailerModal';
-import { LipaModal } from '@/components/customer/LipaModal';
-import { SearchDrawer } from '@/components/customer/SearchDrawer';
-import { adminRepository } from '@/lib/repositories/adminRepository';
+import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
+import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { MovieItem, DjItem } from '@/types/customer';
 import { Mic, CheckCircle2, ChevronRight, Film, Award, RefreshCw } from 'lucide-react';
 
@@ -30,11 +28,7 @@ export default function DjDetailsPage({ params }: DjDetailsPageProps) {
       setIsLoading(true);
       setNotFoundState(false);
       try {
-        const [djs, allMovies] = await Promise.all([
-          adminRepository.getDJs(),
-          adminRepository.getMovies(),
-        ]);
-
+        const djs = await publicCatalogClient.getDJs();
         const foundDj = djs.find(
           (d) =>
             d.slug.toLowerCase() === slug.toLowerCase() ||
@@ -47,31 +41,19 @@ export default function DjDetailsPage({ params }: DjDetailsPageProps) {
           return;
         }
 
-        const filtered = allMovies
-          .filter(
-            (m) =>
-              (m.availableDjs && m.availableDjs.some((name) => name.toLowerCase() === foundDj.name.toLowerCase())) ||
-              (m.versions && m.versions.some((v) => v.djName.toLowerCase() === foundDj.name.toLowerCase()))
-          )
-          .sort((a, b) => {
-            const timeA = new Date(a.publishedAt).getTime();
-            const timeB = new Date(b.publishedAt).getTime();
-            if (isNaN(timeA)) return 1;
-            if (isNaN(timeB)) return -1;
-            return timeB - timeA;
-          });
+        const filtered = await publicCatalogClient.getMoviesByDj(foundDj.id, 50);
 
         if (!isCancelled) {
           setDj(foundDj);
           setDjMovies(filtered);
         }
-      } catch (err) {
+      } catch {
         if (!isCancelled) setNotFoundState(true);
       } finally {
         if (!isCancelled) setIsLoading(false);
       }
     }
-    loadData();
+    void loadData();
     return () => {
       isCancelled = true;
     };
@@ -85,7 +67,7 @@ export default function DjDetailsPage({ params }: DjDetailsPageProps) {
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-10">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-10">
         {/* DJ Banner Header */}
         <div className="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-[#18150D] via-[#111318] to-[#121317] border border-[#D6A84F]/30 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-[#D6A84F]/10 rounded-full blur-3xl pointer-events-none" />
@@ -185,9 +167,7 @@ export default function DjDetailsPage({ params }: DjDetailsPageProps) {
         </div>
       </main>
 
-      <TrailerModal />
-      <LipaModal />
-      <SearchDrawer />
+      <LazyCustomerModals />
       <CustomerFooter />
     </div>
   );

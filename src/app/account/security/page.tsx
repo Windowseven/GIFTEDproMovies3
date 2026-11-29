@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
 import { DangerZone } from '@/components/customer/DangerZone';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { authApi } from '@/lib/api/authApi';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -35,6 +36,7 @@ export default function AccountSecurityPage() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
   // Logout all state
+  const [isLogoutAllModalOpen, setIsLogoutAllModalOpen] = useState(false);
   const [isLoggingOutAll, setIsLoggingOutAll] = useState(false);
   const [logoutAllSuccess, setLogoutAllSuccess] = useState<string | null>(null);
   const [logoutAllError, setLogoutAllError] = useState<string | null>(null);
@@ -72,15 +74,12 @@ export default function AccountSecurityPage() {
     }
   };
 
-  const handleLogoutAll = async () => {
-    if (!confirm('Are you sure you want to sign out from all registered devices? This will invalidate all active sessions.')) {
-      return;
-    }
-
+  const handleConfirmLogoutAll = async () => {
     setIsLoggingOutAll(true);
     setLogoutAllError(null);
     try {
       await authApi.logoutAll();
+      setIsLogoutAllModalOpen(false);
       setLogoutAllSuccess('All other sessions signed out. Redirecting...');
       setTimeout(() => {
         logout();
@@ -88,6 +87,7 @@ export default function AccountSecurityPage() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to terminate all sessions.';
       setLogoutAllError(msg);
+      setIsLogoutAllModalOpen(false);
       setIsLoggingOutAll(false);
     }
   };
@@ -96,7 +96,7 @@ export default function AccountSecurityPage() {
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
+      <main id="main-content" className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
         {/* Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#262932] pb-6">
           <div className="space-y-1">
@@ -172,89 +172,105 @@ export default function AccountSecurityPage() {
               </div>
 
               {passwordSuccess && (
-                <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                <div role="status" aria-live="polite" className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" aria-hidden="true" />
                   <span>{passwordSuccess}</span>
                 </div>
               )}
 
               {passwordError && (
-                <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-red-300 text-xs flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" />
+                <div id="security-password-error" role="alert" aria-live="assertive" className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
                   <span>{passwordError}</span>
                 </div>
               )}
 
               <form onSubmit={handlePasswordSubmit} className="space-y-4 max-w-lg">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-mono uppercase tracking-wider text-gray-300">
+                  <label htmlFor="security-current-password" className="block text-xs font-mono uppercase tracking-wider text-gray-200">
                     Current Password
                   </label>
                   <div className="relative">
                     <input
+                      id="security-current-password"
                       type={showCurrent ? 'text' : 'password'}
+                      autoComplete="current-password"
                       required
+                      aria-invalid={Boolean(passwordError) || undefined}
+                      aria-describedby={passwordError ? 'security-password-error' : undefined}
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="Enter current password"
-                      className="w-full px-4 py-2.5 bg-[#0C0D12] border border-[#262932] rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#E50914] pr-10"
+                      className="w-full min-h-11 px-4 py-2.5 bg-[#0C0D12] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/30 pr-12"
                     />
                     <button
                       type="button"
                       onClick={() => setShowCurrent(!showCurrent)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+                      aria-label={showCurrent ? 'Hide current password' : 'Show current password'}
+                      aria-pressed={showCurrent}
+                      className="absolute inset-y-0 right-0 min-w-11 px-3 flex items-center justify-center text-[#B8BCC6] hover:text-white cursor-pointer"
                     >
-                      {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showCurrent ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-mono uppercase tracking-wider text-gray-300">
+                  <label htmlFor="security-new-password" className="block text-xs font-mono uppercase tracking-wider text-gray-200">
                     New Password
                   </label>
                   <div className="relative">
                     <input
+                      id="security-new-password"
                       type={showNew ? 'text' : 'password'}
+                      autoComplete="new-password"
                       required
+                      aria-invalid={Boolean(passwordError) || undefined}
+                      aria-describedby={passwordError ? 'security-password-error security-password-hint' : 'security-password-hint'}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Minimum 8 characters (upper, lower, digit)"
-                      className="w-full px-4 py-2.5 bg-[#0C0D12] border border-[#262932] rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#E50914] pr-10"
+                      className="w-full min-h-11 px-4 py-2.5 bg-[#0C0D12] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/30 pr-12"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNew(!showNew)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300"
+                      aria-label={showNew ? 'Hide new password' : 'Show new password'}
+                      aria-pressed={showNew}
+                      className="absolute inset-y-0 right-0 min-w-11 px-3 flex items-center justify-center text-[#B8BCC6] hover:text-white cursor-pointer"
                     >
-                      {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showNew ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
                     </button>
                   </div>
-                  <p className="text-[11px] font-mono text-gray-500">
+                  <p id="security-password-hint" className="text-xs font-mono text-[#A6A8B0]">
                     Must be at least 8 characters long and include an uppercase letter, lowercase letter, and number.
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-mono uppercase tracking-wider text-gray-300">
+                  <label htmlFor="security-confirm-password" className="block text-xs font-mono uppercase tracking-wider text-gray-200">
                     Confirm New Password
                   </label>
                   <input
+                    id="security-confirm-password"
                     type="password"
+                    autoComplete="new-password"
                     required
+                    aria-invalid={Boolean(passwordError) || undefined}
+                    aria-describedby={passwordError ? 'security-password-error' : undefined}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password"
-                    className="w-full px-4 py-2.5 bg-[#0C0D12] border border-[#262932] rounded-xl text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#E50914]"
+                    className="w-full min-h-11 px-4 py-2.5 bg-[#0C0D12] border border-[#262932] rounded-xl text-sm text-white placeholder-[#8A8E99] focus:border-[#E50914] focus:ring-1 focus:ring-[#E50914]/30"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isChangingPassword}
-                  className="px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#b80710] disabled:bg-gray-800 disabled:text-gray-600 text-white font-bold text-xs font-mono transition-colors flex items-center gap-2"
+                  className="min-h-11 px-6 py-2.5 rounded-xl bg-[#E50914] hover:bg-[#b80710] disabled:bg-gray-800 disabled:text-gray-400 text-white font-bold text-xs font-mono transition-colors flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
                 >
-                  <Lock className="w-4 h-4" />
+                  <Lock className="w-4 h-4" aria-hidden="true" />
                   {isChangingPassword ? 'Updating Password...' : 'Save New Password'}
                 </button>
               </form>
@@ -264,38 +280,49 @@ export default function AccountSecurityPage() {
             <section className="p-6 sm:p-8 rounded-3xl bg-[#111318] border border-[#262932] space-y-4">
               <div className="flex items-start gap-3">
                 <div className="p-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-amber-400">
-                  <LogOut className="w-5 h-5" />
+                  <LogOut className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white">Global Session Revocation</h2>
-                  <p className="text-xs text-gray-400 leading-relaxed max-w-xl">
+                  <p className="text-xs text-[#B8BCC6] leading-relaxed max-w-xl">
                     Lost a mobile phone or signed in on a shared computer? Terminate all active sessions across all devices immediately.
                   </p>
                 </div>
               </div>
 
               {logoutAllSuccess && (
-                <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-xs">
+                <div role="status" aria-live="polite" className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs">
                   {logoutAllSuccess}
                 </div>
               )}
 
               {logoutAllError && (
-                <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-red-300 text-xs">
+                <div role="alert" aria-live="assertive" className="p-4 rounded-xl bg-red-950/40 border border-red-500/40 text-red-200 text-xs">
                   {logoutAllError}
                 </div>
               )}
 
               <button
                 type="button"
-                onClick={handleLogoutAll}
+                onClick={() => setIsLogoutAllModalOpen(true)}
                 disabled={isLoggingOutAll}
-                className="px-5 py-2.5 rounded-xl bg-[#181A21] hover:bg-amber-950/30 border border-[#262932] hover:border-amber-500/50 text-amber-400 font-mono text-xs font-bold transition-colors inline-flex items-center gap-2"
+                className="min-h-11 px-5 py-2.5 rounded-xl bg-[#181A21] hover:bg-amber-950/30 border border-[#262932] hover:border-amber-500/50 text-amber-300 font-mono text-xs font-bold transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
                 {isLoggingOutAll ? 'Terminating Sessions...' : 'Sign Out of All Devices'}
               </button>
             </section>
+
+            <ConfirmDialog
+              isOpen={isLogoutAllModalOpen}
+              title="Sign Out of All Devices?"
+              description="This will invalidate all active sessions across your phones, tablets, and computers. You will need to sign in again."
+              confirmLabel="Sign Out Everywhere"
+              tone="warning"
+              isBusy={isLoggingOutAll}
+              onConfirm={handleConfirmLogoutAll}
+              onCancel={() => setIsLogoutAllModalOpen(false)}
+            />
 
             {/* Danger Zone: GDPR & Tanzania PDPA 2022 Data Erasure */}
             <DangerZone />

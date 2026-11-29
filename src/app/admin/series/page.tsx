@@ -19,6 +19,7 @@ import {
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminSeries, ContentPublishStatus } from "@/types/admin";
 import { SeriesEpisodeDrawer } from "@/components/admin/SeriesEpisodeDrawer";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminSeriesPage() {
   const [seriesList, setSeriesList] = useState<AdminSeries[]>([]);
@@ -29,6 +30,7 @@ export default function AdminSeriesPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSeries, setSelectedSeries] = useState<AdminSeries | null>(null);
+  const [pendingDeleteSeries, setPendingDeleteSeries] = useState<{ id: string; title: string } | null>(null);
 
   // Drawer State
   const [drawerSeries, setDrawerSeries] = useState<AdminSeries | null>(null);
@@ -99,12 +101,17 @@ export default function AdminSeriesPage() {
     setDrawerSeries(updated);
   };
 
-  const handleDeleteSeries = async (id: string, title: string) => {
-    if (confirm(`Are you sure you want to remove series "${title}"?`)) {
-      await adminRepository.deleteSeries(id);
-      showToast(`Series "${title}" removed.`);
-      loadSeries();
-    }
+  const handleDeleteSeries = (id: string, title: string) => {
+    setPendingDeleteSeries({ id, title });
+  };
+
+  const confirmDeleteSeries = async () => {
+    if (!pendingDeleteSeries) return;
+    const { id, title } = pendingDeleteSeries;
+    setPendingDeleteSeries(null);
+    await adminRepository.deleteSeries(id);
+    showToast(`Series "${title}" removed.`);
+    loadSeries();
   };
 
   const handleSaveSeries = async (e: React.FormEvent) => {
@@ -117,8 +124,8 @@ export default function AdminSeriesPage() {
       releaseYear: formYear,
       seasonsCount: formSeasons,
       episodesCount: formEpisodes,
-      posterUrl: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80",
-      backdropUrl: "https://images.unsplash.com/photo-1528164344705-475426879c0d?w=1200&auto=format&fit=crop&q=80",
+      posterUrl: "/images/placeholders/movie_card_empty.svg",
+      backdropUrl: "/images/placeholders/movie_card_empty.svg",
       genres: ["Drama", "Action"],
       countries: ["United States"],
       pricingModel: formPricingModel,
@@ -507,6 +514,16 @@ export default function AdminSeriesPage() {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         onSeriesUpdated={handleSeriesUpdated}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteSeries)}
+        title="Remove Series?"
+        description={pendingDeleteSeries ? `Are you sure you want to remove series "${pendingDeleteSeries.title}"?` : ''}
+        confirmLabel="Remove Series"
+        tone="danger"
+        onConfirm={confirmDeleteSeries}
+        onCancel={() => setPendingDeleteSeries(null)}
       />
     </div>
   );

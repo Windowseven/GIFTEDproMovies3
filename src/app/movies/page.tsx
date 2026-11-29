@@ -4,10 +4,8 @@ import React, { useState, useMemo } from 'react';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
 import { MovieCard } from '@/components/customer/MovieCard';
-import { TrailerModal } from '@/components/customer/TrailerModal';
-import { LipaModal } from '@/components/customer/LipaModal';
-import { SearchDrawer } from '@/components/customer/SearchDrawer';
-import { adminRepository } from '@/lib/repositories/adminRepository';
+import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
+import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { MovieItem, CategoryItem, DjItem } from '@/types/customer';
 import { Film, Filter, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useEffect, useCallback } from 'react';
@@ -21,17 +19,17 @@ export default function MoviesCatalogPage() {
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>([]);
   const [djsList, setDjsList] = useState<DjItem[]>([]);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (forceRefresh = false) => {
     try {
+      if (forceRefresh) publicCatalogClient.invalidate();
       const [movs, cats, djs] = await Promise.all([
-        adminRepository.getMovies(),
-        adminRepository.getCategories(),
-        adminRepository.getDJs(),
+        publicCatalogClient.getMovies(40),
+        publicCatalogClient.getCategories(),
+        publicCatalogClient.getDJs(),
       ]);
-      const published = movs.filter((m) => m.status === 'published');
-      setMoviesList(published || []);
-      setCategoriesList(cats || []);
-      setDjsList(djs || []);
+      setMoviesList(movs);
+      setCategoriesList(cats);
+      setDjsList(djs);
     } catch (e) {
       console.error('Error synchronizing movies catalog:', e);
     }
@@ -39,11 +37,11 @@ export default function MoviesCatalogPage() {
 
   useEffect(() => {
     const initTimer = setTimeout(() => {
-      void loadData();
+      void loadData(false);
     }, 0);
 
     const handleUpdate = () => {
-      void loadData();
+      void loadData(true);
     };
     window.addEventListener('giftedpro_data_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
@@ -89,7 +87,7 @@ export default function MoviesCatalogPage() {
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col font-sans selection:bg-[#E50914] selection:text-white">
       <CustomerHeader />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
+      <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8">
         {/* Catalog Banner Header */}
         <div className="space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E50914]/15 border border-[#E50914]/30 text-[#E50914] text-xs font-mono font-bold uppercase">
@@ -222,9 +220,7 @@ export default function MoviesCatalogPage() {
         </div>
       </main>
 
-      <TrailerModal />
-      <LipaModal />
-      <SearchDrawer />
+      <LazyCustomerModals />
       <CustomerFooter />
     </div>
   );

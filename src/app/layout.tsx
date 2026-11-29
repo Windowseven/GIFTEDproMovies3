@@ -50,6 +50,12 @@ export default function RootLayout({
       className={`${bebasNeue.variable} ${manrope.variable} ${spaceGrotesk.variable} dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#08090C] text-[#F5F5F5] font-sans selection:bg-[#E50914] selection:text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#E50914] focus:text-white focus:font-bold focus:text-xs focus:shadow-2xl"
+        >
+          Skip to main content
+        </a>
         <AuthProvider>
           <NotificationProvider>
             <CustomerProvider>{children}</CustomerProvider>

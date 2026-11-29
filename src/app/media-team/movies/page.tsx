@@ -28,6 +28,7 @@ import { useAuth } from '@/context/AuthContext';
 import { MediaContentItem, MediaContentStatus } from '@/types/mediaTeam';
 import { ContentCompletenessBadge } from '@/components/media-team/ContentCompletenessBadge';
 import { useStaffTaxonomies } from '@/hooks/useStaffTaxonomies';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 export default function MediaTeamMoviesPage() {
   const { availableCategories, availableDjs } = useStaffTaxonomies();
@@ -43,6 +44,7 @@ export default function MediaTeamMoviesPage() {
 
   // Preview Drawer
   const [previewMovie, setPreviewMovie] = useState<MediaContentItem | null>(null);
+  const [pendingDeleteMovie, setPendingDeleteMovie] = useState<{ id: string; title: string } | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -89,15 +91,20 @@ export default function MediaTeamMoviesPage() {
     });
   }, [movies, searchQuery, statusFilter, categoryFilter, djFilter]);
 
-  const handleDelete = async (id: string, title: string) => {
-    if (confirm(`Are you sure you want to remove movie "${title}" from the studio catalog?`)) {
-      try {
-        await mediaTeamRepository.deleteMovie(id);
-        setMovies(prev => prev.filter(m => m.id !== id));
-        showToast(`Movie "${title}" removed from catalog.`);
-      } catch {
-        showToast('Error removing movie.');
-      }
+  const handleDelete = (id: string, title: string) => {
+    setPendingDeleteMovie({ id, title });
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDeleteMovie) return;
+    const { id, title } = pendingDeleteMovie;
+    setPendingDeleteMovie(null);
+    try {
+      await mediaTeamRepository.deleteMovie(id);
+      setMovies(prev => prev.filter(m => m.id !== id));
+      showToast(`Movie "${title}" removed from catalog.`);
+    } catch {
+      showToast('Error removing movie.');
     }
   };
 
@@ -295,10 +302,10 @@ export default function MediaTeamMoviesPage() {
                         <div className="w-12 h-16 rounded-lg bg-[#181A21] border border-[#262932] overflow-hidden shrink-0 flex items-center justify-center">
                           {movie.posterUrl ? (
                             <img
-                              src={movie.posterUrl || "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&auto=format&fit=crop&q=80"}
+                              src={movie.posterUrl || "/images/placeholders/movie_card_empty.svg"}
                               alt={movie.title}
                               onError={(e) => {
-                                e.currentTarget.src = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&auto=format&fit=crop&q=80";
+                                e.currentTarget.src = "/images/placeholders/movie_card_empty.svg";
                               }}
                               className="w-full h-full object-cover"
                             />
@@ -544,6 +551,16 @@ export default function MediaTeamMoviesPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(pendingDeleteMovie)}
+        title="Remove Movie?"
+        description={pendingDeleteMovie ? `Are you sure you want to remove movie "${pendingDeleteMovie.title}" from the studio catalog?` : ''}
+        confirmLabel="Remove Movie"
+        tone="danger"
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDeleteMovie(null)}
+      />
     </div>
   );
 }
