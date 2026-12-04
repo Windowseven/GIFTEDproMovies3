@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { MediaTeamStaff, MediaAuditLog, MediaAuditAction } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminMediaTeamPage() {
@@ -190,7 +191,7 @@ export default function AdminMediaTeamPage() {
       case "SUBMIT_REVIEW":
         return "bg-[#D6A84F]/15 text-[#D6A84F] border-[#D6A84F]/30";
       case "STATUS_CHANGE":
-        return "bg-[#70737C]/15 text-[#A6A8B0] border-[#262932]";
+        return "bg-[#9A9EA8]/15 text-[#A6A8B0] border-[#262932]";
       default:
         return "bg-[#181A21] text-white border-[#262932]";
     }
@@ -261,25 +262,25 @@ export default function AdminMediaTeamPage() {
       {/* 4 Summary Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">Active Operators</span>
             <Users className="w-4 h-4 text-white" />
           </div>
-          <p className="text-xl sm:text-2xl font-black text-white">{activeStaffCount} <span className="text-xs font-mono text-[#70737C]">/ {staffList.length}</span></p>
+          <p className="text-xl sm:text-2xl font-black text-white">{activeStaffCount} <span className="text-xs font-mono text-[#9A9EA8]">/ {staffList.length}</span></p>
           <p className="text-[11px] text-[#A6A8B0]">Content intake team members</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">Full Studio Access</span>
             <KeyRound className="w-4 h-4 text-[#D6A84F]" />
           </div>
-          <p className="text-xl sm:text-2xl font-black text-[#D6A84F]">{fullAccessCount} <span className="text-xs font-mono text-[#70737C]">Operators</span></p>
+          <p className="text-xl sm:text-2xl font-black text-[#D6A84F]">{fullAccessCount} <span className="text-xs font-mono text-[#9A9EA8]">Operators</span></p>
           <p className="text-[11px] text-[#A6A8B0]">Unrestricted studio permissions</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">Total Ingested Titles</span>
             <Film className="w-4 h-4 text-[#10B981]" />
           </div>
@@ -288,11 +289,11 @@ export default function AdminMediaTeamPage() {
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">Audit Log Events</span>
             <History className="w-4 h-4 text-[#3B82F6]" />
           </div>
-          <p className="text-xl sm:text-2xl font-black text-[#3B82F6]">{auditLogs.length} <span className="text-xs font-mono text-[#70737C]">Logged</span></p>
+          <p className="text-xl sm:text-2xl font-black text-[#3B82F6]">{auditLogs.length} <span className="text-xs font-mono text-[#9A9EA8]">Logged</span></p>
           <p className="text-[11px] text-[#A6A8B0]">Actions tracked in chain of custody</p>
         </div>
       </div>
@@ -305,7 +306,7 @@ export default function AdminMediaTeamPage() {
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all ${
             activeTab === "staff"
               ? "bg-[#181A21] text-white border border-[#262932] shadow-sm"
-              : "text-[#70737C] hover:text-white"
+              : "text-[#9A9EA8] hover:text-white"
           }`}
         >
           <Users className="w-4 h-4" />
@@ -318,7 +319,7 @@ export default function AdminMediaTeamPage() {
           className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all ${
             activeTab === "audit"
               ? "bg-[#181A21] text-white border border-[#262932] shadow-sm"
-              : "text-[#70737C] hover:text-white"
+              : "text-[#9A9EA8] hover:text-white"
           }`}
         >
           <History className="w-4 h-4 text-[#3B82F6]" />
@@ -334,13 +335,13 @@ export default function AdminMediaTeamPage() {
         <div className="p-5 rounded-2xl bg-[#111318] border border-[#262932] overflow-hidden space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-white">Media Team Operators Roster</h2>
-            <p className="text-xs text-[#70737C]">Toggle between Full Studio Access and custom permissions per operator.</p>
+            <p className="text-xs text-[#9A9EA8]">Toggle between Full Studio Access and custom permissions per operator.</p>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+                <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                   <th className="pb-3 font-semibold">Operator</th>
                   <th className="pb-3 font-semibold">Access Profile</th>
                   <th className="pb-3 font-semibold">Assigned Intake</th>
@@ -359,7 +360,7 @@ export default function AdminMediaTeamPage() {
                         </div>
                         <div>
                           <p className="font-bold text-white">{staff.name}</p>
-                          <p className="text-[11px] text-[#70737C] font-mono">{staff.email}</p>
+                          <p className="text-[11px] text-[#9A9EA8] font-mono">{staff.email}</p>
                         </div>
                       </div>
                     </td>
@@ -416,7 +417,7 @@ export default function AdminMediaTeamPage() {
                         className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold capitalize transition-all ${
                           staff.status === "active"
                             ? "bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30 hover:bg-[#10B981]/25"
-                            : "bg-[#70737C]/15 text-[#70737C] border border-[#70737C]/30 hover:text-white"
+                            : "bg-[#9A9EA8]/15 text-[#9A9EA8] border border-[#9A9EA8]/30 hover:text-white"
                         }`}
                         title="Click to toggle active / suspended"
                       >
@@ -448,7 +449,7 @@ export default function AdminMediaTeamPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteStaff(staff.id, staff.name)}
-                          className="p-1.5 rounded-lg bg-[#181A21] border border-[#262932] text-[#70737C] hover:text-rose-400 hover:border-rose-500/30 transition-colors"
+                          className="p-1.5 rounded-lg bg-[#181A21] border border-[#262932] text-[#9A9EA8] hover:text-rose-400 hover:border-rose-500/30 transition-colors"
                           title="Remove operator"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -469,13 +470,13 @@ export default function AdminMediaTeamPage() {
           {/* Search & Filter Toolbar */}
           <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
               <input
                 type="text"
                 value={auditSearchQuery}
                 onChange={(e) => setAuditSearchQuery(e.target.value)}
                 placeholder="Search audit trail by title, operator, or details..."
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#3B82F6]/50"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#3B82F6]/50"
               />
             </div>
 
@@ -484,7 +485,7 @@ export default function AdminMediaTeamPage() {
               <select
                 value={selectedOperatorFilter}
                 onChange={(e) => setSelectedOperatorFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:outline-none focus:border-[#3B82F6]"
+                className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:border-[#3B82F6]"
               >
                 <option value="all">All Operators</option>
                 {staffList.map((s) => (
@@ -498,7 +499,7 @@ export default function AdminMediaTeamPage() {
               <select
                 value={selectedActionFilter}
                 onChange={(e) => setSelectedActionFilter(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:outline-none focus:border-[#3B82F6]"
+                className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:border-[#3B82F6]"
               >
                 <option value="all">All Actions</option>
                 <option value="UPLOAD_MASTER">Master Video Uploads</option>
@@ -515,15 +516,15 @@ export default function AdminMediaTeamPage() {
           <div className="p-5 rounded-2xl bg-[#111318] border border-[#262932] overflow-hidden">
             {filteredAuditLogs.length === 0 ? (
               <div className="py-12 text-center space-y-2">
-                <History className="w-8 h-8 text-[#70737C] mx-auto" />
+                <History className="w-8 h-8 text-[#9A9EA8] mx-auto" />
                 <p className="text-sm font-semibold text-white">No audit records found</p>
-                <p className="text-xs text-[#70737C]">Try clearing search or changing filters.</p>
+                <p className="text-xs text-[#9A9EA8]">Try clearing search or changing filters.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+                    <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                       <th className="pb-3 font-semibold">Timestamp</th>
                       <th className="pb-3 font-semibold">Operator</th>
                       <th className="pb-3 font-semibold">Action Performed</th>
@@ -536,7 +537,7 @@ export default function AdminMediaTeamPage() {
                       <tr key={log.id} className="hover:bg-[#181A21]/50 transition-colors">
                         <td className="py-3.5 font-mono text-[#A6A8B0] whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-[#70737C]" />
+                            <Clock className="w-3.5 h-3.5 text-[#9A9EA8]" />
                             <span>{log.timestamp}</span>
                           </div>
                         </td>
@@ -565,9 +566,9 @@ export default function AdminMediaTeamPage() {
                         <td className="py-3.5">
                           <div className="flex items-center gap-1.5">
                             {log.contentType === "movie" ? (
-                              <Film className="w-3.5 h-3.5 text-[#70737C] shrink-0" />
+                              <Film className="w-3.5 h-3.5 text-[#9A9EA8] shrink-0" />
                             ) : (
-                              <Tv className="w-3.5 h-3.5 text-[#70737C] shrink-0" />
+                              <Tv className="w-3.5 h-3.5 text-[#9A9EA8] shrink-0" />
                             )}
                             <span className="font-semibold text-white truncate max-w-xs">{log.contentTitle}</span>
                           </div>
@@ -587,22 +588,24 @@ export default function AdminMediaTeamPage() {
       )}
 
       {/* Add / Edit Operator Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#B11226]" />
-                <h3 className="text-sm font-bold text-white">
-                  {selectedStaff ? "Edit Operator & Permissions" : "Add Media Team Operator"}
-                </h3>
-              </div>
-              <button type="button" onClick={() => setIsModalOpen(false)} className="text-[#70737C] hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel={selectedStaff ? "Edit Operator and Permissions" : "Add Media Team Operator"}
+        panelClassName="relative z-10 w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-5 animate-modal-enter"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#B11226]" />
+            <h3 className="text-sm font-bold text-white">
+              {selectedStaff ? "Edit Operator & Permissions" : "Add Media Team Operator"}
+            </h3>
+          </div>
+          <button type="button" aria-label="Close Operator dialog" onClick={() => setIsModalOpen(false)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleSaveStaff} className="space-y-4 text-xs">
               {/* Name & Email */}
@@ -615,7 +618,7 @@ export default function AdminMediaTeamPage() {
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
                     placeholder="e.g. Hassan SoundBoy"
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]"
                   />
                 </div>
 
@@ -627,7 +630,7 @@ export default function AdminMediaTeamPage() {
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
                     placeholder="e.g. hassan@giftedpromovies.com"
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]"
                   />
                 </div>
               </div>
@@ -653,12 +656,12 @@ export default function AdminMediaTeamPage() {
 
               {/* Granular Permission Checkboxes */}
               <div className="space-y-2 pt-1">
-                <p className="text-[11px] font-mono uppercase text-[#70737C]">
+                <p className="text-[11px] font-mono uppercase text-[#9A9EA8]">
                   {formIsFullAccess ? "Active Permissions (All Included)" : "Custom Granular Permissions"}
                 </p>
 
                 <div className="space-y-2">
-                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#70737C]/40">
+                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#9A9EA8]/40">
                     <input
                       type="checkbox"
                       disabled={formIsFullAccess}
@@ -668,11 +671,11 @@ export default function AdminMediaTeamPage() {
                     />
                     <div>
                       <span className="font-semibold text-white block">1. Can Upload Video Masters</span>
-                      <span className="text-[11px] text-[#70737C]">Ingest delivered MP4/MKV video files from DJ partners.</span>
+                      <span className="text-[11px] text-[#9A9EA8]">Ingest delivered MP4/MKV video files from DJ partners.</span>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#70737C]/40">
+                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#9A9EA8]/40">
                     <input
                       type="checkbox"
                       disabled={formIsFullAccess}
@@ -682,11 +685,11 @@ export default function AdminMediaTeamPage() {
                     />
                     <div>
                       <span className="font-semibold text-white block">2. Can Edit Artwork &amp; Metadata</span>
-                      <span className="text-[11px] text-[#70737C]">Upload 16:9 backdrops, 2:3 posters, and localized Swahili synopses.</span>
+                      <span className="text-[11px] text-[#9A9EA8]">Upload 16:9 backdrops, 2:3 posters, and localized Swahili synopses.</span>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#70737C]/40">
+                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#9A9EA8]/40">
                     <input
                       type="checkbox"
                       disabled={formIsFullAccess}
@@ -696,11 +699,11 @@ export default function AdminMediaTeamPage() {
                     />
                     <div>
                       <span className="font-semibold text-white block">3. Can Manage Pricing &amp; DJ Tags</span>
-                      <span className="text-[11px] text-[#70737C]">Set PPV stream / download rates and link to translating DJs.</span>
+                      <span className="text-[11px] text-[#9A9EA8]">Set PPV stream / download rates and link to translating DJs.</span>
                     </div>
                   </label>
 
-                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#70737C]/40">
+                  <label className="flex items-center gap-2.5 p-2 rounded-xl bg-[#111318] border border-[#262932] cursor-pointer hover:border-[#9A9EA8]/40">
                     <input
                       type="checkbox"
                       disabled={formIsFullAccess}
@@ -710,7 +713,7 @@ export default function AdminMediaTeamPage() {
                     />
                     <div>
                       <span className="font-semibold text-white block">4. Can Direct Publish Live</span>
-                      <span className="text-[11px] text-[#70737C]">
+                      <span className="text-[11px] text-[#9A9EA8]">
                         {formCanPublish
                           ? "Authorized to push titles directly to the live customer catalog."
                           : "Titles submitted will be held in Review Queue for Admin sign-off."}
@@ -737,9 +740,7 @@ export default function AdminMediaTeamPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       <ConfirmDialog
         isOpen={Boolean(pendingDeleteStaff)}

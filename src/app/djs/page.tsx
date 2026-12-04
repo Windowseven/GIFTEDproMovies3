@@ -81,7 +81,7 @@ export default function DjsHubPage() {
                     <span className="text-xs font-mono text-gray-400 block truncate">
                       {dj.tier || 'Master Commentator'}
                     </span>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#181A21] text-[10px] font-mono text-[#D6A84F] border border-[#D6A84F]/30">
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-[#181A21] text-[11px] font-mono text-[#D6A84F] border border-[#D6A84F]/30">
                       {dj.activeTitlesCount && dj.activeTitlesCount > 0 ? (dj.activeTitlesCount + ' Releases') : 'Voice Artist'}
                     </span>
                   </div>

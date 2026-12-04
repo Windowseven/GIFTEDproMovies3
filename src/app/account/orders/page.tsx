@@ -284,7 +284,7 @@ export default function CustomerOrdersPage() {
                               {order.planName || (order.targetKind === 'CATALOG' ? 'VIP All-Access Pass' : 'Single Title Movie Pass')}
                             </span>
                             {order.durationValue > 0 && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#D6A84F]/10 border border-[#D6A84F]/30 text-[10px] font-mono font-bold text-[#D6A84F]">
+                              <span className="px-2 py-0.5 rounded-full bg-[#D6A84F]/10 border border-[#D6A84F]/30 text-[11px] font-mono font-bold text-[#D6A84F]">
                                 {order.durationValue} {order.durationUnit.toLowerCase()}
                               </span>
                             )}
@@ -298,7 +298,7 @@ export default function CustomerOrdersPage() {
                           <div className="text-lg font-black text-white font-mono">
                             {formatTzs(order.amountTzs)}
                           </div>
-                          <span className="text-[10px] font-mono text-gray-500 uppercase">
+                          <span className="text-[11px] font-mono text-gray-500 uppercase">
                             Gross Price • All-Inclusive
                           </span>
                         </div>

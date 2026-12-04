@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { SubscriptionPlanConfig } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 
 export default function AdminSubscriptionsPage() {
   const [plans, setPlans] = useState<SubscriptionPlanConfig[]>([]);
@@ -119,14 +120,14 @@ export default function AdminSubscriptionsPage() {
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#181A21] border border-[#262932] text-center">
-                <span className="text-[10px] font-mono uppercase text-[#70737C]">Pricing</span>
+                <span className="text-[10px] font-mono uppercase text-[#9A9EA8]">Pricing</span>
                 <div className="text-2xl font-black font-mono text-white mt-0.5">
                   TZS {plan.priceTsh.toLocaleString()}
                 </div>
               </div>
 
               <div className="space-y-2 pt-2 border-t border-[#262932]">
-                <span className="text-[10px] font-mono uppercase text-[#70737C]">Included Entitlements</span>
+                <span className="text-[10px] font-mono uppercase text-[#9A9EA8]">Included Entitlements</span>
                 <ul className="space-y-2 text-xs text-[#A6A8B0]">
                   {plan.features.map((feat, idx) => (
                     <li key={idx} className="flex items-start gap-2">
@@ -153,13 +154,17 @@ export default function AdminSubscriptionsPage() {
       </div>
 
       {/* Edit Plan Modal */}
-      {editingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setEditingPlan(null)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+      <AccessibleDialog
+        isOpen={Boolean(editingPlan)}
+        onClose={() => setEditingPlan(null)}
+        ariaLabel={editingPlan ? `Edit ${editingPlan.name} Price` : "Edit Plan Price"}
+        panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        {editingPlan && (
+          <>
             <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
               <h3 className="text-sm font-bold text-white">Edit {editingPlan.name} Price</h3>
-              <button type="button" onClick={() => setEditingPlan(null)} className="text-[#70737C] hover:text-white">
+              <button type="button" aria-label="Close Edit Plan dialog" onClick={() => setEditingPlan(null)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -172,7 +177,7 @@ export default function AdminSubscriptionsPage() {
                   required
                   value={priceInput}
                   onChange={(e) => setPriceInput(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono"
                 />
               </div>
 
@@ -192,9 +197,9 @@ export default function AdminSubscriptionsPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AccessibleDialog>
     </div>
   );
 }

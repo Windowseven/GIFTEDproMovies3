@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { TrendingItem, AdminMovie, AdminSeries } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminTrendingPage() {
@@ -257,25 +258,25 @@ export default function AdminTrendingPage() {
       {/* 4 Summary Metric Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">Top 10 Capacity</span>
             <Flame className="w-4 h-4 text-[#E50914]" />
           </div>
-          <p className="text-xl sm:text-2xl font-black text-white">{items.length} <span className="text-xs font-mono text-[#70737C]">/ 10</span></p>
+          <p className="text-xl sm:text-2xl font-black text-white">{items.length} <span className="text-xs font-mono text-[#9A9EA8]">/ 10</span></p>
           <p className="text-[11px] text-[#A6A8B0]">Active titles on Customer rail</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">Admin Pinned</span>
             <Star className="w-4 h-4 text-[#D6A84F]" />
           </div>
-          <p className="text-xl sm:text-2xl font-black text-[#D6A84F]">{pinnedCount} <span className="text-xs font-mono text-[#70737C]">Titles</span></p>
+          <p className="text-xl sm:text-2xl font-black text-[#D6A84F]">{pinnedCount} <span className="text-xs font-mono text-[#9A9EA8]">Titles</span></p>
           <p className="text-[11px] text-[#A6A8B0]">Manually boosted rankings</p>
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">#1 Ranked Leader</span>
             <Sparkles className="w-4 h-4 text-[#D6A84F]" />
           </div>
@@ -284,11 +285,11 @@ export default function AdminTrendingPage() {
         </div>
 
         <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] space-y-1">
-          <div className="flex items-center justify-between text-[#70737C]">
+          <div className="flex items-center justify-between text-[#9A9EA8]">
             <span className="text-[11px] font-mono uppercase">Peak Velocity</span>
             <TrendingUp className="w-4 h-4 text-[#10B981]" />
           </div>
-          <p className="text-xl sm:text-2xl font-black text-[#10B981]">+{peakVelocity.toLocaleString()} <span className="text-xs font-mono text-[#70737C]">/hr</span></p>
+          <p className="text-xl sm:text-2xl font-black text-[#10B981]">+{peakVelocity.toLocaleString()} <span className="text-xs font-mono text-[#9A9EA8]">/hr</span></p>
           <p className="text-[11px] text-[#A6A8B0]">Real-time viewer surge</p>
         </div>
       </div>
@@ -309,13 +310,13 @@ export default function AdminTrendingPage() {
       {/* Search and Filter Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search trending titles by name or category..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
@@ -327,7 +328,7 @@ export default function AdminTrendingPage() {
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               filterType === "all"
                 ? "bg-[#181A21] text-white border-[#D6A84F]/40 shadow-sm"
-                : "text-[#70737C] border-transparent hover:text-white"
+                : "text-[#9A9EA8] border-transparent hover:text-white"
             }`}
           >
             All Titles ({items.length})
@@ -338,7 +339,7 @@ export default function AdminTrendingPage() {
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               filterType === "movie"
                 ? "bg-[#181A21] text-white border-[#D6A84F]/40 shadow-sm"
-                : "text-[#70737C] border-transparent hover:text-white"
+                : "text-[#9A9EA8] border-transparent hover:text-white"
             }`}
           >
             Movies
@@ -349,7 +350,7 @@ export default function AdminTrendingPage() {
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               filterType === "series"
                 ? "bg-[#181A21] text-white border-[#D6A84F]/40 shadow-sm"
-                : "text-[#70737C] border-transparent hover:text-white"
+                : "text-[#9A9EA8] border-transparent hover:text-white"
             }`}
           >
             Series
@@ -360,7 +361,7 @@ export default function AdminTrendingPage() {
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               filterType === "promoted"
                 ? "bg-[#D6A84F]/15 text-[#D6A84F] border-[#D6A84F]/40 shadow-sm"
-                : "text-[#70737C] border-transparent hover:text-[#D6A84F]"
+                : "text-[#9A9EA8] border-transparent hover:text-[#D6A84F]"
             }`}
           >
             ★ Pinned Only ({pinnedCount})
@@ -372,9 +373,9 @@ export default function AdminTrendingPage() {
       <div className="space-y-3">
         {filteredItems.length === 0 ? (
           <div className="p-8 text-center bg-[#111318] border border-[#262932] rounded-2xl space-y-2">
-            <TrendingUp className="w-8 h-8 text-[#70737C] mx-auto" />
+            <TrendingUp className="w-8 h-8 text-[#9A9EA8] mx-auto" />
             <p className="text-sm font-semibold text-white">No trending titles found</p>
-            <p className="text-xs text-[#70737C]">Click &quot;Add to Trending&quot; above to add movies or series into the Top 10.</p>
+            <p className="text-xs text-[#9A9EA8]">Click &quot;Add to Trending&quot; above to add movies or series into the Top 10.</p>
           </div>
         ) : (
           filteredItems.map((item, index) => {
@@ -389,7 +390,7 @@ export default function AdminTrendingPage() {
                     ? "bg-gradient-to-r from-[#181A21] via-[#15171E] to-[#111318] border-[#D6A84F]/50 shadow-lg shadow-[#D6A84F]/5"
                     : isTop3
                     ? "bg-[#111318] border-[#383C4A] hover:border-[#D6A84F]/30"
-                    : "bg-[#111318] border-[#262932] hover:border-[#70737C]/40"
+                    : "bg-[#111318] border-[#262932] hover:border-[#9A9EA8]/40"
                 }`}
               >
                 {/* Left Details */}
@@ -400,7 +401,7 @@ export default function AdminTrendingPage() {
                       isTop1
                         ? "bg-[#D6A84F]/15 border-[#D6A84F] text-[#D6A84F]"
                         : isTop3
-                        ? "bg-[#181A21] border-[#70737C] text-white"
+                        ? "bg-[#181A21] border-[#9A9EA8] text-white"
                         : "bg-[#181A21] border-[#262932] text-[#A6A8B0]"
                     }`}
                   >
@@ -428,7 +429,7 @@ export default function AdminTrendingPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-[#70737C]">
+                    <p className="text-[11px] text-[#9A9EA8]">
                       Category: <span className="text-[#A6A8B0]">{item.category}</span> • Velocity:{" "}
                       <span className="font-mono text-[#10B981] font-semibold">+{item.viewsVelocity} views/hr</span>
                     </p>
@@ -457,7 +458,7 @@ export default function AdminTrendingPage() {
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                       item.isManuallyPromoted
                         ? "bg-[#D6A84F]/15 text-[#D6A84F] border-[#D6A84F]/30 hover:bg-[#D6A84F]/25"
-                        : "bg-[#181A21] text-[#A6A8B0] border-[#262932] hover:text-white hover:border-[#70737C]"
+                        : "bg-[#181A21] text-[#A6A8B0] border-[#262932] hover:text-white hover:border-[#9A9EA8]"
                     }`}
                     title={item.isManuallyPromoted ? "Switch back to organic velocity calculation" : "Manually pin in Top 10"}
                   >
@@ -470,7 +471,7 @@ export default function AdminTrendingPage() {
                       type="button"
                       disabled={index === 0}
                       onClick={() => handleMove(item.id, "up")}
-                      className="p-1.5 rounded-lg text-[#70737C] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       title="Move higher in Top 10 ranking"
                     >
                       <ChevronUp className="w-4 h-4" />
@@ -479,7 +480,7 @@ export default function AdminTrendingPage() {
                       type="button"
                       disabled={index === filteredItems.length - 1}
                       onClick={() => handleMove(item.id, "down")}
-                      className="p-1.5 rounded-lg text-[#70737C] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                      className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       title="Move lower in Top 10 ranking"
                     >
                       <ChevronDown className="w-4 h-4" />
@@ -490,7 +491,7 @@ export default function AdminTrendingPage() {
                   <button
                     type="button"
                     onClick={() => handleRemove(item.id, item.title)}
-                    className="p-1.5 rounded-xl text-[#70737C] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
+                    className="p-1.5 rounded-xl text-[#9A9EA8] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
                     title="Remove from Top 10 Trending"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -503,20 +504,22 @@ export default function AdminTrendingPage() {
       </div>
 
       {/* Add Title to Trending Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#B11226]" />
-                <h3 className="text-sm font-bold text-white">Add Title to Trending Top 10</h3>
-              </div>
-              <button type="button" onClick={() => setIsModalOpen(false)} className="text-[#70737C] hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel="Add Title to Trending Top 10"
+        panelClassName="relative z-10 w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        {/* Modal Header */}
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-[#B11226]" />
+            <h3 className="text-sm font-bold text-white">Add Title to Trending Top 10</h3>
+          </div>
+          <button type="button" aria-label="Close Add to Trending dialog" onClick={() => setIsModalOpen(false)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleAddTrending} className="space-y-4 text-xs">
               {/* Type Switcher (Movie vs Series) */}
@@ -530,7 +533,7 @@ export default function AdminTrendingPage() {
                   className={`py-2 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
                     modalContentType === "movie"
                       ? "bg-[#181A21] text-white shadow-sm border border-[#262932]"
-                      : "text-[#70737C] hover:text-[#A6A8B0]"
+                      : "text-[#9A9EA8] hover:text-[#A6A8B0]"
                   }`}
                 >
                   <Film className="w-3.5 h-3.5" />
@@ -545,7 +548,7 @@ export default function AdminTrendingPage() {
                   className={`py-2 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
                     modalContentType === "series"
                       ? "bg-[#181A21] text-white shadow-sm border border-[#262932]"
-                      : "text-[#70737C] hover:text-[#A6A8B0]"
+                      : "text-[#9A9EA8] hover:text-[#A6A8B0]"
                   }`}
                 >
                   <Tv className="w-3.5 h-3.5" />
@@ -557,22 +560,22 @@ export default function AdminTrendingPage() {
               <div className="space-y-1">
                 <label className="text-[#A6A8B0] font-medium">Search Library Titles</label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#70737C]" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9A9EA8]" />
                   <input
                     type="text"
                     value={modalSearchQuery}
                     onChange={(e) => setModalSearchQuery(e.target.value)}
                     placeholder={`Search available ${modalContentType}s...`}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]"
                   />
                 </div>
               </div>
 
               {/* Title Pick List */}
               <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1 scrollbar-thin">
-                <label className="text-[10px] text-[#70737C] font-mono uppercase">Select Title *</label>
+                <label className="text-[10px] text-[#9A9EA8] font-mono uppercase">Select Title *</label>
                 {availableChoices.length === 0 ? (
-                  <p className="text-[#70737C] text-center py-4">No matching titles available to add to Trending.</p>
+                  <p className="text-[#9A9EA8] text-center py-4">No matching titles available to add to Trending.</p>
                 ) : (
                   availableChoices.map((item) => (
                     <div
@@ -590,7 +593,7 @@ export default function AdminTrendingPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="font-bold text-xs truncate text-white">{item.title}</p>
-                          <p className="text-[10px] text-[#70737C] font-mono">
+                          <p className="text-[10px] text-[#9A9EA8] font-mono">
                             {item.releaseYear} • {item.genres?.join(", ")}
                           </p>
                         </div>
@@ -622,9 +625,7 @@ export default function AdminTrendingPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       <ConfirmDialog
         isOpen={Boolean(confirmAction)}

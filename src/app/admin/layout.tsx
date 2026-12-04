@@ -32,7 +32,7 @@ export default function AdminLayout({
         {isMobileMenuOpen && (
           <div className="lg:hidden fixed inset-0 z-50 flex">
             <div
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+              className="fixed inset-0 bg-black/80 animate-in fade-in duration-200"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <div className="relative z-50 w-72 bg-[#08090C] h-full shadow-2xl flex flex-col animate-in slide-in-from-left duration-200">

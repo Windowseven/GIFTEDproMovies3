@@ -311,12 +311,12 @@ export default function WatchMoviePage({ params }: WatchPageProps) {
         <div className="absolute top-0 left-0 right-0 p-4 sm:p-6 z-30 flex items-center justify-between">
           <Link
             href={'/movies/' + movie.slug}
-            className="p-2.5 rounded-full bg-black/60 hover:bg-[#E50914] text-white backdrop-blur-md border border-white/20 transition-all hover:scale-105 inline-flex items-center gap-2 text-xs font-mono"
+            className="p-2.5 rounded-full bg-black/60 hover:bg-[#E50914] text-white border border-white/20 transition-all hover:scale-105 inline-flex items-center gap-2 text-xs font-mono"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Back to Movie</span>
           </Link>
-          <span className="px-2.5 py-1 rounded bg-white/10 backdrop-blur-md text-[10px] font-mono text-gray-300 border border-white/20">
+          <span className="px-2.5 py-1 rounded bg-[#181A21]/90 text-[11px] font-mono text-gray-300 border border-white/20">
             {movie.ageRating || '18+'}
           </span>
         </div>
@@ -327,7 +327,7 @@ export default function WatchMoviePage({ params }: WatchPageProps) {
         <div className="flex flex-col lg:flex-row items-start justify-between gap-8 pb-8 border-b border-[#262932]">
           <div className="space-y-3 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[10px] font-mono font-bold uppercase flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[11px] font-mono font-bold uppercase flex items-center gap-1">
                 <Download className="w-3 h-3" />
                 <span>Offline Download Available</span>
               </span>
@@ -358,7 +358,7 @@ export default function WatchMoviePage({ params }: WatchPageProps) {
 
           <div className="w-full lg:w-80 shrink-0 p-5 rounded-3xl bg-[#111318] border border-[#262932] space-y-4">
             <div>
-              <span className="text-[10px] font-mono text-[#D6A84F] uppercase tracking-wider block font-bold">
+              <span className="text-[11px] font-mono text-[#D6A84F] uppercase tracking-wider block font-bold">
                 Audio Commentary
               </span>
               <h3 className="text-base font-bold text-white mt-0.5">Switch DJ Track</h3>
@@ -392,7 +392,7 @@ export default function WatchMoviePage({ params }: WatchPageProps) {
                       <span className="text-xs font-bold">{ver.djName}</span>
                     </div>
                     {isSelected && (
-                      <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                      <span className="text-[11px] font-mono text-emerald-400 font-bold">
                         ACTIVE
                       </span>
                     )}

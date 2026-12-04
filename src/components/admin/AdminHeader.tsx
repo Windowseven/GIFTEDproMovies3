@@ -20,7 +20,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#262932] bg-[#08090C]/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3">
+    <header className="sticky top-0 z-40 w-full border-b border-[#262932] bg-[#08090C]/95 px-4 sm:px-6 lg:px-8 py-3">
       <div className="flex items-center justify-between gap-4">
         {/* Left: Brand & Mobile Trigger */}
         <div className="flex items-center gap-3">
@@ -50,7 +50,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <span className="text-xs font-semibold text-[#F5F5F5] tracking-wide">
             Platform Services Active
           </span>
-          <span className="text-[11px] text-[#70737C] font-mono">
+          <span className="text-[11px] text-[#9A9EA8] font-mono">
             • Streaming & Commerce Operational
           </span>
         </div>

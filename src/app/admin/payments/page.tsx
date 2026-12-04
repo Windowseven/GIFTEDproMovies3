@@ -65,13 +65,13 @@ export default function AdminPaymentsPage() {
       {/* Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by reference no, order ID, or customer..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
@@ -79,7 +79,7 @@ export default function AdminPaymentsPage() {
           <select
             value={methodFilter}
             onChange={(e) => setMethodFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0]"
           >
             <option value="all">All Payment Methods</option>
             <option value="mpesa">M-Pesa</option>
@@ -91,7 +91,7 @@ export default function AdminPaymentsPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0]"
           >
             <option value="all">All Statuses</option>
             <option value="successful">Successful</option>
@@ -106,7 +106,7 @@ export default function AdminPaymentsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+              <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                 <th className="pb-3 font-semibold">Reference No</th>
                 <th className="pb-3 font-semibold">Order ID</th>
                 <th className="pb-3 font-semibold">Customer</th>
@@ -124,7 +124,7 @@ export default function AdminPaymentsPage() {
                   <td className="py-3.5 font-mono text-[#A6A8B0]">{p.orderNumber}</td>
                   <td className="py-3.5">
                     <p className="font-semibold text-white">{p.customerName}</p>
-                    <p className="text-[11px] text-[#70737C] font-mono">{p.customerPhoneMasked}</p>
+                    <p className="text-[11px] text-[#9A9EA8] font-mono">{p.customerPhoneMasked}</p>
                   </td>
                   <td className="py-3.5 text-[#A6A8B0] font-medium">{p.methodLabel}</td>
                   <td className="py-3.5 font-mono font-bold text-white">
@@ -143,7 +143,7 @@ export default function AdminPaymentsPage() {
                       {p.statusLabel}
                     </span>
                   </td>
-                  <td className="py-3.5 text-[#70737C] font-mono">{p.timestamp}</td>
+                  <td className="py-3.5 text-[#9A9EA8] font-mono">{p.timestamp}</td>
                   <td className="py-3.5 text-right">
                     <button
                       type="button"

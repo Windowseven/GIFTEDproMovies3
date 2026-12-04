@@ -184,7 +184,7 @@ export const MediaUploadModal: React.FC<MediaUploadModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
       <div className="bg-[#111318] border border-[#262932] rounded-2xl w-full max-w-lg shadow-2xl p-6 relative overflow-hidden">
         <button
           onClick={() => {
@@ -268,7 +268,7 @@ export const MediaUploadModal: React.FC<MediaUploadModalProps> = ({
                 <select
                   value={effectiveTargetKey}
                   onChange={(e) => setSelectedTargetKey(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none focus:border-[#E50914]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:border-[#E50914]"
                 >
                   {targetOptions.map((opt) => (
                     <option key={opt.targetId} value={opt.targetId}>

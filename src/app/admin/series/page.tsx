@@ -19,6 +19,7 @@ import {
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminSeries, ContentPublishStatus } from "@/types/admin";
 import { SeriesEpisodeDrawer } from "@/components/admin/SeriesEpisodeDrawer";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminSeriesPage() {
@@ -222,7 +223,7 @@ export default function AdminSeriesPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
             statusFilter === "all"
               ? "bg-[#181A21] text-white border-white/20 shadow-sm"
-              : "bg-[#111318] text-[#70737C] border-[#262932] hover:text-[#A6A8B0]"
+              : "bg-[#111318] text-[#9A9EA8] border-[#262932] hover:text-[#A6A8B0]"
           }`}
         >
           All Series ({seriesList.length})
@@ -249,7 +250,7 @@ export default function AdminSeriesPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
             statusFilter === "published"
               ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-sm"
-              : "bg-[#111318] text-[#70737C] border-[#262932] hover:text-[#A6A8B0]"
+              : "bg-[#111318] text-[#9A9EA8] border-[#262932] hover:text-[#A6A8B0]"
           }`}
         >
           Published ({publishedCount})
@@ -261,7 +262,7 @@ export default function AdminSeriesPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
             statusFilter === "draft"
               ? "bg-[#181A21] text-white border-white/20 shadow-sm"
-              : "bg-[#111318] text-[#70737C] border-[#262932] hover:text-[#A6A8B0]"
+              : "bg-[#111318] text-[#9A9EA8] border-[#262932] hover:text-[#A6A8B0]"
           }`}
         >
           Drafts ({draftCount})
@@ -271,13 +272,13 @@ export default function AdminSeriesPage() {
       {/* Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search series by title..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
       </div>
@@ -287,7 +288,7 @@ export default function AdminSeriesPage() {
         {filteredSeries.map((series) => (
           <div
             key={series.id}
-            className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#70737C]/40 transition-colors flex gap-4"
+            className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#9A9EA8]/40 transition-colors flex gap-4"
           >
             <div className="w-20 h-28 rounded-xl bg-[#181A21] overflow-hidden shrink-0 border border-[#262932]">
               <img src={series.posterUrl} alt={series.title} className="w-full h-full object-cover" />
@@ -297,7 +298,7 @@ export default function AdminSeriesPage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="text-sm font-bold text-white truncate">{series.title}</h3>
-                  <p className="text-[11px] text-[#70737C] mt-0.5">
+                  <p className="text-[11px] text-[#9A9EA8] mt-0.5">
                     {series.releaseYear} • {series.seasonsCount} Season(s) • {series.episodesCount} Episodes
                   </p>
                   {series.uploadedBy ? (
@@ -305,7 +306,7 @@ export default function AdminSeriesPage() {
                       By: {series.uploadedBy.name}
                     </p>
                   ) : (
-                    <p className="text-[10px] text-[#70737C] font-mono mt-0.5">
+                    <p className="text-[10px] text-[#9A9EA8] font-mono mt-0.5">
                       By: Media Studio
                     </p>
                   )}
@@ -317,7 +318,7 @@ export default function AdminSeriesPage() {
                       ? "bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30"
                       : series.status === "pending_review"
                       ? "bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30"
-                      : "bg-[#70737C]/15 text-[#A6A8B0] border border-[#70737C]/30"
+                      : "bg-[#9A9EA8]/15 text-[#A6A8B0] border border-[#9A9EA8]/30"
                   }`}
                 >
                   {series.status.replace("_", " ")}
@@ -329,7 +330,7 @@ export default function AdminSeriesPage() {
                 <div className="flex items-center gap-1.5 text-blue-400 font-mono font-semibold">
                   <Mic className="w-3.5 h-3.5" />
                   <span>{series.leadDjName || 'DJ Afro Amigo'}</span>
-                  <span className="text-[9px] text-[#70737C] font-normal">(Lead DJ)</span>
+                  <span className="text-[9px] text-[#9A9EA8] font-normal">(Lead DJ)</span>
                 </div>
                 <div className="text-right font-mono">
                   <span className="text-[#A6A8B0] text-[10px]">Episode: </span>
@@ -338,7 +339,7 @@ export default function AdminSeriesPage() {
               </div>
 
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-[#70737C]">Total Streams:</span>
+                <span className="text-[#9A9EA8]">Total Streams:</span>
                 <span className="font-mono text-white">{series.totalStreams.toLocaleString()}</span>
               </div>
 
@@ -372,7 +373,7 @@ export default function AdminSeriesPage() {
                   <button
                     type="button"
                     onClick={() => handleDeleteSeries(series.id, series.title)}
-                    className="p-1.5 rounded-lg text-[#70737C] hover:text-[#DC2626] hover:bg-[#DC2626]/10 transition-colors"
+                    className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-[#DC2626] hover:bg-[#DC2626]/10 transition-colors"
                     title="Delete Series"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -385,16 +386,18 @@ export default function AdminSeriesPage() {
       </div>
 
       {/* Add Series Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <h3 className="text-sm font-bold text-white">Add New Series</h3>
-              <button type="button" onClick={() => setIsModalOpen(false)} className="text-[#70737C] hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel="Add New Series"
+        panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <h3 className="text-sm font-bold text-white">Add New Series</h3>
+          <button type="button" aria-label="Close Add Series dialog" onClick={() => setIsModalOpen(false)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleSaveSeries} className="space-y-3.5 text-xs">
               <div className="space-y-1">
@@ -405,7 +408,7 @@ export default function AdminSeriesPage() {
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g. Shogun"
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50"
                 />
               </div>
 
@@ -416,7 +419,7 @@ export default function AdminSeriesPage() {
                     type="number"
                     value={formYear}
                     onChange={(e) => setFormYear(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -425,7 +428,7 @@ export default function AdminSeriesPage() {
                     type="number"
                     value={formSeasons}
                     onChange={(e) => setFormSeasons(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -434,7 +437,7 @@ export default function AdminSeriesPage() {
                     type="number"
                     value={formEpisodes}
                     onChange={(e) => setFormEpisodes(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white"
                   />
                 </div>
               </div>
@@ -445,7 +448,7 @@ export default function AdminSeriesPage() {
                   <select
                     value={formLeadDj}
                     onChange={(e) => setFormLeadDj(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white"
                   >
                     <option value="DJ Afro Amigo">DJ Afro Amigo</option>
                     <option value="DJ Murphy">DJ Murphy</option>
@@ -461,7 +464,7 @@ export default function AdminSeriesPage() {
                     step="100"
                     value={formStreamPrice}
                     onChange={(e) => setFormStreamPrice(parseInt(e.target.value, 10) || 500)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono"
                   />
                 </div>
               </div>
@@ -479,7 +482,7 @@ export default function AdminSeriesPage() {
                         | "combination",
                     )
                   }
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white"
                 >
                   <option value="combination">Combination (Per Episode & Season Bundle)</option>
                   <option value="per_episode">Per Episode Only</option>
@@ -504,9 +507,7 @@ export default function AdminSeriesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       {/* Series Episode & Season Drawer */}
       <SeriesEpisodeDrawer

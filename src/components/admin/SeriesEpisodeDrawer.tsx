@@ -164,7 +164,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
+        className="absolute inset-0 bg-black/75 transition-opacity animate-in fade-in duration-200"
       />
 
       {/* Slide-out Drawer */}
@@ -204,7 +204,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-2 rounded-xl text-[#70737C] hover:text-white hover:bg-[#111318] transition-colors shrink-0"
+                  className="p-2 rounded-xl text-[#9A9EA8] hover:text-white hover:bg-[#111318] transition-colors shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -218,7 +218,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                     <Mic className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Lead Voiceover DJ</p>
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Lead Voiceover DJ</p>
                     <p className="text-xs font-bold text-white truncate">
                       {series.leadDjName || 'DJ Afro Amigo'}
                     </p>
@@ -229,9 +229,9 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                 {/* Commercial Pricing Tier */}
                 <div className="p-3 rounded-xl bg-[#111318]/90 border border-[#262932] flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Default PPV Pricing</p>
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Default PPV Pricing</p>
                     <p className="text-xs font-mono font-bold text-emerald-400">
-                      TZS {series.defaultEpisodeStreamPriceTsh || 500} <span className="text-[#70737C] font-normal text-[10px]">Stream</span> • TZS {series.defaultEpisodeDownloadPriceTsh || 1000} <span className="text-[#70737C] font-normal text-[10px]">DL</span>
+                      TZS {series.defaultEpisodeStreamPriceTsh || 500} <span className="text-[#9A9EA8] font-normal text-[10px]">Stream</span> • TZS {series.defaultEpisodeDownloadPriceTsh || 1000} <span className="text-[#9A9EA8] font-normal text-[10px]">DL</span>
                     </p>
                     <span className="text-[9px] text-[#A6A8B0] font-mono">Individual pricing customizable below</span>
                   </div>
@@ -249,7 +249,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                   className={`px-4 py-2.5 border-b-2 text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
                     activeSeasonNum === season.seasonNumber
                       ? 'border-[#B11226] text-white bg-[#181A21]/80 rounded-t-lg'
-                      : 'border-transparent text-[#70737C] hover:text-[#A6A8B0]'
+                      : 'border-transparent text-[#9A9EA8] hover:text-[#A6A8B0]'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5 text-[#B11226]" />
@@ -291,7 +291,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                           setNewSeasonPassPrice(currentSeason.seasonPassPriceTsh);
                           setIsEditingSeasonPass(true);
                         }}
-                        className="text-[#70737C] hover:text-white text-[11px] underline ml-1"
+                        className="text-[#9A9EA8] hover:text-white text-[11px] underline ml-1"
                       >
                         Edit
                       </button>
@@ -321,15 +321,15 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
             <div className="space-y-2.5">
               {episodes.length === 0 ? (
                 <div className="p-8 text-center bg-[#181A21] border border-[#262932] rounded-xl space-y-2">
-                  <Tv className="w-8 h-8 text-[#70737C] mx-auto" />
+                  <Tv className="w-8 h-8 text-[#9A9EA8] mx-auto" />
                   <p className="text-sm font-semibold text-white">No episodes configured in this season</p>
-                  <p className="text-xs text-[#70737C]">Click &quot;Add Episode&quot; above to register the first episode.</p>
+                  <p className="text-xs text-[#9A9EA8]">Click &quot;Add Episode&quot; above to register the first episode.</p>
                 </div>
               ) : (
                 episodes.map((ep) => (
                   <div
                     key={ep.id}
-                    className="p-3.5 rounded-xl bg-[#181A21] border border-[#262932] hover:border-[#70737C]/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="p-3.5 rounded-xl bg-[#181A21] border border-[#262932] hover:border-[#9A9EA8]/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     {/* Episode Identification */}
                     <div className="flex items-start gap-3 min-w-0">
@@ -342,7 +342,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                           <h4 className="text-xs sm:text-sm font-bold text-white truncate">
                             {ep.title}
                           </h4>
-                          <span className="text-[11px] font-mono text-[#70737C] flex items-center gap-1 shrink-0">
+                          <span className="text-[11px] font-mono text-[#9A9EA8] flex items-center gap-1 shrink-0">
                             <Clock className="w-3 h-3" />
                             {ep.durationMinutes}m
                           </span>
@@ -379,10 +379,10 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                         className="px-2.5 py-1.5 rounded-lg bg-[#111318] border border-[#262932] hover:border-emerald-500/40 text-left transition-all"
                         title="Click to change price for this episode"
                       >
-                        <p className="text-[9px] font-mono text-[#70737C] uppercase">Episode PPV</p>
+                        <p className="text-[9px] font-mono text-[#9A9EA8] uppercase">Episode PPV</p>
                         <p className="text-[11px] font-mono font-bold text-emerald-400 flex items-center gap-1">
                           TZS {ep.streamPriceTsh} / {ep.downloadPriceTsh}
-                          <Edit2 className="w-2.5 h-2.5 text-[#70737C]" />
+                          <Edit2 className="w-2.5 h-2.5 text-[#9A9EA8]" />
                         </p>
                       </button>
 
@@ -414,7 +414,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
 
           {/* Footer Bar */}
           <div className="p-4 border-t border-[#262932] bg-[#181A21] flex items-center justify-between">
-            <span className="text-xs font-mono text-[#70737C]">
+            <span className="text-xs font-mono text-[#9A9EA8]">
               {episodes.length} Episodes configured • Voiced by {series.leadDjName || 'DJ Afro Amigo'}
             </span>
             <button
@@ -431,7 +431,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
 
       {/* Modal: Edit Episode Pricing */}
       {editingEpisode && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 animate-in fade-in">
           <div className="bg-[#181A21] border border-[#262932] rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
@@ -443,7 +443,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setEditingEpisode(null)}
-                className="text-[#70737C] hover:text-white"
+                className="text-[#9A9EA8] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -458,7 +458,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                   min="0"
                   value={editStreamPrice}
                   onChange={(e) => setEditStreamPrice(parseInt(e.target.value, 10) || 0)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:border-emerald-500"
                 />
               </div>
 
@@ -470,7 +470,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                   min="0"
                   value={editDownloadPrice}
                   onChange={(e) => setEditDownloadPrice(parseInt(e.target.value, 10) || 0)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:border-emerald-500"
                 />
               </div>
 
@@ -496,7 +496,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
 
       {/* Modal: Edit Season Pass Price */}
       {isEditingSeasonPass && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 animate-in fade-in">
           <div className="bg-[#181A21] border border-[#262932] rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
@@ -508,7 +508,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsEditingSeasonPass(false)}
-                className="text-[#70737C] hover:text-white"
+                className="text-[#9A9EA8] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -523,9 +523,9 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                   min="0"
                   value={newSeasonPassPrice}
                   onChange={(e) => setNewSeasonPassPrice(parseInt(e.target.value, 10) || 0)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:border-emerald-500"
                 />
-                <p className="text-[10px] text-[#70737C] font-mono mt-1">
+                <p className="text-[10px] text-[#9A9EA8] font-mono mt-1">
                   Grants full access to all episodes in this season.
                 </p>
               </div>
@@ -552,7 +552,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
 
       {/* Modal: Add Episode */}
       {isAddEpOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 animate-in fade-in">
           <div className="bg-[#181A21] border border-[#262932] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
@@ -564,7 +564,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAddEpOpen(false)}
-                className="text-[#70737C] hover:text-white"
+                className="text-[#9A9EA8] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -579,7 +579,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                   placeholder="e.g. Chapter Eleven: The Final Stand"
                   value={newEpTitle}
                   onChange={(e) => setNewEpTitle(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs text-white focus:outline-none focus:border-[#B11226]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs text-white focus:border-[#B11226]"
                 />
               </div>
 
@@ -591,7 +591,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                     min="1"
                     value={newEpDuration}
                     onChange={(e) => setNewEpDuration(parseInt(e.target.value, 10) || 50)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:outline-none focus:border-[#B11226]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:border-[#B11226]"
                   />
                 </div>
 
@@ -602,7 +602,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                     step="100"
                     value={newEpStreamPrice}
                     onChange={(e) => setNewEpStreamPrice(parseInt(e.target.value, 10) || 500)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:outline-none focus:border-[#B11226]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:border-[#B11226]"
                   />
                 </div>
 
@@ -613,7 +613,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                     step="100"
                     value={newEpDownloadPrice}
                     onChange={(e) => setNewEpDownloadPrice(parseInt(e.target.value, 10) || 1000)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:outline-none focus:border-[#B11226]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-mono text-white focus:border-[#B11226]"
                   />
                 </div>
               </div>
@@ -633,7 +633,7 @@ export const SeriesEpisodeDrawer: React.FC<SeriesEpisodeDrawerProps> = ({
                   placeholder="Episode summary or key plot event..."
                   value={newEpDescription}
                   onChange={(e) => setNewEpDescription(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs text-white focus:outline-none focus:border-[#B11226] resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs text-white focus:border-[#B11226] resize-none"
                 />
               </div>
 

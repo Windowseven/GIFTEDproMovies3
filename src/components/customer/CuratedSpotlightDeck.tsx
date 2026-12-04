@@ -13,11 +13,11 @@ export function CuratedSpotlightDeck({ movies }: CuratedSpotlightDeckProps) {
   if (!movies || movies.length === 0) return null;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+    <section className="rail-cv max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
       {/* Header */}
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[#E50914] font-bold flex items-center gap-1.5">
+          <p className="text-[11px] sm:text-xs font-mono uppercase tracking-widest text-[#E50914] font-bold flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Curated Releases</span>
           </p>
@@ -67,13 +67,13 @@ export function CuratedSpotlightDeck({ movies }: CuratedSpotlightDeckProps) {
 
                 {/* Badges on image */}
                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10 pointer-events-none">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-xs font-mono text-[#D6A84F] font-bold">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0B0C10]/90 border border-white/15 text-xs font-mono text-[#D6A84F] font-bold">
                     <Mic className="w-3 h-3 text-[#E50914]" aria-hidden="true" />
                     <span>{primaryDj}</span>
                     {additionalDjs > 0 && <span className="text-gray-300">+{additionalDjs}</span>}
                   </span>
 
-                  <span className="px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md border border-white/15 text-xs font-mono text-gray-200 font-semibold">
+                  <span className="px-2.5 py-1 rounded-md bg-[#0B0C10]/90 border border-white/15 text-xs font-mono text-gray-200 font-semibold">
                     {movie.releaseYear}
                   </span>
                 </div>

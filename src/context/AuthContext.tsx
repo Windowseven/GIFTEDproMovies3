@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import {
   AuthUser,
   AuthStatus,
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setRetryAfter(null);
   }, []);
 
-  const login = async (
+  const login = useCallback(async (
     credentials: LoginCredentials,
   ): Promise<{ success: boolean; user?: AuthUser; error?: string; errorCode?: string; retryAfter?: number }> => {
     setError(null);
@@ -116,9 +116,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         retryAfter: res.retryAfter,
       };
     }
-  };
+  }, []);
 
-  const register = async (
+  const register = useCallback(async (
     credentials: RegisterCredentials,
   ): Promise<{ success: boolean; message?: string; error?: string; retryAfter?: number }> => {
     setError(null);
@@ -151,9 +151,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         retryAfter: res.retryAfter,
       };
     }
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     setIsLoading(true);
     await authRepository.logout();
     setUser(null);
@@ -161,38 +161,56 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     setRetryAfter(null);
     setIsLoading(false);
-  };
+  }, []);
 
-  const forgotPassword = async (payload: ForgotPasswordPayload) => {
+  const forgotPassword = useCallback(async (payload: ForgotPasswordPayload) => {
     return await authRepository.forgotPassword(payload);
-  };
+  }, []);
 
-  const resetPassword = async (payload: ResetPasswordPayload) => {
+  const resetPassword = useCallback(async (payload: ResetPasswordPayload) => {
     return await authRepository.resetPassword(payload);
-  };
+  }, []);
 
   const role: UserRole | 'GUEST' = user ? user.role : 'GUEST';
   const isAuthenticated = !!user;
 
+  const contextValue = useMemo<AuthContextType>(
+    () => ({
+      user,
+      role,
+      status,
+      isAuthenticated,
+      isLoading,
+      error,
+      retryAfter,
+      login,
+      register,
+      logout,
+      forgotPassword,
+      resetPassword,
+      clearError,
+      refreshUser,
+    }),
+    [
+      user,
+      role,
+      status,
+      isAuthenticated,
+      isLoading,
+      error,
+      retryAfter,
+      login,
+      register,
+      logout,
+      forgotPassword,
+      resetPassword,
+      clearError,
+      refreshUser,
+    ],
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        role,
-        status,
-        isAuthenticated,
-        isLoading,
-        error,
-        retryAfter,
-        login,
-        register,
-        logout,
-        forgotPassword,
-        resetPassword,
-        clearError,
-        refreshUser,
-      }}
-    >
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   );

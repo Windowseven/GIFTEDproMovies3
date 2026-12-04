@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminMovie, MovieVersion, ContentPublishStatus } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminMoviesPage() {
@@ -248,7 +249,7 @@ export default function AdminMoviesPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
             statusFilter === "all"
               ? "bg-[#181A21] text-white border-white/20 shadow-sm"
-              : "bg-[#111318] text-[#70737C] border-[#262932] hover:text-[#A6A8B0]"
+              : "bg-[#111318] text-[#9A9EA8] border-[#262932] hover:text-[#A6A8B0]"
           }`}
         >
           All Titles ({movies.length})
@@ -275,7 +276,7 @@ export default function AdminMoviesPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
             statusFilter === "published"
               ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-sm"
-              : "bg-[#111318] text-[#70737C] border-[#262932] hover:text-[#A6A8B0]"
+              : "bg-[#111318] text-[#9A9EA8] border-[#262932] hover:text-[#A6A8B0]"
           }`}
         >
           Published ({publishedCount})
@@ -287,7 +288,7 @@ export default function AdminMoviesPage() {
           className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
             statusFilter === "draft"
               ? "bg-[#181A21] text-white border-white/20 shadow-sm"
-              : "bg-[#111318] text-[#70737C] border-[#262932] hover:text-[#A6A8B0]"
+              : "bg-[#111318] text-[#9A9EA8] border-[#262932] hover:text-[#A6A8B0]"
           }`}
         >
           Drafts ({draftCount})
@@ -297,13 +298,13 @@ export default function AdminMoviesPage() {
       {/* Search & Filter Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search movie by title or DJ..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
@@ -311,7 +312,7 @@ export default function AdminMoviesPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none focus:border-[#D6A84F]/50"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:border-[#D6A84F]/50"
           >
             <option value="all">All Statuses</option>
             <option value="published">Published</option>
@@ -323,7 +324,7 @@ export default function AdminMoviesPage() {
           <select
             value={genreFilter}
             onChange={(e) => setGenreFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none focus:border-[#D6A84F]/50"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:border-[#D6A84F]/50"
           >
             <option value="all">All Genres</option>
             {availableGenres.map((g) => (
@@ -338,7 +339,7 @@ export default function AdminMoviesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+              <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                 <th className="pb-3 font-semibold">Movie</th>
                 <th className="pb-3 font-semibold">Versions (DJs)</th>
                 <th className="pb-3 font-semibold">Media Readiness</th>
@@ -357,7 +358,7 @@ export default function AdminMoviesPage() {
                       </div>
                       <div className="min-w-0 max-w-[220px]">
                         <p className="font-bold text-white truncate">{movie.title}</p>
-                        <p className="text-[11px] text-[#70737C] mt-0.5">
+                        <p className="text-[11px] text-[#9A9EA8] mt-0.5">
                           {movie.releaseYear} • {movie.durationMinutes}m • {movie.genres.join(", ")}
                         </p>
                         {movie.uploadedBy ? (
@@ -365,7 +366,7 @@ export default function AdminMoviesPage() {
                             By: {movie.uploadedBy.name}
                           </p>
                         ) : (
-                          <p className="text-[10px] text-[#70737C] font-mono mt-0.5">
+                          <p className="text-[10px] text-[#9A9EA8] font-mono mt-0.5">
                             By: Media Studio
                           </p>
                         )}
@@ -395,8 +396,8 @@ export default function AdminMoviesPage() {
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 text-[11px]">
-                        <span className={`w-1.5 h-1.5 rounded-full ${movie.downloadStatus === "download_ready" ? "bg-[#10B981]" : "bg-[#70737C]"}`} />
-                        <span className="text-[#70737C]">
+                        <span className={`w-1.5 h-1.5 rounded-full ${movie.downloadStatus === "download_ready" ? "bg-[#10B981]" : "bg-[#9A9EA8]"}`} />
+                        <span className="text-[#9A9EA8]">
                           {movie.downloadStatus === "download_ready" ? "Download — Ready" : "Download — Unavailable"}
                         </span>
                       </div>
@@ -406,7 +407,7 @@ export default function AdminMoviesPage() {
                   <td className="py-3.5">
                     <div className="font-mono text-white text-[11px]">
                       <div>Stream: TZS {movie.versions[0]?.streamingPriceTsh.toLocaleString() || "1,500"}</div>
-                      <div className="text-[#70737C]">Download: TZS {movie.versions[0]?.downloadPriceTsh.toLocaleString() || "2,500"}</div>
+                      <div className="text-[#9A9EA8]">Download: TZS {movie.versions[0]?.downloadPriceTsh.toLocaleString() || "2,500"}</div>
                     </div>
                   </td>
 
@@ -417,7 +418,7 @@ export default function AdminMoviesPage() {
                           ? "bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30"
                           : movie.status === "pending_review"
                           ? "bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30"
-                          : "bg-[#70737C]/15 text-[#A6A8B0] border border-[#70737C]/30"
+                          : "bg-[#9A9EA8]/15 text-[#A6A8B0] border border-[#9A9EA8]/30"
                       }`}
                     >
                       {movie.status.replace("_", " ")}
@@ -461,7 +462,7 @@ export default function AdminMoviesPage() {
                       <button
                         type="button"
                         onClick={() => handleDelete(movie.id, movie.title)}
-                        className="p-1.5 rounded-lg bg-[#181A21] border border-[#262932] text-[#70737C] hover:text-[#DC2626] hover:border-[#DC2626]/40 transition-colors"
+                        className="p-1.5 rounded-lg bg-[#181A21] border border-[#262932] text-[#9A9EA8] hover:text-[#DC2626] hover:border-[#DC2626]/40 transition-colors"
                         title="Delete movie"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -476,22 +477,25 @@ export default function AdminMoviesPage() {
       </div>
 
       {/* Add / Edit Movie Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-5 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <h3 className="text-sm font-bold text-white">
-                {selectedMovie ? "Edit Movie Metadata" : "Add New Movie to Catalog"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="text-[#70737C] hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel={selectedMovie ? "Edit Movie Metadata" : "Add New Movie to Catalog"}
+        panelClassName="relative z-10 w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-5 animate-modal-enter"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <h3 className="text-sm font-bold text-white">
+            {selectedMovie ? "Edit Movie Metadata" : "Add New Movie to Catalog"}
+          </h3>
+          <button
+            type="button"
+            aria-label="Close Movie dialog"
+            onClick={() => setIsModalOpen(false)}
+            className="text-[#9A9EA8] hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleSaveMovie} className="space-y-4 text-xs">
               <div className="space-y-1">
@@ -514,7 +518,7 @@ export default function AdminMoviesPage() {
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g. Extraction 2"
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50"
                 />
               </div>
 
@@ -529,7 +533,7 @@ export default function AdminMoviesPage() {
                         setShowOriginalTitle(false);
                         setFormOriginalTitle("");
                       }}
-                      className="text-[10px] text-[#70737C] hover:text-white"
+                      className="text-[10px] text-[#9A9EA8] hover:text-white"
                     >
                       Remove
                     </button>
@@ -539,9 +543,9 @@ export default function AdminMoviesPage() {
                     value={formOriginalTitle}
                     onChange={(e) => setFormOriginalTitle(e.target.value)}
                     placeholder="e.g. Extraction 2 (Cinema Title)"
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50"
                   />
-                  <p className="text-[10px] text-[#70737C]">Original international release title.</p>
+                  <p className="text-[10px] text-[#9A9EA8]">Original international release title.</p>
                 </div>
               )}
 
@@ -552,7 +556,7 @@ export default function AdminMoviesPage() {
                     type="number"
                     value={formYear}
                     onChange={(e) => setFormYear(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50"
                   />
                 </div>
                 <div className="space-y-1">
@@ -561,7 +565,7 @@ export default function AdminMoviesPage() {
                     type="number"
                     value={formDuration}
                     onChange={(e) => setFormDuration(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50"
                   />
                 </div>
                 <div className="space-y-1">
@@ -569,7 +573,7 @@ export default function AdminMoviesPage() {
                   <select
                     value={formAgeRating}
                     onChange={(e) => setFormAgeRating(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50"
                   >
                     <option value="All">All Ages</option>
                     <option value="13+">13+</option>
@@ -586,7 +590,7 @@ export default function AdminMoviesPage() {
                     type="number"
                     value={formStreamPrice}
                     onChange={(e) => setFormStreamPrice(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50 font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50 font-mono"
                   />
                 </div>
                 <div className="space-y-1">
@@ -595,7 +599,7 @@ export default function AdminMoviesPage() {
                     type="number"
                     value={formDownloadPrice}
                     onChange={(e) => setFormDownloadPrice(parseInt(e.target.value, 10))}
-                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50 font-mono"
+                    className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50 font-mono"
                   />
                 </div>
               </div>
@@ -605,7 +609,7 @@ export default function AdminMoviesPage() {
                 <select
                   value={formStatus}
                   onChange={(e) => setFormStatus(e.target.value as ContentPublishStatus)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]/50"
                 >
                   <option value="published">Published (Live to Public)</option>
                   <option value="pending_review">Pending Review</option>
@@ -630,9 +634,7 @@ export default function AdminMoviesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       <ConfirmDialog
         isOpen={Boolean(pendingDeleteMovie)}

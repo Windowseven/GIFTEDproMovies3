@@ -157,7 +157,7 @@ export default function CountryDetailsPage({ params }: CountryDetailsPageProps) 
                       alt={item.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/80 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase text-white inline-flex items-center gap-1">
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/80 border border-white/15 text-[11px] font-mono uppercase text-white inline-flex items-center gap-1">
                       {item.contentType === 'series' ? <Tv className="w-3 h-3 text-[#D6A84F]" /> : <Film className="w-3 h-3 text-[#E50914]" />}
                       <span>{item.contentType}</span>
                     </span>

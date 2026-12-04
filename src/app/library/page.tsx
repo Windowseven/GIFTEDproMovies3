@@ -144,7 +144,7 @@ export default function CustomerLibraryPage() {
                   {isAuthenticated ? (user?.displayName || user?.email?.split('@')[0]) : 'Guest Explorer'}
                 </h1>
                 {libraryData?.hasActiveCatalogAccess && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#D6A84F]/20 text-[#D6A84F] border border-[#D6A84F]/40 text-[10px] font-mono font-bold uppercase flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#D6A84F]/20 text-[#D6A84F] border border-[#D6A84F]/40 text-[11px] font-mono font-bold uppercase flex items-center gap-1">
                     <Crown className="w-3 h-3" />
                     <span>Active VIP Catalog Pass</span>
                   </span>
@@ -290,11 +290,11 @@ export default function CustomerLibraryPage() {
                         className="p-5 rounded-2xl bg-[#111318] border border-[#262932] space-y-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#D6A84F]/20 text-[#D6A84F] border border-[#D6A84F]/40 text-[10px] font-mono font-bold uppercase flex items-center gap-1">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#D6A84F]/20 text-[#D6A84F] border border-[#D6A84F]/40 text-[11px] font-mono font-bold uppercase flex items-center gap-1">
                             <Crown className="w-3 h-3" />
                             <span>Catalog Pass</span>
                           </span>
-                          <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                          <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                             {grant.status}
                           </span>
                         </div>
@@ -320,10 +320,10 @@ export default function CustomerLibraryPage() {
                         className="p-5 rounded-2xl bg-[#111318] border border-[#262932] space-y-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-mono font-bold uppercase">
+                          <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[11px] font-mono font-bold uppercase">
                             {ent.targetKind} Access
                           </span>
-                          <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                          <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                             {ent.status}
                           </span>
                         </div>
@@ -373,11 +373,11 @@ export default function CustomerLibraryPage() {
                       >
                         <div className="space-y-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold uppercase">
+                            <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-mono font-bold uppercase">
                               Offline License Active
                             </span>
                             {lic.downloadLimitType && (
-                              <span className="text-[10px] font-mono text-gray-400">
+                              <span className="text-[11px] font-mono text-gray-400">
                                 Policy: {lic.downloadLimitType}
                               </span>
                             )}

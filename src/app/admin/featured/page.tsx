@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { FeaturedItem, AdminMovie, AdminSeries } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminFeaturedPage() {
@@ -215,7 +216,7 @@ export default function AdminFeaturedPage() {
             <strong className="text-white font-semibold">Carousel Pro-Tip:</strong> We recommend keeping <strong>3 to 5 slides</strong> in rotation for the best viewer experience and fast homepage loading.
           </span>
         </div>
-        <span className="text-[11px] font-mono text-[#70737C] hidden md:inline">
+        <span className="text-[11px] font-mono text-[#9A9EA8] hidden md:inline">
           {items.length} Total Curated
         </span>
       </div>
@@ -223,13 +224,13 @@ export default function AdminFeaturedPage() {
       {/* Search Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search hero billboard titles by name or category..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
       </div>
@@ -238,21 +239,21 @@ export default function AdminFeaturedPage() {
       <div className="space-y-3">
         {filteredItems.length === 0 ? (
           <div className="p-8 text-center bg-[#111318] border border-[#262932] rounded-2xl space-y-2">
-            <Sparkles className="w-8 h-8 text-[#70737C] mx-auto" />
+            <Sparkles className="w-8 h-8 text-[#9A9EA8] mx-auto" />
             <p className="text-sm font-semibold text-white">No hero carousel slides found</p>
-            <p className="text-xs text-[#70737C]">Click &quot;Add to Hero Carousel&quot; above to select movies or series for the top banner.</p>
+            <p className="text-xs text-[#9A9EA8]">Click &quot;Add to Hero Carousel&quot; above to select movies or series for the top banner.</p>
           </div>
         ) : (
           filteredItems.map((item, index) => (
             <div
               key={item.id}
-              className="p-4 sm:p-5 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#70737C]/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="p-4 sm:p-5 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#9A9EA8]/40 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               {/* Left Details */}
               <div className="flex items-center gap-4 min-w-0">
                 {/* Slide Position Badge */}
                 <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-[#181A21] border border-[#262932] shrink-0">
-                  <span className="text-[9px] font-mono uppercase text-[#70737C]">Slide</span>
+                  <span className="text-[9px] font-mono uppercase text-[#9A9EA8]">Slide</span>
                   <span className="font-mono font-black text-sm text-[#D6A84F]">#{index + 1}</span>
                 </div>
 
@@ -268,7 +269,7 @@ export default function AdminFeaturedPage() {
                 {/* Metadata */}
                 <div className="min-w-0 space-y-1">
                   <h3 className="text-sm font-bold text-white truncate max-w-sm">{item.title}</h3>
-                  <p className="text-[11px] text-[#70737C]">
+                  <p className="text-[11px] text-[#9A9EA8]">
                     Genre: <span className="text-[#A6A8B0]">{item.category}</span> • Added: {item.startedAt}
                   </p>
                 </div>
@@ -283,7 +284,7 @@ export default function AdminFeaturedPage() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                     item.isActive
                       ? "bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30 hover:bg-[#10B981]/25"
-                      : "bg-[#70737C]/15 text-[#A6A8B0] border-[#70737C]/30 hover:text-white"
+                      : "bg-[#9A9EA8]/15 text-[#A6A8B0] border-[#9A9EA8]/30 hover:text-white"
                   }`}
                   title="Toggle homepage hero visibility"
                 >
@@ -296,7 +297,7 @@ export default function AdminFeaturedPage() {
                     type="button"
                     disabled={index === 0}
                     onClick={() => handleMove(item.id, "up")}
-                    className="p-1.5 rounded-lg text-[#70737C] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                     title="Move earlier in slide rotation"
                   >
                     <ChevronUp className="w-4 h-4" />
@@ -305,7 +306,7 @@ export default function AdminFeaturedPage() {
                     type="button"
                     disabled={index === filteredItems.length - 1}
                     onClick={() => handleMove(item.id, "down")}
-                    className="p-1.5 rounded-lg text-[#70737C] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                    className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-white hover:bg-[#111318] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                     title="Move later in slide rotation"
                   >
                     <ChevronDown className="w-4 h-4" />
@@ -316,7 +317,7 @@ export default function AdminFeaturedPage() {
                 <button
                   type="button"
                   onClick={() => handleRemove(item.id, item.title)}
-                  className="p-1.5 rounded-xl text-[#70737C] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
+                  className="p-1.5 rounded-xl text-[#9A9EA8] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
                   title="Remove from Hero Carousel"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -328,20 +329,22 @@ export default function AdminFeaturedPage() {
       </div>
 
       {/* Add to Hero Carousel Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#D6A84F]" />
-                <h3 className="text-sm font-bold text-white">Add Title to Hero Carousel</h3>
-              </div>
-              <button type="button" onClick={() => setIsModalOpen(false)} className="text-[#70737C] hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel="Add Title to Hero Carousel"
+        panelClassName="relative z-10 w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        {/* Modal Header */}
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#D6A84F]" />
+            <h3 className="text-sm font-bold text-white">Add Title to Hero Carousel</h3>
+          </div>
+          <button type="button" aria-label="Close Add to Hero Carousel dialog" onClick={() => setIsModalOpen(false)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleAddFeatured} className="space-y-4 text-xs">
               {/* Type Switcher (Movie vs Series) */}
@@ -355,7 +358,7 @@ export default function AdminFeaturedPage() {
                   className={`py-2 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
                     modalContentType === "movie"
                       ? "bg-[#181A21] text-white shadow-sm border border-[#262932]"
-                      : "text-[#70737C] hover:text-[#A6A8B0]"
+                      : "text-[#9A9EA8] hover:text-[#A6A8B0]"
                   }`}
                 >
                   <Film className="w-3.5 h-3.5" />
@@ -370,7 +373,7 @@ export default function AdminFeaturedPage() {
                   className={`py-2 rounded-lg font-bold flex items-center justify-center gap-2 transition-all ${
                     modalContentType === "series"
                       ? "bg-[#181A21] text-white shadow-sm border border-[#262932]"
-                      : "text-[#70737C] hover:text-[#A6A8B0]"
+                      : "text-[#9A9EA8] hover:text-[#A6A8B0]"
                   }`}
                 >
                   <Tv className="w-3.5 h-3.5" />
@@ -382,22 +385,22 @@ export default function AdminFeaturedPage() {
               <div className="space-y-1">
                 <label className="text-[#A6A8B0] font-medium">Search Library Titles</label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#70737C]" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#9A9EA8]" />
                   <input
                     type="text"
                     value={modalSearchQuery}
                     onChange={(e) => setModalSearchQuery(e.target.value)}
                     placeholder={`Search available ${modalContentType}s...`}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]"
                   />
                 </div>
               </div>
 
               {/* Title Pick List */}
               <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1 scrollbar-thin">
-                <label className="text-[10px] text-[#70737C] font-mono uppercase">Select Title *</label>
+                <label className="text-[10px] text-[#9A9EA8] font-mono uppercase">Select Title *</label>
                 {availableChoices.length === 0 ? (
-                  <p className="text-[#70737C] text-center py-4">No matching titles available to feature.</p>
+                  <p className="text-[#9A9EA8] text-center py-4">No matching titles available to feature.</p>
                 ) : (
                   availableChoices.map((item) => (
                     <div
@@ -415,7 +418,7 @@ export default function AdminFeaturedPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="font-bold text-xs truncate text-white">{item.title}</p>
-                          <p className="text-[10px] text-[#70737C] font-mono">
+                          <p className="text-[10px] text-[#9A9EA8] font-mono">
                             {item.releaseYear} • {item.genres?.join(", ")}
                           </p>
                         </div>
@@ -447,9 +450,7 @@ export default function AdminFeaturedPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       <ConfirmDialog
         isOpen={Boolean(pendingRemoveItem)}

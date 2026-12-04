@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { CustomerHeader } from '@/components/customer/CustomerHeader';
 import { CustomerFooter } from '@/components/customer/CustomerFooter';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { deviceApi } from '@/lib/api/deviceApi';
 import { DeviceRecord, DeviceListResponse } from '@/lib/api/types';
 import { useAuth } from '@/context/AuthContext';
@@ -118,46 +119,48 @@ export default function DeviceManagementPage() {
             {/* Device Capacity Summary Card */}
             <div className="p-6 rounded-3xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xl">
               <div className="space-y-2">
-                <span className="text-[10px] font-mono text-[#D6A84F] uppercase tracking-wider font-bold">
+                <span className="text-xs font-mono text-[#D6A84F] uppercase tracking-wider font-bold">
                   Effective Device Limit (POD-07)
                 </span>
                 <div className="flex items-center gap-3">
                   <span className="text-3xl font-black text-white font-mono">
                     {data?.currentCount ?? 0}
                   </span>
-                  <span className="text-sm text-gray-500 font-mono">
+                  <span className="text-sm text-[#B8BCC6] font-mono">
                     / {data?.effectiveLimit ?? 2} slots used
                   </span>
                 </div>
-                <p className="text-xs text-gray-400 max-w-md">
+                <p className="text-xs text-[#B8BCC6] max-w-md">
                   Default limit is 2 devices. Active VIP subscription passes automatically unlock additional slots (non-additive).
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={fetchDevices}
                   disabled={isLoading}
-                  className="p-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-gray-400 hover:text-white transition-colors"
+                  aria-label="Refresh device list"
+                  className="min-h-11 min-w-11 flex items-center justify-center rounded-xl bg-[#181A21] border border-[#262932] text-[#B8BCC6] hover:text-white transition-colors cursor-pointer"
                   title="Refresh device list"
                 >
-                  <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
             {/* Error Banner */}
             {error && (
-              <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+              <div role="alert" aria-live="assertive" className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
                 {error}
               </div>
             )}
 
             {/* Device List */}
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
+              <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
                 Authorized Hardware &amp; Browsers
-              </h3>
+              </h2>
 
               {isLoading && !data && (
                 <div className="space-y-3">
@@ -168,7 +171,7 @@ export default function DeviceManagementPage() {
               )}
 
               {data && data.devices.length === 0 && (
-                <div className="p-8 rounded-2xl bg-[#111318] border border-[#262932] text-center text-xs text-gray-500 font-mono">
+                <div className="p-8 rounded-2xl bg-[#111318] border border-[#262932] text-center text-xs text-[#A6A8B0] font-mono">
                   No devices currently registered to your account.
                 </div>
               )}
@@ -183,23 +186,24 @@ export default function DeviceManagementPage() {
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <h4 className="text-sm font-bold text-white">{dev.deviceName}</h4>
-                            <span className="px-2 py-0.5 rounded bg-[#181A21] border border-[#262932] text-[10px] font-mono text-gray-400 uppercase">
+                            <h3 className="text-sm font-bold text-white">{dev.deviceName}</h3>
+                            <span className="px-2 py-0.5 rounded bg-[#181A21] border border-[#262932] text-xs font-mono text-[#B8BCC6] uppercase">
                               {dev.deviceType}
                             </span>
                           </div>
-                          <p className="text-[11px] font-mono text-gray-500">
+                          <p className="text-xs font-mono text-[#A6A8B0]">
                             Registered: {new Date(dev.createdAt).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => setDeviceToRemove(dev)}
-                        className="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-colors flex items-center gap-1.5 text-xs font-semibold"
-                        title="Remove device"
+                        className="min-h-11 px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                        aria-label={`Remove device ${dev.deviceName}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                         <span className="hidden sm:inline">Remove</span>
                       </button>
                     </div>
@@ -209,42 +213,20 @@ export default function DeviceManagementPage() {
             </div>
 
             {/* Removal Confirmation Dialog */}
-            {deviceToRemove && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-                <div className="w-full max-w-md bg-[#0E1015] border border-[#262932] rounded-3xl p-6 space-y-5 shadow-2xl">
-                  <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 mx-auto">
-                    <AlertTriangle className="w-6 h-6" />
-                  </div>
-                  <div className="text-center space-y-2">
-                    <h3 className="text-lg font-bold text-white">Remove Device?</h3>
-                    <p className="text-xs text-gray-300 leading-relaxed">
-                      Are you sure you want to remove <strong>{deviceToRemove.deviceName}</strong>?
-                    </p>
-                    <p className="text-[11px] text-gray-500 leading-relaxed">
-                      This action will immediately terminate active sessions on that device and invalidate any offline download authorization tokens saved on it.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setDeviceToRemove(null)}
-                      disabled={isRemoving}
-                      className="flex-1 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs font-bold text-gray-300 hover:text-white"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleConfirmRemove}
-                      disabled={isRemoving}
-                      className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-50"
-                    >
-                      {isRemoving ? 'Removing...' : 'Confirm Remove'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            <ConfirmDialog
+              isOpen={Boolean(deviceToRemove)}
+              title="Remove Device?"
+              description={
+                deviceToRemove
+                  ? `Are you sure you want to remove "${deviceToRemove.deviceName}"? This will immediately terminate active sessions and invalidate offline download tokens on that device.`
+                  : ''
+              }
+              confirmLabel="Confirm Remove"
+              tone="danger"
+              isBusy={isRemoving}
+              onConfirm={handleConfirmRemove}
+              onCancel={() => setDeviceToRemove(null)}
+            />
           </>
         )}
       </main>

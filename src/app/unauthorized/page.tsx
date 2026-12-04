@@ -21,8 +21,8 @@ export default function UnauthorizedPage() {
 
   return (
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col justify-between p-4 sm:p-8 select-none relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-rose-600/10 rounded-full blur-[140px] pointer-events-none" />
+      {/* Background glow (zero-blur radial gradient) */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_40%_at_50%_30%,rgba(225,29,72,0.12),transparent_70%)] pointer-events-none" aria-hidden="true" />
 
       {/* Header */}
       <header className="max-w-5xl mx-auto w-full flex items-center justify-between">
@@ -36,7 +36,7 @@ export default function UnauthorizedPage() {
         </div>
 
         <div className="space-y-2">
-          <span className="text-[10px] font-mono uppercase tracking-widest text-rose-400 font-bold px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-rose-400 font-bold px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20">
             HTTP 403 • ACCESS RESTRICTED
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -70,13 +70,13 @@ export default function UnauthorizedPage() {
           </button>
         </div>
 
-        <div className="pt-4 border-t border-[#262932]/70 text-[11px] text-[#70737C]">
+        <div className="pt-4 border-t border-[#262932]/70 text-xs text-[#A6A8B0]">
           If you believe this is an error, please contact your system administrator.
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="text-center text-xs text-[#70737C]">
+      <footer className="text-center text-xs text-[#A6A8B0]">
         GIFTEDproMovies • Role-based Content Security Matrix
       </footer>
     </div>

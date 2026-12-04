@@ -57,7 +57,7 @@ export default function MediaTeamCategoriesPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-20">
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs backdrop-blur-md">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -70,7 +70,7 @@ export default function MediaTeamCategoriesPage() {
             <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-[#181A21] text-[#A6A8B0] border border-[#262932] uppercase">
               Read-Only • Admin-Governed (ARCH-03)
             </span>
-            <span className="text-xs text-[#70737C] font-mono">
+            <span className="text-xs text-[#9A9EA8] font-mono">
               {categories.length} Categories in PostgreSQL
             </span>
           </div>
@@ -118,16 +118,16 @@ export default function MediaTeamCategoriesPage() {
       {/* Search */}
       <div className="bg-[#111318] border border-[#262932] rounded-2xl p-4 flex items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#70737C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9A9EA8] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search active categories or descriptions..."
-            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#9A9EA8] focus:border-white/30"
           />
         </div>
-        <span className="text-xs font-mono text-[#70737C] shrink-0">
+        <span className="text-xs font-mono text-[#9A9EA8] shrink-0">
           Showing <strong className="text-white">{filteredCategories.length}</strong> categories
         </span>
       </div>

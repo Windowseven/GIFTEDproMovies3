@@ -141,7 +141,7 @@ export default function MediaTeamMoviesPage() {
       case 'needs_attention':
         return <span className="text-amber-400 font-semibold">Needs Attention</span>;
       default:
-        return <span className="text-[#70737C]">Not Available</span>;
+        return <span className="text-[#9A9EA8]">Not Available</span>;
     }
   };
 
@@ -149,7 +149,7 @@ export default function MediaTeamMoviesPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-3 bg-[#181A21] border border-emerald-500/40 text-white px-5 py-3.5 rounded-xl shadow-2xl backdrop-blur-md animate-in slide-in-from-top-2 duration-300">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-3 bg-[#181A21] border border-emerald-500/40 text-white px-5 py-3.5 rounded-xl shadow-2xl animate-in slide-in-from-top-2 duration-300">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <p className="text-sm font-medium">{toastMessage}</p>
         </div>
@@ -194,7 +194,7 @@ export default function MediaTeamMoviesPage() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search movie title, original title, or ID..."
-            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-white/30 transition-colors"
+            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#9A9EA8] focus:border-white/30 transition-colors"
           />
           {searchQuery && (
             <button
@@ -215,7 +215,7 @@ export default function MediaTeamMoviesPage() {
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value)}
-              className="bg-transparent text-white focus:outline-none text-xs font-medium cursor-pointer"
+              className="bg-transparent text-white text-xs font-medium cursor-pointer"
             >
               <option value="all" className="bg-[#181A21]">All Statuses</option>
               <option value="PUBLISHED" className="bg-[#181A21]">Published (Live)</option>
@@ -231,7 +231,7 @@ export default function MediaTeamMoviesPage() {
             <select
               value={categoryFilter}
               onChange={e => setCategoryFilter(e.target.value)}
-              className="bg-transparent text-white focus:outline-none text-xs font-medium cursor-pointer"
+              className="bg-transparent text-white text-xs font-medium cursor-pointer"
             >
               <option value="all" className="bg-[#181A21]">All Categories</option>
               {availableCategories.map(cat => (
@@ -248,7 +248,7 @@ export default function MediaTeamMoviesPage() {
             <select
               value={djFilter}
               onChange={e => setDjFilter(e.target.value)}
-              className="bg-transparent text-white focus:outline-none text-xs font-medium cursor-pointer"
+              className="bg-transparent text-white text-xs font-medium cursor-pointer"
             >
               <option value="all" className="bg-[#181A21]">All DJs</option>
               {availableDjs.map(dj => (
@@ -259,7 +259,7 @@ export default function MediaTeamMoviesPage() {
             </select>
           </div>
 
-          <div className="text-xs font-mono text-[#70737C] ml-auto">
+          <div className="text-xs font-mono text-[#9A9EA8] ml-auto">
             Results: <span className="text-white font-bold">{filteredMovies.length}</span>
           </div>
         </div>
@@ -269,7 +269,7 @@ export default function MediaTeamMoviesPage() {
       <div className="bg-[#111318] border border-[#262932] rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-gray-300">
-            <thead className="bg-[#181A21] border-b border-[#262932] text-xs font-mono text-[#70737C] uppercase tracking-wider">
+            <thead className="bg-[#181A21] border-b border-[#262932] text-xs font-mono text-[#9A9EA8] uppercase tracking-wider">
               <tr>
                 <th className="py-3.5 px-4">Movie / Identification</th>
                 <th className="py-3.5 px-4">Categories & Country</th>
@@ -283,13 +283,13 @@ export default function MediaTeamMoviesPage() {
             <tbody className="divide-y divide-[#262932]/60 font-sans">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#70737C] font-mono text-xs">
+                  <td colSpan={7} className="py-12 text-center text-[#9A9EA8] font-mono text-xs">
                     Loading movie library...
                   </td>
                 </tr>
               ) : filteredMovies.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#70737C] font-mono text-xs">
+                  <td colSpan={7} className="py-12 text-center text-[#9A9EA8] font-mono text-xs">
                     No movies match the selected filters.
                   </td>
                 </tr>
@@ -321,7 +321,7 @@ export default function MediaTeamMoviesPage() {
                             >
                               {movie.title}
                             </h4>
-                            <span className="font-mono text-[10px] text-[#70737C] shrink-0">
+                            <span className="font-mono text-[10px] text-[#9A9EA8] shrink-0">
                               {movie.codeId}
                             </span>
                           </div>
@@ -344,7 +344,7 @@ export default function MediaTeamMoviesPage() {
                           </span>
                         ))}
                       </div>
-                      <p className="text-[11px] text-[#70737C] mt-1">
+                      <p className="text-[11px] text-[#9A9EA8] mt-1">
                         {movie.countryNames.join(', ')}
                       </p>
                     </td>
@@ -364,7 +364,7 @@ export default function MediaTeamMoviesPage() {
                             />
                             <span className="text-gray-200">{ver.djName}</span>
                             {ver.versionLabel && (
-                              <span className="text-[#70737C] text-[10px]">
+                              <span className="text-[#9A9EA8] text-[10px]">
                                 ({ver.versionLabel})
                               </span>
                             )}
@@ -461,7 +461,7 @@ export default function MediaTeamMoviesPage() {
 
       {/* Movie Details Preview Drawer */}
       {previewMovie && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#111318] border border-[#262932] rounded-2xl w-full max-w-xl shadow-2xl p-6 relative">
             <button
               onClick={() => setPreviewMovie(null)}
@@ -522,7 +522,7 @@ export default function MediaTeamMoviesPage() {
                     <Mic className="w-3.5 h-3.5 text-[#D6A84F]" />
                     <span className="text-white font-bold">{v.djName}</span>
                     {v.versionLabel && (
-                      <span className="text-[#70737C] text-[10px]">({v.versionLabel})</span>
+                      <span className="text-[#9A9EA8] text-[10px]">({v.versionLabel})</span>
                     )}
                   </div>
                   <div className="text-gray-400 text-[11px] flex items-center gap-2">

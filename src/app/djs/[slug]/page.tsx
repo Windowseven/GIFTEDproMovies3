@@ -70,7 +70,7 @@ export default function DjDetailsPage({ params }: DjDetailsPageProps) {
       <main id="main-content" className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-10">
         {/* DJ Banner Header */}
         <div className="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-[#18150D] via-[#111318] to-[#121317] border border-[#D6A84F]/30 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#D6A84F]/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(214,168,79,0.14),transparent_55%)] pointer-events-none" aria-hidden="true" />
 
           <div className="flex items-center gap-2 text-xs font-mono text-gray-400 mb-6">
             <Link href="/" className="hover:text-white">Home</Link>

@@ -75,20 +75,20 @@ export default function TransactionsExplorerPage() {
       {/* Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by reference, customer name, or title..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8]"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none"
+          className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0]"
         >
           <option value="all">All Statuses</option>
           <option value="completed">Completed</option>
@@ -102,7 +102,7 @@ export default function TransactionsExplorerPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+              <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                 <th className="pb-3 font-semibold">Reference</th>
                 <th className="pb-3 font-semibold">Customer</th>
                 <th className="pb-3 font-semibold">Content</th>
@@ -118,7 +118,7 @@ export default function TransactionsExplorerPage() {
                   <td className="py-3.5 font-mono font-bold text-white">{tx.referenceNo}</td>
                   <td className="py-3.5">
                     <p className="font-semibold text-white">{tx.customerName || "Customer"}</p>
-                    <p className="text-[11px] text-[#70737C] font-mono">{tx.customerPhoneMasked}</p>
+                    <p className="text-[11px] text-[#9A9EA8] font-mono">{tx.customerPhoneMasked}</p>
                   </td>
                   <td className="py-3.5 text-white">{tx.contentTitle}</td>
                   <td className="py-3.5 text-[#A6A8B0]">{tx.providerName}</td>
@@ -138,7 +138,7 @@ export default function TransactionsExplorerPage() {
                       {tx.statusText || tx.status}
                     </span>
                   </td>
-                  <td className="py-3.5 text-[#70737C] font-mono text-right">{tx.timestampFormatted}</td>
+                  <td className="py-3.5 text-[#9A9EA8] font-mono text-right">{tx.timestampFormatted}</td>
                 </tr>
               ))}
             </tbody>

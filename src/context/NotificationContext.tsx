@@ -6,6 +6,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useMemo,
   useRef,
 } from 'react';
 import { useAuth } from './AuthContext';
@@ -253,19 +254,33 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     }
   }, [syncWithRest]);
 
+  const contextValue = useMemo<NotificationContextType>(
+    () => ({
+      notifications: isAuthenticated && userId ? notifications : [],
+      unreadCount: isAuthenticated && userId ? unreadCount : 0,
+      isConnected: isAuthenticated && userId ? isConnected : false,
+      isLoading,
+      error,
+      markAsRead,
+      markAllAsRead,
+      refresh: syncWithRest,
+    }),
+    [
+      isAuthenticated,
+      userId,
+      notifications,
+      unreadCount,
+      isConnected,
+      isLoading,
+      error,
+      markAsRead,
+      markAllAsRead,
+      syncWithRest,
+    ],
+  );
+
   return (
-    <NotificationContext.Provider
-      value={{
-        notifications: isAuthenticated && userId ? notifications : [],
-        unreadCount: isAuthenticated && userId ? unreadCount : 0,
-        isConnected: isAuthenticated && userId ? isConnected : false,
-        isLoading,
-        error,
-        markAsRead,
-        markAllAsRead,
-        refresh: syncWithRest,
-      }}
-    >
+    <NotificationContext.Provider value={contextValue}>
       {children}
     </NotificationContext.Provider>
   );

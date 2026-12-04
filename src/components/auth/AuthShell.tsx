@@ -20,14 +20,12 @@ export function AuthShell({
 }: AuthShellProps) {
   return (
     <div className="min-h-screen bg-[#08090C] text-[#F5F5F5] flex flex-col justify-between relative overflow-hidden">
-      {/* Background cinematic atmosphere */}
-      <div className="absolute inset-0 pointer-events-none">
-        {/* Subtle radial glow */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-[#E50914]/10 rounded-full blur-[140px] opacity-40" />
-        <div className="absolute bottom-10 right-10 w-[400px] h-[400px] bg-[#D6A84F]/5 rounded-full blur-[120px] opacity-30" />
-        {/* Grid texture overlay */}
-        <div className="absolute inset-0 bg-[radial-gradient(#262932_1px,transparent_1px)] [background-size:24px_24px] opacity-15" />
-      </div>
+      {/* Background cinematic atmosphere (zero-blur CSS radial gradients) */}
+      <div
+        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_45%_at_50%_20%,rgba(229,9,20,0.14),transparent_70%),radial-gradient(circle_at_90%_90%,rgba(214,168,79,0.08),transparent_50%)]"
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(#262932_1px,transparent_1px)] [background-size:24px_24px] opacity-15" aria-hidden="true" />
 
       {/* Top Header */}
       <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between">
@@ -71,7 +69,7 @@ export function AuthShell({
 
       {/* Main Content Card */}
       <main id="main-content" className="relative z-10 w-full max-w-md mx-auto px-4 py-8 flex flex-col justify-center">
-        <div className="rounded-2xl bg-[#0E1015]/95 border border-[#262932] p-6 sm:p-8 shadow-2xl backdrop-blur-xl relative overflow-hidden">
+        <div className="rounded-2xl bg-[#0E1015] border border-[#262932] p-6 sm:p-8 shadow-2xl relative overflow-hidden">
           {/* Subtle top rim glow on card */}
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#E50914]/60 to-transparent" />
 

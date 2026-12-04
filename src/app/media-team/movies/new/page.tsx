@@ -183,7 +183,7 @@ export default function MediaTeamCreateMoviePage() {
     <div className="space-y-8 max-w-5xl mx-auto pb-24">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs backdrop-blur-md animate-in fade-in">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -203,7 +203,7 @@ export default function MediaTeamCreateMoviePage() {
               <span className="text-[10px] font-mono font-bold bg-[#181A21] text-[#A6A8B0] border border-[#262932] px-2 py-0.5 rounded uppercase">
                 New Title Intake
               </span>
-              <span className="text-xs text-[#70737C] font-mono">
+              <span className="text-xs text-[#9A9EA8] font-mono">
                 Catalog Intake Wizard
               </span>
             </div>
@@ -235,7 +235,7 @@ export default function MediaTeamCreateMoviePage() {
                   ? 'bg-[#181A21] border-white/40 text-white shadow-sm'
                   : isDone
                   ? 'bg-[#111318] border-emerald-500/30 text-emerald-400 hover:bg-[#181A21]'
-                  : 'bg-[#111318] border-[#262932] text-[#70737C] hover:bg-[#181A21]'
+                  : 'bg-[#111318] border-[#262932] text-[#9A9EA8] hover:bg-[#181A21]'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -288,7 +288,7 @@ export default function MediaTeamCreateMoviePage() {
                   value={title}
                   onChange={e => handleTitleChange(e.target.value)}
                   placeholder="e.g. Godzilla x Kong: The New Empire"
-                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white placeholder-[#9A9EA8] focus:border-white/30"
                 />
               </div>
 
@@ -304,7 +304,7 @@ export default function MediaTeamCreateMoviePage() {
                         setShowOriginalTitle(false);
                         setOriginalTitle('');
                       }}
-                      className="text-[10px] text-[#70737C] hover:text-rose-400"
+                      className="text-[10px] text-[#9A9EA8] hover:text-rose-400"
                     >
                       Remove
                     </button>
@@ -314,9 +314,9 @@ export default function MediaTeamCreateMoviePage() {
                     value={originalTitle}
                     onChange={e => setOriginalTitle(e.target.value)}
                     placeholder="e.g. Godzilla x Kong: The New Empire"
-                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#9A9EA8] focus:border-white/30"
                   />
-                  <p className="text-[10px] text-[#70737C]">
+                  <p className="text-[10px] text-[#9A9EA8]">
                     Useful if the DJ translated title is different from the original Hollywood release name.
                   </p>
                 </div>
@@ -332,7 +332,7 @@ export default function MediaTeamCreateMoviePage() {
                   onChange={e => setReleaseYear(Number(e.target.value))}
                   min={1950}
                   max={2030}
-                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30 font-mono"
+                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white focus:border-white/30 font-mono"
                 />
               </div>
 
@@ -345,7 +345,7 @@ export default function MediaTeamCreateMoviePage() {
                   value={durationMinutes}
                   onChange={e => setDurationMinutes(Number(e.target.value))}
                   min={1}
-                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30 font-mono"
+                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white focus:border-white/30 font-mono"
                 />
               </div>
             </div>
@@ -359,7 +359,7 @@ export default function MediaTeamCreateMoviePage() {
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Briefly describe what this movie is about in Swahili or English..."
-                className="w-full bg-[#181A21] border border-[#262932] rounded-xl p-4 text-sm text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+                className="w-full bg-[#181A21] border border-[#262932] rounded-xl p-4 text-sm text-white placeholder-[#9A9EA8] focus:border-white/30"
               />
             </div>
           </div>
@@ -387,7 +387,7 @@ export default function MediaTeamCreateMoviePage() {
                       Movie Poster (Vertical) *
                     </h3>
                   </div>
-                  <span className="text-[10px] font-mono text-[#70737C]">2:3 Ratio</span>
+                  <span className="text-[10px] font-mono text-[#9A9EA8]">2:3 Ratio</span>
                 </div>
 
                 {/* Direct Dropzone / Image Picker */}
@@ -396,7 +396,7 @@ export default function MediaTeamCreateMoviePage() {
                   <p className="text-xs font-semibold text-white">
                     {posterUrl ? "Poster selected" : "Click to select movie poster"}
                   </p>
-                  <p className="text-[10px] text-[#70737C] mt-0.5">JPG, PNG, WebP (Vertical format)</p>
+                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">JPG, PNG, WebP (Vertical format)</p>
                   <input
                     type="file"
                     id="poster-file-input"
@@ -427,19 +427,19 @@ export default function MediaTeamCreateMoviePage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <span className="text-[9px] text-[#70737C] text-center px-1">
+                      <span className="text-[9px] text-[#9A9EA8] text-center px-1">
                         No Preview
                       </span>
                     )}
                   </div>
                   <div className="flex-1 space-y-1">
-                    <label className="text-[10px] text-[#70737C] font-mono">Or paste Image URL:</label>
+                    <label className="text-[10px] text-[#9A9EA8] font-mono">Or paste Image URL:</label>
                     <input
                       type="text"
                       value={posterUrl}
                       onChange={e => setPosterUrl(e.target.value)}
                       placeholder="https://... or /posters/movie.jpg"
-                      className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/40"
+                      className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/40"
                     />
                   </div>
                 </div>
@@ -454,7 +454,7 @@ export default function MediaTeamCreateMoviePage() {
                       Wide Banner Image (Horizontal)
                     </h3>
                   </div>
-                  <span className="text-[10px] font-mono text-[#70737C]">16:9 Ratio</span>
+                  <span className="text-[10px] font-mono text-[#9A9EA8]">16:9 Ratio</span>
                 </div>
 
                 {/* Direct Dropzone / Image Picker */}
@@ -463,7 +463,7 @@ export default function MediaTeamCreateMoviePage() {
                   <p className="text-xs font-semibold text-white">
                     {backdropUrl ? "Wide banner selected" : "Click to select wide backdrop banner"}
                   </p>
-                  <p className="text-[10px] text-[#70737C] mt-0.5">JPG, PNG, WebP (Landscape 16:9 format)</p>
+                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">JPG, PNG, WebP (Landscape 16:9 format)</p>
                   <input
                     type="file"
                     id="backdrop-file-input"
@@ -494,7 +494,7 @@ export default function MediaTeamCreateMoviePage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <span className="text-[10px] text-[#70737C] text-center">
+                      <span className="text-[10px] text-[#9A9EA8] text-center">
                         Wide Banner Preview
                       </span>
                     )}
@@ -504,7 +504,7 @@ export default function MediaTeamCreateMoviePage() {
                     value={backdropUrl}
                     onChange={e => setBackdropUrl(e.target.value)}
                     placeholder="Or paste banner image URL: https://..."
-                    className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-blue-400"
+                    className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#9A9EA8] focus:border-blue-400"
                   />
                 </div>
               </div>
@@ -519,7 +519,7 @@ export default function MediaTeamCreateMoviePage() {
                     Trailer Video (Optional)
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono text-[#70737C]">Optional</span>
+                <span className="text-[10px] font-mono text-[#9A9EA8]">Optional</span>
               </div>
               <p className="text-[11px] text-[#A6A8B0]">
                 Add a YouTube or MP4 teaser link for customers to preview before purchasing.
@@ -529,7 +529,7 @@ export default function MediaTeamCreateMoviePage() {
                 value={trailerUrl}
                 onChange={e => setTrailerUrl(e.target.value)}
                 placeholder="e.g. https://www.youtube.com/watch?v=... or /trailers/movie_teaser.mp4"
-                className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-emerald-400"
+                className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#9A9EA8] focus:border-emerald-400"
               />
             </div>
           </div>
@@ -554,7 +554,7 @@ export default function MediaTeamCreateMoviePage() {
                   <Layers className="w-3.5 h-3.5 text-white/80" />
                   <span>Pick Categories (Admin Defined)</span>
                 </label>
-                <span className="text-[10px] font-mono text-[#70737C]">
+                <span className="text-[10px] font-mono text-[#9A9EA8]">
                   Select applicable genres
                 </span>
               </div>
@@ -590,7 +590,7 @@ export default function MediaTeamCreateMoviePage() {
                   <Globe className="w-3.5 h-3.5 text-blue-400" />
                   <span>Countries of Origin</span>
                 </label>
-                <span className="text-[10px] font-mono text-[#70737C]">
+                <span className="text-[10px] font-mono text-[#9A9EA8]">
                   Displayed to customers on discovery hub
                 </span>
               </div>
@@ -700,10 +700,10 @@ export default function MediaTeamCreateMoviePage() {
                         {dj.dialect}
                       </p>
                       <div className="mt-2 flex items-center gap-1.5">
-                        <span className="text-[9px] font-mono uppercase bg-[#111318] border border-[#262932] px-1.5 py-0.5 rounded text-[#70737C]">
+                        <span className="text-[9px] font-mono uppercase bg-[#111318] border border-[#262932] px-1.5 py-0.5 rounded text-[#9A9EA8]">
                           {dj.tier}
                         </span>
-                        <span className="text-[10px] text-[#70737C] font-mono">
+                        <span className="text-[10px] text-[#9A9EA8] font-mono">
                           {dj.activeTitlesCount} titles
                         </span>
                       </div>
@@ -720,7 +720,7 @@ export default function MediaTeamCreateMoviePage() {
                   <Mic className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono uppercase text-[#70737C]">Selected Voice Artist</span>
+                  <span className="text-[10px] font-mono uppercase text-[#9A9EA8]">Selected Voice Artist</span>
                   <p className="text-xs font-bold text-white">
                     {currentDj.name} <span className="text-[#A6A8B0] font-normal">({currentDj.dialect})</span>
                   </p>
@@ -777,7 +777,7 @@ export default function MediaTeamCreateMoviePage() {
                   <p className="text-xs font-semibold text-white">
                     {streamingFileName ? streamingFileName : "Drop master video or click to select"}
                   </p>
-                  <p className="text-[10px] text-[#70737C] mt-0.5">MP4, MKV up to 10 GB (1080p / 720p)</p>
+                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">MP4, MKV up to 10 GB (1080p / 720p)</p>
                   <input
                     type="file"
                     id="streaming-file-input"
@@ -805,7 +805,7 @@ export default function MediaTeamCreateMoviePage() {
                     value={streamingFileName}
                     onChange={e => setStreamingFileName(e.target.value)}
                     placeholder="e.g. the_beekeeper_swahili_master_1080p.mp4"
-                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-blue-500/40 font-mono"
+                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#9A9EA8] focus:border-blue-500/40 font-mono"
                   />
                 </div>
 
@@ -816,7 +816,7 @@ export default function MediaTeamCreateMoviePage() {
                     onChange={e =>
                       setStreamingStatus(e.target.value as 'ready' | 'processing' | 'not_available')
                     }
-                    className="bg-[#111318] border border-[#262932] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none"
+                    className="bg-[#111318] border border-[#262932] rounded-lg px-2.5 py-1 text-xs text-white"
                   >
                     <option value="ready">Ready for Streaming</option>
                     <option value="processing">Processing in Background</option>
@@ -845,7 +845,7 @@ export default function MediaTeamCreateMoviePage() {
                   <p className="text-xs font-semibold text-white">
                     {downloadFileName ? downloadFileName : "Drop offline download file or click to select"}
                   </p>
-                  <p className="text-[10px] text-[#70737C] mt-0.5">Optimized MP4 (500MB – 1.8GB) for mobile storage</p>
+                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">Optimized MP4 (500MB – 1.8GB) for mobile storage</p>
                   <input
                     type="file"
                     id="download-file-input"
@@ -873,7 +873,7 @@ export default function MediaTeamCreateMoviePage() {
                     value={downloadFileName}
                     onChange={e => setDownloadFileName(e.target.value)}
                     placeholder="e.g. the_beekeeper_offline_package.mp4"
-                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-emerald-500/40 font-mono"
+                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-3.5 py-2 text-xs text-white placeholder-[#9A9EA8] focus:border-emerald-500/40 font-mono"
                   />
                 </div>
 
@@ -884,7 +884,7 @@ export default function MediaTeamCreateMoviePage() {
                     onChange={e =>
                       setDownloadStatus(e.target.value as 'ready' | 'processing' | 'not_available')
                     }
-                    className="bg-[#111318] border border-[#262932] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none"
+                    className="bg-[#111318] border border-[#262932] rounded-lg px-2.5 py-1 text-xs text-white"
                   >
                     <option value="ready">Ready for Download</option>
                     <option value="processing">Processing in Background</option>
@@ -990,12 +990,12 @@ export default function MediaTeamCreateMoviePage() {
                     {streamingFileName ? `✓ ${streamingFileName}` : '⚠ Video file pending'}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#70737C] italic">
+                <p className="text-[11px] text-[#9A9EA8] italic">
                   Note: Additional DJ editions (e.g. DJ Afro, DJ Murphy) can be added anytime in the Movie Studio once this record is created.
                 </p>
               </div>
 
-              <p className="text-xs text-[#70737C]">
+              <p className="text-xs text-[#9A9EA8]">
                 Categories: {selectedCategories.join(', ') || 'None selected'}
               </p>
             </div>
@@ -1051,7 +1051,7 @@ export default function MediaTeamCreateMoviePage() {
                 {publishingRequiresApproval && role !== 'ADMIN' ? (
                   <div
                     title="Platform policy requires Admin review before catalog release. This can be configured in Admin Settings."
-                    className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-[#70737C] text-xs font-medium cursor-not-allowed select-none"
+                    className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-[#9A9EA8] text-xs font-medium cursor-not-allowed select-none"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Publishing Locked (Admin Approval Required)</span>

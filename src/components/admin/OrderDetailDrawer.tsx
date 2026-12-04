@@ -33,7 +33,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity animate-in fade-in"
+        className="absolute inset-0 bg-black/70 transition-opacity animate-in fade-in"
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -53,7 +53,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#70737C] hover:text-white hover:bg-[#111318] transition-colors"
+              className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-white hover:bg-[#111318] transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -64,7 +64,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
             {/* Status Strip */}
             <div className="p-4 rounded-xl bg-[#111318] border border-[#262932] flex items-center justify-between">
               <div>
-                <span className="text-[10px] uppercase font-mono tracking-wider text-[#70737C]">Order Status</span>
+                <span className="text-[10px] uppercase font-mono tracking-wider text-[#9A9EA8]">Order Status</span>
                 <div className="flex items-center gap-2 mt-0.5">
                   {isCompleted ? (
                     <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
@@ -89,7 +89,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
 
             {/* Financial Amount */}
             <div className="p-4 rounded-xl bg-gradient-to-br from-[#111318] to-[#181A21] border border-[#262932] text-center space-y-1">
-              <span className="text-[10px] font-mono uppercase text-[#70737C] tracking-wider">Gross Transaction Amount</span>
+              <span className="text-[10px] font-mono uppercase text-[#9A9EA8] tracking-wider">Gross Transaction Amount</span>
               <div className="text-2xl font-black font-mono text-white">
                 TZS {order.amountTsh.toLocaleString()}
               </div>
@@ -98,7 +98,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
 
             {/* Content Details */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#70737C]">Purchased Content</h4>
+              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#9A9EA8]">Purchased Content</h4>
               <div className="p-4 rounded-xl bg-[#111318] border border-[#262932] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[#A6A8B0]">Title:</span>
@@ -127,7 +127,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
 
             {/* Customer Information */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#70737C]">Customer Information</h4>
+              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#9A9EA8]">Customer Information</h4>
               <div className="p-4 rounded-xl bg-[#111318] border border-[#262932] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[#A6A8B0]">Name:</span>
@@ -146,7 +146,7 @@ export const OrderDetailDrawer: React.FC<OrderDetailDrawerProps> = ({
 
             {/* Payment Method Details */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#70737C]">Payment Method</h4>
+              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#9A9EA8]">Payment Method</h4>
               <div className="p-4 rounded-xl bg-[#111318] border border-[#262932] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-[#A6A8B0]">Method:</span>

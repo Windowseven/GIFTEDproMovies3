@@ -160,7 +160,7 @@ export function SearchDrawer() {
       isOpen={isSearchOpen}
       onClose={closeSearch}
       ariaLabel="Search movies, series, DJs, and categories"
-      overlayClassName="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/85 backdrop-blur-xl animate-billboard-fade"
+      overlayClassName="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/85 animate-billboard-fade"
       panelClassName="relative z-10 w-full max-w-2xl bg-[#0E1015] border border-[#262932] rounded-3xl shadow-2xl overflow-hidden animate-modal-enter"
     >
       {/* Search Input Bar */}
@@ -349,7 +349,7 @@ export function SearchDrawer() {
                       <h5 className="text-xs font-bold text-white group-hover:text-[#D6A84F] transition-colors truncate">
                         {dj.name}
                       </h5>
-                      <span className="text-[10px] text-gray-400 font-mono block">
+                      <span className="text-[11px] text-gray-400 font-mono block">
                         {dj.activeTitlesCount} Translated Titles
                       </span>
                     </div>

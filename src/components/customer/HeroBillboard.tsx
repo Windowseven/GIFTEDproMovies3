@@ -164,11 +164,16 @@ export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps)
     >
       {/* Horizontal Continuous Sliding Track */}
       <div
-        className="flex h-full w-full transition-transform duration-800 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform"
+        className="flex h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
       >
         {movies.map((movie, index) => {
           const isActive = currentIndex === index;
+          const isNearby =
+            index === 0 ||
+            Math.abs(index - currentIndex) <= 1 ||
+            (currentIndex === 0 && index === totalSlides - 1) ||
+            (currentIndex === totalSlides - 1 && index === 0);
           const primaryDj = movie.availableDjs?.[0] || 'Swahili Dub';
           const isHeroLcp = index === 0;
 
@@ -177,18 +182,20 @@ export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps)
               key={movie.id}
               className="w-full shrink-0 h-full relative overflow-hidden flex flex-col justify-end"
             >
-              {/* Slide Backdrop Image: eager high-priority LCP on first slide, lazy on offscreen slides */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={movie.backdropUrl || movie.posterUrl}
-                alt={movie.title}
-                fetchPriority={isHeroLcp ? 'high' : 'low'}
-                loading={isHeroLcp ? 'eager' : 'lazy'}
-                decoding="async"
-                className={`absolute inset-0 w-full h-full object-cover object-center ${
-                  isActive ? 'animate-kenburns' : ''
-                } transition-all duration-700`}
-              />
+              {/* Slide Backdrop Image: mount only active/adjacent slides to conserve RAM & GPU textures */}
+              {isNearby ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={movie.backdropUrl || movie.posterUrl}
+                  alt={movie.title}
+                  fetchPriority={isHeroLcp ? 'high' : 'low'}
+                  loading={isHeroLcp ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover object-center"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-[#0E1015]" aria-hidden="true" />
+              )}
 
               {/* Multi-Directional Scrim Gradients */}
               <div className="absolute inset-0 scrim-hero z-10 pointer-events-none" />
@@ -217,10 +224,10 @@ export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps)
                       </span>
                     )}
 
-                    <span className="px-2.5 py-1 rounded bg-black/60 backdrop-blur-md border border-white/15 text-xs font-mono text-gray-200">
+                    <span className="px-2.5 py-1 rounded bg-[#0B0C10]/85 border border-white/15 text-xs font-mono text-gray-200">
                       {movie.ageRating || '18+'}
                     </span>
-                    <span className="px-2.5 py-1 rounded bg-black/60 backdrop-blur-md border border-white/15 text-xs font-mono text-emerald-400 font-bold">
+                    <span className="px-2.5 py-1 rounded bg-[#0B0C10]/85 border border-white/15 text-xs font-mono text-emerald-400 font-bold">
                       Swahili Dub
                     </span>
                   </div>
@@ -268,7 +275,7 @@ export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps)
                     {movie.trailerUrl && (
                       <button
                         onClick={() => openTrailer(movie.title, movie.trailerUrl || undefined, movie.slug)}
-                        className="px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md border border-white/15 transition-all active:scale-95"
+                        className="px-5 py-3.5 rounded-full bg-[#181A21]/90 hover:bg-[#262932] text-white font-semibold text-xs sm:text-sm flex items-center gap-2 border border-white/20 transition-colors active:scale-95 cursor-pointer"
                       >
                         <Film className="w-4 h-4" />
                         <span>Preview Trailer</span>
@@ -298,7 +305,7 @@ export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps)
             onClick={() => setIsManuallyPaused((prev) => !prev)}
             aria-pressed={isManuallyPaused}
             aria-label={isManuallyPaused ? 'Resume featured carousel' : 'Pause featured carousel'}
-            className="w-11 h-11 rounded-full bg-black/70 hover:bg-[#181A21] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl cursor-pointer"
+            className="w-11 h-11 rounded-full bg-[#0B0C10]/85 hover:bg-[#181A21] border border-white/25 text-white flex items-center justify-center transition-colors active:scale-90 shadow-xl cursor-pointer"
           >
             {isManuallyPaused ? (
               <Play className="w-4 h-4 fill-current translate-x-0.5" aria-hidden="true" />
@@ -312,7 +319,7 @@ export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps)
         <button
           type="button"
           onClick={prevSlide}
-          className="w-11 h-11 rounded-full bg-black/70 hover:bg-[#E50914] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl cursor-pointer"
+          className="w-11 h-11 rounded-full bg-[#0B0C10]/85 hover:bg-[#E50914] border border-white/25 text-white flex items-center justify-center transition-colors active:scale-90 shadow-xl cursor-pointer"
           aria-label="Previous featured movie"
         >
           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -359,7 +366,7 @@ export function HeroBillboard({ movies, isLoading = false }: HeroBillboardProps)
         <button
           type="button"
           onClick={nextSlide}
-          className="w-11 h-11 rounded-full bg-black/70 hover:bg-[#E50914] border border-white/25 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-90 shadow-xl cursor-pointer"
+          className="w-11 h-11 rounded-full bg-[#0B0C10]/85 hover:bg-[#E50914] border border-white/25 text-white flex items-center justify-center transition-colors active:scale-90 shadow-xl cursor-pointer"
           aria-label="Next featured movie"
         >
           <ChevronRight className="w-5 h-5" aria-hidden="true" />

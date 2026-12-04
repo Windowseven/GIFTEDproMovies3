@@ -61,13 +61,13 @@ export default function AdminOrdersPage() {
       {/* Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by order ID, customer name, or phone..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
@@ -75,7 +75,7 @@ export default function AdminOrdersPage() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0]"
           >
             <option value="all">All Purchase Types</option>
             <option value="subscription">Subscriptions</option>
@@ -87,7 +87,7 @@ export default function AdminOrdersPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0]"
           >
             <option value="all">All Statuses</option>
             <option value="completed">Completed</option>
@@ -102,7 +102,7 @@ export default function AdminOrdersPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+              <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                 <th className="pb-3 font-semibold">Order ID</th>
                 <th className="pb-3 font-semibold">Customer</th>
                 <th className="pb-3 font-semibold">Content / Pass</th>
@@ -119,7 +119,7 @@ export default function AdminOrdersPage() {
                   <td className="py-3.5 font-mono font-bold text-white">{ord.orderNumber}</td>
                   <td className="py-3.5">
                     <p className="font-semibold text-white">{ord.customerName}</p>
-                    <p className="text-[11px] text-[#70737C] font-mono">{ord.customerPhoneMasked}</p>
+                    <p className="text-[11px] text-[#9A9EA8] font-mono">{ord.customerPhoneMasked}</p>
                   </td>
                   <td className="py-3.5 font-medium text-white max-w-[200px] truncate">{ord.itemTitle}</td>
                   <td className="py-3.5">

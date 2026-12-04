@@ -101,7 +101,7 @@ export default function MediaTeamReviewPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-20">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs backdrop-blur-md animate-in fade-in">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -136,13 +136,13 @@ export default function MediaTeamReviewPage() {
       {/* Filter Bar */}
       <div className="bg-[#111318] border border-[#262932] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-[#70737C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9A9EA8] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search queue..."
-            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-purple-500"
+            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-[#9A9EA8] focus:border-purple-500"
           />
         </div>
 
@@ -152,7 +152,7 @@ export default function MediaTeamReviewPage() {
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               statusFilter === 'ALL'
                 ? 'bg-purple-600/20 text-purple-400 border-purple-500/40'
-                : 'bg-[#181A21] text-[#70737C] border-[#262932]'
+                : 'bg-[#181A21] text-[#9A9EA8] border-[#262932]'
             }`}
           >
             All ({movies.length})
@@ -162,7 +162,7 @@ export default function MediaTeamReviewPage() {
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               statusFilter === 'READY_FOR_REVIEW'
                 ? 'bg-blue-600/20 text-blue-400 border-blue-500/40'
-                : 'bg-[#181A21] text-[#70737C] border-[#262932]'
+                : 'bg-[#181A21] text-[#9A9EA8] border-[#262932]'
             }`}
           >
             Ready for Review ({movies.filter(m => m.status === 'READY_FOR_REVIEW').length})
@@ -172,7 +172,7 @@ export default function MediaTeamReviewPage() {
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
               statusFilter === 'DRAFT'
                 ? 'bg-amber-600/20 text-amber-400 border-amber-500/40'
-                : 'bg-[#181A21] text-[#70737C] border-[#262932]'
+                : 'bg-[#181A21] text-[#9A9EA8] border-[#262932]'
             }`}
           >
             Drafts ({movies.filter(m => m.status === 'DRAFT').length})
@@ -183,11 +183,11 @@ export default function MediaTeamReviewPage() {
       {/* Review Cards */}
       <div className="space-y-4">
         {loading ? (
-          <div className="py-20 text-center font-mono text-xs text-[#70737C]">
+          <div className="py-20 text-center font-mono text-xs text-[#9A9EA8]">
             Loading review queue...
           </div>
         ) : filteredMovies.length === 0 ? (
-          <div className="bg-[#111318] border border-[#262932] rounded-2xl p-12 text-center text-[#70737C] font-mono text-xs">
+          <div className="bg-[#111318] border border-[#262932] rounded-2xl p-12 text-center text-[#9A9EA8] font-mono text-xs">
             No items pending review in this view.
           </div>
         ) : (
@@ -208,7 +208,7 @@ export default function MediaTeamReviewPage() {
 
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-[#70737C]">{movie.codeId}</span>
+                      <span className="font-mono text-[10px] text-[#9A9EA8]">{movie.codeId}</span>
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
                           movie.status === 'PUBLISHED'
@@ -237,7 +237,7 @@ export default function MediaTeamReviewPage() {
                   />
                   <div className="text-[11px] font-mono text-gray-400">
                     Stream: <strong className={movie.streamingStatus === 'ready' ? 'text-emerald-400' : 'text-amber-400'}>{movie.streamingStatus.toUpperCase()}</strong>
-                    {' '}| Download: <strong className={movie.downloadStatus === 'ready' ? 'text-emerald-400' : 'text-[#70737C]'}>{movie.downloadStatus.toUpperCase()}</strong>
+                    {' '}| Download: <strong className={movie.downloadStatus === 'ready' ? 'text-emerald-400' : 'text-[#9A9EA8]'}>{movie.downloadStatus.toUpperCase()}</strong>
                   </div>
                 </div>
               </div>

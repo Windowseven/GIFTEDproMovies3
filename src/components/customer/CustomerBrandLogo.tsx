@@ -51,7 +51,7 @@ export function CustomerBrandLogo({
           <span className="tracking-tight text-white">Movies</span>
         </div>
         {showSubtitle && (
-          <span className="text-[9px] sm:text-[10px] font-mono tracking-widest text-[#D6A84F] uppercase pt-1 font-semibold">
+          <span className="text-[11px] sm:text-[11px] font-mono tracking-widest text-[#D6A84F] uppercase pt-1 font-semibold">
             Swahili &amp; Global Cinema
           </span>
         )}

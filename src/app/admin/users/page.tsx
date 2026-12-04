@@ -124,13 +124,13 @@ export default function CustomerManagementPage() {
       {/* Toolbar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by customer name, email, or phone..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
@@ -138,7 +138,7 @@ export default function CustomerManagementPage() {
           <select
             value={vipFilter}
             onChange={(e) => setVipFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0]"
           >
             <option value="all">All VIP Tiers</option>
             <option value="VIP Ultra">VIP Ultra</option>
@@ -150,7 +150,7 @@ export default function CustomerManagementPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0] focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-[#A6A8B0]"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -164,7 +164,7 @@ export default function CustomerManagementPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+              <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                 <th className="pb-3 font-semibold">Customer</th>
                 <th className="pb-3 font-semibold">Pass / Tier</th>
                 <th className="pb-3 font-semibold">Status</th>
@@ -184,7 +184,7 @@ export default function CustomerManagementPage() {
                       </div>
                       <div>
                         <p className="font-bold text-white">{cust.name}</p>
-                        <p className="text-[11px] text-[#70737C] font-mono">{cust.phone}</p>
+                        <p className="text-[11px] text-[#9A9EA8] font-mono">{cust.phone}</p>
                       </div>
                     </div>
                   </td>
@@ -218,7 +218,7 @@ export default function CustomerManagementPage() {
                     {cust.ordersCount || cust.moviesPurchasedCount}
                   </td>
 
-                  <td className="py-3.5 text-[#70737C] font-mono">
+                  <td className="py-3.5 text-[#9A9EA8] font-mono">
                     {cust.registeredDateFormatted}
                   </td>
 

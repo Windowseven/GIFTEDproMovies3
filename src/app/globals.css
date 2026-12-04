@@ -166,9 +166,15 @@ body {
   }
 }
 
+/* Offscreen rail optimization: skips layout/paint/GPU work until scrolled near */
+.rail-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
 .animate-kenburns {
-  animation: kenburns 30s ease-in-out infinite;
-  will-change: transform;
+  /* Disabled continuous 60fps zoom to preserve integrated GPU & RAM on low-memory devices */
+  animation: none;
 }
 
 .animate-billboard-fade {

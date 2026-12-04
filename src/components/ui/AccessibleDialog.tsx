@@ -24,7 +24,7 @@ export function AccessibleDialog({
   onClose,
   ariaLabel,
   ariaLabelledBy,
-  overlayClassName = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl',
+  overlayClassName = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85',
   panelClassName = 'relative z-10 w-full max-w-lg',
   children,
 }: AccessibleDialogProps) {

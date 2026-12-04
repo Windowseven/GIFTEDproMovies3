@@ -30,7 +30,7 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity animate-in fade-in"
+        className="absolute inset-0 bg-black/70 transition-opacity animate-in fade-in"
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -50,7 +50,7 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#70737C] hover:text-white hover:bg-[#111318] transition-colors"
+              className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-white hover:bg-[#111318] transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -61,7 +61,7 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
             {/* Account Status Strip */}
             <div className="p-4 rounded-xl bg-[#111318] border border-[#262932] flex items-center justify-between">
               <div className="space-y-0.5">
-                <span className="text-[10px] uppercase font-mono tracking-wider text-[#70737C]">Account Status</span>
+                <span className="text-[10px] uppercase font-mono tracking-wider text-[#9A9EA8]">Account Status</span>
                 <div className="flex items-center gap-2">
                   <span className={`w-2 h-2 rounded-full ${isSuspended ? "bg-[#DC2626]" : "bg-[#10B981]"}`} />
                   <span className="text-xs font-bold text-[#F5F5F5] capitalize">{customer.status}</span>
@@ -83,22 +83,22 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
 
             {/* Customer Details */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#70737C]">Contact Information</h4>
+              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#9A9EA8]">Contact Information</h4>
               <div className="p-4 rounded-xl bg-[#111318] border border-[#262932] space-y-2.5 text-xs">
                 <div className="flex items-center gap-2.5 text-[#A6A8B0]">
-                  <Mail className="w-4 h-4 text-[#70737C]" />
+                  <Mail className="w-4 h-4 text-[#9A9EA8]" />
                   <span className="text-[#F5F5F5]">{customer.email}</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-[#A6A8B0]">
-                  <Phone className="w-4 h-4 text-[#70737C]" />
+                  <Phone className="w-4 h-4 text-[#9A9EA8]" />
                   <span className="text-[#F5F5F5]">{customer.phone}</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-[#A6A8B0]">
-                  <Calendar className="w-4 h-4 text-[#70737C]" />
+                  <Calendar className="w-4 h-4 text-[#9A9EA8]" />
                   <span>Joined: <strong className="text-[#F5F5F5]">{customer.registeredDateFormatted}</strong></span>
                 </div>
                 <div className="flex items-center gap-2.5 text-[#A6A8B0]">
-                  <Clock className="w-4 h-4 text-[#70737C]" />
+                  <Clock className="w-4 h-4 text-[#9A9EA8]" />
                   <span>Last active: <strong className="text-[#F5F5F5]">{customer.lastActiveFormatted}</strong></span>
                 </div>
               </div>
@@ -107,7 +107,7 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
             {/* Subscription & Entitlements */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#70737C]">VIP Pass & Access</h4>
+                <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#9A9EA8]">VIP Pass & Access</h4>
                 {customer.isVip && (
                   <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#D6A84F]/15 text-[#D6A84F] border border-[#D6A84F]/30 flex items-center gap-1">
                     <Crown className="w-3 h-3" /> VIP Active
@@ -128,7 +128,7 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
                 )}
 
                 <div className="pt-2 border-t border-[#262932] flex items-center gap-2">
-                  <span className="text-[11px] text-[#70737C]">Quick Extension:</span>
+                  <span className="text-[11px] text-[#9A9EA8]">Quick Extension:</span>
                   <button
                     type="button"
                     onClick={() => onExtendPass(customer, 7)}
@@ -150,7 +150,7 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
             {/* Registered Devices (Without Raw IPs) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#70737C]">
+                <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#9A9EA8]">
                   Active Devices ({customer.devices?.length || 0}/3)
                 </h4>
               </div>
@@ -170,7 +170,7 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
                         )}
                         <div>
                           <p className="font-semibold text-white">{dev.deviceName}</p>
-                          <p className="text-[10px] text-[#70737C] font-mono">Last active: {dev.lastActive}</p>
+                          <p className="text-[10px] text-[#9A9EA8] font-mono">Last active: {dev.lastActive}</p>
                         </div>
                       </div>
 
@@ -184,23 +184,23 @@ export const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-[#70737C] italic">No active devices registered.</p>
+                  <p className="text-xs text-[#9A9EA8] italic">No active devices registered.</p>
                 )}
               </div>
             </div>
 
             {/* Commercial Summary */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#70737C]">Commerce Summary</h4>
+              <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-[#9A9EA8]">Commerce Summary</h4>
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl bg-[#111318] border border-[#262932]">
-                  <span className="text-[10px] font-mono uppercase text-[#70737C]">Total Spent</span>
+                  <span className="text-[10px] font-mono uppercase text-[#9A9EA8]">Total Spent</span>
                   <div className="text-base font-bold font-mono text-white mt-1">
                     TZS {customer.totalSpentTsh.toLocaleString()}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-[#111318] border border-[#262932]">
-                  <span className="text-[10px] font-mono uppercase text-[#70737C]">Orders Placed</span>
+                  <span className="text-[10px] font-mono uppercase text-[#9A9EA8]">Orders Placed</span>
                   <div className="text-base font-bold font-mono text-white mt-1">
                     {customer.ordersCount || customer.moviesPurchasedCount || 0}
                   </div>

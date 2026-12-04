@@ -196,46 +196,47 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
   }, [auth.user, effectiveLibrary]);
 
   const isAuthenticated = auth.isAuthenticated;
+  const authLogout = auth.logout;
 
-  const toggleAuth = () => {
-    if (auth.isAuthenticated) {
-      void auth.logout();
+  const toggleAuth = useCallback(() => {
+    if (isAuthenticated) {
+      void authLogout();
     } else if (typeof window !== 'undefined') {
       window.location.href = '/login';
     }
-  };
+  }, [isAuthenticated, authLogout]);
 
-  const openSearch = () => setIsSearchOpen(true);
-  const closeSearch = () => setIsSearchOpen(false);
+  const openSearch = useCallback(() => setIsSearchOpen(true), []);
+  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
 
-  const openTrailer = (title: string, videoUrl?: string, itemSlug?: string) => {
+  const openTrailer = useCallback((title: string, videoUrl?: string, itemSlug?: string) => {
     setTrailerModal({
       isOpen: true,
       title,
       videoUrl: videoUrl || undefined,
       itemSlug: itemSlug || undefined,
     });
-  };
+  }, []);
 
-  const closeTrailer = () => {
+  const closeTrailer = useCallback(() => {
     setTrailerModal((prev) => ({ ...prev, isOpen: false }));
-  };
+  }, []);
 
-  const openLipa = (target: Omit<LipaTarget, 'isOpen'>) => {
+  const openLipa = useCallback((target: Omit<LipaTarget, 'isOpen'>) => {
     setLastPurchaseSuccess(false);
     setLipaModal({
       isOpen: true,
       ...target,
     });
-  };
+  }, []);
 
-  const closeLipa = () => {
+  const closeLipa = useCallback(() => {
     setLipaModal((prev) => ({ ...prev, isOpen: false }));
-  };
+  }, []);
 
-  const resetPurchaseState = () => {
+  const resetPurchaseState = useCallback(() => {
     setLastPurchaseSuccess(false);
-  };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -252,29 +253,51 @@ export function CustomerProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const contextValue = useMemo<CustomerContextType>(
+    () => ({
+      isAuthenticated,
+      toggleAuth,
+      profile,
+      library: effectiveLibrary,
+      refreshLibrary,
+      entitlements: effectiveEntitlements,
+      continueWatching,
+      isSearchOpen,
+      openSearch,
+      closeSearch,
+      trailerModal,
+      openTrailer,
+      closeTrailer,
+      lipaModal,
+      openLipa,
+      closeLipa,
+      lastPurchaseSuccess,
+      resetPurchaseState,
+    }),
+    [
+      isAuthenticated,
+      toggleAuth,
+      profile,
+      effectiveLibrary,
+      refreshLibrary,
+      effectiveEntitlements,
+      continueWatching,
+      isSearchOpen,
+      openSearch,
+      closeSearch,
+      trailerModal,
+      openTrailer,
+      closeTrailer,
+      lipaModal,
+      openLipa,
+      closeLipa,
+      lastPurchaseSuccess,
+      resetPurchaseState,
+    ],
+  );
+
   return (
-    <CustomerContext.Provider
-      value={{
-        isAuthenticated,
-        toggleAuth,
-        profile,
-        library: effectiveLibrary,
-        refreshLibrary,
-        entitlements: effectiveEntitlements,
-        continueWatching,
-        isSearchOpen,
-        openSearch,
-        closeSearch,
-        trailerModal,
-        openTrailer,
-        closeTrailer,
-        lipaModal,
-        openLipa,
-        closeLipa,
-        lastPurchaseSuccess,
-        resetPurchaseState,
-      }}
-    >
+    <CustomerContext.Provider value={contextValue}>
       {children}
     </CustomerContext.Provider>
   );

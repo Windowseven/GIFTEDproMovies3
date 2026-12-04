@@ -34,7 +34,7 @@ export function ConfirmDialog({
       isOpen={isOpen}
       onClose={isBusy ? () => {} : onCancel}
       ariaLabelledBy={headingId}
-      overlayClassName="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      overlayClassName="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/85"
       panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#111318] border border-[#262932] p-6 shadow-2xl animate-modal-enter space-y-5"
     >
       <div className="flex items-start justify-between gap-3">

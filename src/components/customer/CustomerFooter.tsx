@@ -24,7 +24,7 @@ export function CustomerFooter() {
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111318] border border-[#262932] text-xs font-mono text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 LIPA Mobile Money
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111318] border border-[#262932] text-xs font-mono text-[#D6A84F]">

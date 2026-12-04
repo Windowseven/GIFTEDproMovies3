@@ -271,7 +271,7 @@ export default function AdminAuditPage() {
             type="button"
             onClick={() => fetchEvents()}
             disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-semibold text-neutral-300 hover:text-white hover:border-neutral-500 transition-colors focus:ring-2 focus:ring-[#D6A84F] focus:outline-none disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-xs font-semibold text-neutral-300 hover:text-white hover:border-neutral-500 transition-colors focus:ring-2 focus:ring-[#D6A84F] disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -281,7 +281,7 @@ export default function AdminAuditPage() {
             type="button"
             onClick={() => exportAuditEventsToCsv(events)}
             disabled={events.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#D6A84F] text-[#08090C] hover:bg-[#e4be6c] text-xs font-bold transition-all shadow-md focus:ring-2 focus:ring-offset-2 focus:ring-[#D6A84F] focus:outline-none disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#D6A84F] text-[#08090C] hover:bg-[#e4be6c] text-xs font-bold transition-all shadow-md focus:ring-2 focus:ring-offset-2 focus:ring-[#D6A84F] disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -316,7 +316,7 @@ export default function AdminAuditPage() {
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
               placeholder="e.g. auth.login.failed"
-              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-neutral-500 focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-neutral-500 focus:ring-2 focus:ring-[#D6A84F]"
             />
           </div>
 
@@ -328,7 +328,7 @@ export default function AdminAuditPage() {
               value={resourceTypeFilter}
               onChange={(e) => setResourceTypeFilter(e.target.value)}
               placeholder="e.g. user, session"
-              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-neutral-500 focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-neutral-500 focus:ring-2 focus:ring-[#D6A84F]"
             />
           </div>
 
@@ -340,7 +340,7 @@ export default function AdminAuditPage() {
               value={actorIdFilter}
               onChange={(e) => setActorIdFilter(e.target.value)}
               placeholder="UUID v4"
-              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-neutral-500 font-mono focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-neutral-500 font-mono focus:ring-2 focus:ring-[#D6A84F]"
             />
           </div>
 
@@ -351,7 +351,7 @@ export default function AdminAuditPage() {
               type="date"
               value={startDateFilter}
               onChange={(e) => setStartDateFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:ring-2 focus:ring-[#D6A84F]"
             />
           </div>
 
@@ -362,7 +362,7 @@ export default function AdminAuditPage() {
               type="date"
               value={endDateFilter}
               onChange={(e) => setEndDateFilter(e.target.value)}
-              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+              className="w-full px-3 py-1.5 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white focus:ring-2 focus:ring-[#D6A84F]"
             />
           </div>
         </div>
@@ -486,7 +486,7 @@ export default function AdminAuditPage() {
                       <button
                         type="button"
                         onClick={(e) => handleOpenModal(event, e)}
-                        className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+                        className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors focus:ring-2 focus:ring-[#D6A84F]"
                         aria-label={`Inspect event ${event.id}`}
                       >
                         <Eye className="w-4 h-4" />
@@ -510,7 +510,7 @@ export default function AdminAuditPage() {
               type="button"
               onClick={handlePrevPage}
               disabled={cursorHistory.length === 0 || isLoading}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#111318] border border-[#262932] text-neutral-300 hover:text-white disabled:opacity-40 transition-colors focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#111318] border border-[#262932] text-neutral-300 hover:text-white disabled:opacity-40 transition-colors focus:ring-2 focus:ring-[#D6A84F]"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>Previous</span>
@@ -520,7 +520,7 @@ export default function AdminAuditPage() {
               type="button"
               onClick={handleNextPage}
               disabled={!nextCursor || isLoading}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#111318] border border-[#262932] text-neutral-300 hover:text-white disabled:opacity-40 transition-colors focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#111318] border border-[#262932] text-neutral-300 hover:text-white disabled:opacity-40 transition-colors focus:ring-2 focus:ring-[#D6A84F]"
             >
               <span>Next</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -535,7 +535,7 @@ export default function AdminAuditPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="audit-detail-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-150"
         >
           <div
             ref={modalRef}
@@ -552,7 +552,7 @@ export default function AdminAuditPage() {
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors focus:ring-2 focus:ring-[#D6A84F]"
                 aria-label="Close dialog"
               >
                 <X className="w-5 h-5" />
@@ -644,7 +644,7 @@ export default function AdminAuditPage() {
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition-colors focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition-colors focus:ring-2 focus:ring-[#D6A84F]"
               >
                 Close
               </button>

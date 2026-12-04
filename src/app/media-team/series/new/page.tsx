@@ -249,7 +249,7 @@ export default function MediaTeamCreateSeriesPage() {
     <div className="space-y-8 max-w-5xl mx-auto pb-24">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs backdrop-blur-md animate-in fade-in">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -296,7 +296,7 @@ export default function MediaTeamCreateSeriesPage() {
                   ? 'bg-[#181A21] border-white/40 text-white shadow-sm'
                   : isDone
                   ? 'bg-[#111318] border-emerald-500/30 text-emerald-400 hover:bg-[#181A21]'
-                  : 'bg-[#111318] border-[#262932] text-[#70737C] hover:bg-[#181A21]'
+                  : 'bg-[#111318] border-[#262932] text-[#9A9EA8] hover:bg-[#181A21]'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -350,7 +350,7 @@ export default function MediaTeamCreateSeriesPage() {
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                   placeholder="e.g. Fallout"
-                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white placeholder-[#9A9EA8] focus:border-white/30"
                 />
               </div>
 
@@ -366,7 +366,7 @@ export default function MediaTeamCreateSeriesPage() {
                         setShowOriginalTitle(false);
                         setOriginalTitle('');
                       }}
-                      className="text-[10px] text-[#70737C] hover:text-rose-400"
+                      className="text-[10px] text-[#9A9EA8] hover:text-rose-400"
                     >
                       Remove
                     </button>
@@ -376,9 +376,9 @@ export default function MediaTeamCreateSeriesPage() {
                     value={originalTitle}
                     onChange={e => setOriginalTitle(e.target.value)}
                     placeholder="e.g. Fallout (Amazon Original)"
-                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+                    className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#9A9EA8] focus:border-white/30"
                   />
-                  <p className="text-[10px] text-[#70737C]">
+                  <p className="text-[10px] text-[#9A9EA8]">
                     Useful if the DJ translated series title is different from the original international release.
                   </p>
                 </div>
@@ -394,7 +394,7 @@ export default function MediaTeamCreateSeriesPage() {
                   onChange={e => setReleaseYear(Number(e.target.value))}
                   min={1950}
                   max={2030}
-                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-white/30 font-mono"
+                  className="w-full bg-[#181A21] border border-[#262932] rounded-xl px-4 py-3 text-sm text-white focus:border-white/30 font-mono"
                 />
               </div>
             </div>
@@ -408,7 +408,7 @@ export default function MediaTeamCreateSeriesPage() {
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Briefly describe what this series is about in Swahili or English..."
-                className="w-full bg-[#181A21] border border-[#262932] rounded-xl p-4 text-sm text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+                className="w-full bg-[#181A21] border border-[#262932] rounded-xl p-4 text-sm text-white placeholder-[#9A9EA8] focus:border-white/30"
               />
             </div>
           </div>
@@ -436,7 +436,7 @@ export default function MediaTeamCreateSeriesPage() {
                       Series Poster (Vertical) *
                     </h3>
                   </div>
-                  <span className="text-[10px] font-mono text-[#70737C]">2:3 Ratio</span>
+                  <span className="text-[10px] font-mono text-[#9A9EA8]">2:3 Ratio</span>
                 </div>
 
                 <div className="border border-dashed border-[#262932] hover:border-[#D6A84F]/40 rounded-xl p-4 text-center bg-[#111318]/60 transition-colors">
@@ -444,7 +444,7 @@ export default function MediaTeamCreateSeriesPage() {
                   <p className="text-xs font-semibold text-white">
                     {posterUrl ? "Poster selected" : "Click to select series poster"}
                   </p>
-                  <p className="text-[10px] text-[#70737C] mt-0.5">JPG, PNG, WebP (Vertical format)</p>
+                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">JPG, PNG, WebP (Vertical format)</p>
                   <input
                     type="file"
                     id="poster-file-input"
@@ -475,19 +475,19 @@ export default function MediaTeamCreateSeriesPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <span className="text-[9px] text-[#70737C] text-center px-1">
+                      <span className="text-[9px] text-[#9A9EA8] text-center px-1">
                         No Preview
                       </span>
                     )}
                   </div>
                   <div className="flex-1 space-y-1">
-                    <label className="text-[10px] text-[#70737C] font-mono">Or paste Image URL:</label>
+                    <label className="text-[10px] text-[#9A9EA8] font-mono">Or paste Image URL:</label>
                     <input
                       type="text"
                       value={posterUrl}
                       onChange={e => setPosterUrl(e.target.value)}
                       placeholder="https://... or /posters/series.jpg"
-                      className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/40"
+                      className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/40"
                     />
                   </div>
                 </div>
@@ -502,7 +502,7 @@ export default function MediaTeamCreateSeriesPage() {
                       Wide Banner Image (Horizontal)
                     </h3>
                   </div>
-                  <span className="text-[10px] font-mono text-[#70737C]">16:9 Ratio</span>
+                  <span className="text-[10px] font-mono text-[#9A9EA8]">16:9 Ratio</span>
                 </div>
 
                 <div className="border border-dashed border-[#262932] hover:border-blue-500/40 rounded-xl p-4 text-center bg-[#111318]/60 transition-colors">
@@ -510,7 +510,7 @@ export default function MediaTeamCreateSeriesPage() {
                   <p className="text-xs font-semibold text-white">
                     {backdropUrl ? "Wide banner selected" : "Click to select wide backdrop banner"}
                   </p>
-                  <p className="text-[10px] text-[#70737C] mt-0.5">JPG, PNG, WebP (Landscape 16:9 format)</p>
+                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">JPG, PNG, WebP (Landscape 16:9 format)</p>
                   <input
                     type="file"
                     id="backdrop-file-input"
@@ -541,7 +541,7 @@ export default function MediaTeamCreateSeriesPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <span className="text-[10px] text-[#70737C] text-center">
+                      <span className="text-[10px] text-[#9A9EA8] text-center">
                         Wide Banner Preview
                       </span>
                     )}
@@ -551,7 +551,7 @@ export default function MediaTeamCreateSeriesPage() {
                     value={backdropUrl}
                     onChange={e => setBackdropUrl(e.target.value)}
                     placeholder="Or paste banner image URL: https://..."
-                    className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-blue-400"
+                    className="w-full bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#9A9EA8] focus:border-blue-400"
                   />
                 </div>
               </div>
@@ -566,7 +566,7 @@ export default function MediaTeamCreateSeriesPage() {
                     Trailer Video (Optional)
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono text-[#70737C]">Optional</span>
+                <span className="text-[10px] font-mono text-[#9A9EA8]">Optional</span>
               </div>
               <p className="text-[11px] text-[#A6A8B0]">
                 Add a YouTube or MP4 teaser link for customers to preview before purchasing.
@@ -576,7 +576,7 @@ export default function MediaTeamCreateSeriesPage() {
                 value={trailerUrl}
                 onChange={e => setTrailerUrl(e.target.value)}
                 placeholder="e.g. https://www.youtube.com/watch?v=... or /trailers/fallout.mp4"
-                className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-emerald-400"
+                className="w-full bg-[#111318] border border-[#262932] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#9A9EA8] focus:border-emerald-400"
               />
             </div>
           </div>
@@ -601,7 +601,7 @@ export default function MediaTeamCreateSeriesPage() {
                   <Layers className="w-3.5 h-3.5 text-white/80" />
                   <span>Pick Categories</span>
                 </label>
-                <span className="text-[10px] font-mono text-[#70737C]">
+                <span className="text-[10px] font-mono text-[#9A9EA8]">
                   Select applicable genres
                 </span>
               </div>
@@ -637,7 +637,7 @@ export default function MediaTeamCreateSeriesPage() {
                   <Globe className="w-3.5 h-3.5 text-blue-400" />
                   <span>Countries of Origin</span>
                 </label>
-                <span className="text-[10px] font-mono text-[#70737C]">
+                <span className="text-[10px] font-mono text-[#9A9EA8]">
                   Displayed to customers on discovery hub
                 </span>
               </div>
@@ -748,10 +748,10 @@ export default function MediaTeamCreateSeriesPage() {
                         {dj.dialect}
                       </p>
                       <div className="mt-2 flex items-center gap-1.5">
-                        <span className="text-[9px] font-mono uppercase bg-[#111318] border border-[#262932] px-1.5 py-0.5 rounded text-[#70737C]">
+                        <span className="text-[9px] font-mono uppercase bg-[#111318] border border-[#262932] px-1.5 py-0.5 rounded text-[#9A9EA8]">
                           {dj.tier}
                         </span>
-                        <span className="text-[10px] text-[#70737C] font-mono">
+                        <span className="text-[10px] text-[#9A9EA8] font-mono">
                           {dj.activeTitlesCount} titles
                         </span>
                       </div>
@@ -768,7 +768,7 @@ export default function MediaTeamCreateSeriesPage() {
                   <Mic className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono uppercase text-[#70737C]">Selected Series DJ</span>
+                  <span className="text-[10px] font-mono uppercase text-[#9A9EA8]">Selected Series DJ</span>
                   <p className="text-xs font-bold text-white">
                     {currentDj.name} <span className="text-[#A6A8B0] font-normal">({currentDj.dialect})</span>
                   </p>
@@ -815,7 +815,7 @@ export default function MediaTeamCreateSeriesPage() {
                     className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
                       activeSeasonIdx === idx
                         ? 'bg-[#181A21] border border-blue-500/40 text-white shadow-sm'
-                        : 'bg-[#111318] border border-[#262932] text-[#70737C] hover:text-white'
+                        : 'bg-[#111318] border border-[#262932] text-[#9A9EA8] hover:text-white'
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5 text-blue-400" />
@@ -842,7 +842,7 @@ export default function MediaTeamCreateSeriesPage() {
                         updated[activeSeasonIdx].title = e.target.value;
                         setSeasons(updated);
                       }}
-                      className="bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-blue-400"
+                      className="bg-[#111318] border border-[#262932] rounded-lg px-3 py-1.5 text-xs text-white font-bold focus:border-blue-400"
                     />
                   </div>
 
@@ -898,7 +898,7 @@ export default function MediaTeamCreateSeriesPage() {
                               <h4 className="text-xs font-bold text-white truncate">
                                 {ep.title || `Episode ${ep.episodeNumber}`}
                               </h4>
-                              <p className="text-[11px] text-[#70737C] font-mono mt-0.5">
+                              <p className="text-[11px] text-[#9A9EA8] font-mono mt-0.5">
                                 {ep.durationMinutes} min • DJ: <span className="text-[#D6A84F]">{ep.djName || currentDj.name}</span>
                               </p>
                             </div>
@@ -951,7 +951,7 @@ export default function MediaTeamCreateSeriesPage() {
                                     setSeasons(updated);
                                   }}
                                   placeholder="e.g. Episode 1: Pilot"
-                                  className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                                  className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500"
                                 />
                               </div>
 
@@ -966,7 +966,7 @@ export default function MediaTeamCreateSeriesPage() {
                                     setSeasons(updated);
                                   }}
                                   min={1}
-                                  className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-blue-500"
+                                  className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white font-mono focus:border-blue-500"
                                 />
                               </div>
 
@@ -979,7 +979,7 @@ export default function MediaTeamCreateSeriesPage() {
                                     updated[activeSeasonIdx].episodes[epIdx].djName = e.target.value;
                                     setSeasons(updated);
                                   }}
-                                  className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                                  className="w-full bg-[#181A21] border border-[#262932] rounded-lg px-3 py-2 text-xs text-white focus:border-blue-500"
                                 >
                                   {availableDjs.map(d => (
                                     <option key={d.id} value={d.name}>
@@ -1009,7 +1009,7 @@ export default function MediaTeamCreateSeriesPage() {
                                   <p className="text-xs font-semibold text-white">
                                     {videoFileName || (ep.streamingStatus === 'ready' ? `${ep.title || 'episode'}_master.mp4` : 'Select episode MP4 video')}
                                   </p>
-                                  <p className="text-[10px] text-[#70737C] mt-0.5">Direct device upload (MP4, MKV up to 8GB)</p>
+                                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">Direct device upload (MP4, MKV up to 8GB)</p>
                                   <input
                                     type="file"
                                     id={`stream-upload-${ep.id}`}
@@ -1052,7 +1052,7 @@ export default function MediaTeamCreateSeriesPage() {
                                   <p className="text-xs font-semibold text-white">
                                     {downloadFileName || (ep.downloadStatus === 'ready' ? `${ep.title || 'episode'}_mobile.mp4` : 'Select mobile package file')}
                                   </p>
-                                  <p className="text-[10px] text-[#70737C] mt-0.5">Optimized MP4 (200MB - 800MB)</p>
+                                  <p className="text-[10px] text-[#9A9EA8] mt-0.5">Optimized MP4 (200MB - 800MB)</p>
                                   <input
                                     type="file"
                                     id={`download-upload-${ep.id}`}
@@ -1168,10 +1168,10 @@ export default function MediaTeamCreateSeriesPage() {
               <p className="text-xs text-[#A6A8B0]">
                 <strong>{title || 'Untitled Series'}</strong> ({releaseYear}) • {seasons.length} Seasons • {totalEpisodes} Total Episodes • Lead DJ: <strong className="text-[#D6A84F]">{currentDj.name}</strong>
               </p>
-              <p className="text-xs text-[#70737C]">
+              <p className="text-xs text-[#9A9EA8]">
                 Categories: {selectedCategories.join(', ') || 'None selected'}
               </p>
-              <p className="text-xs text-[#70737C]">
+              <p className="text-xs text-[#9A9EA8]">
                 Initial Catalog Status: <span className="font-mono font-bold text-white uppercase">DRAFT</span>
               </p>
             </div>
@@ -1227,7 +1227,7 @@ export default function MediaTeamCreateSeriesPage() {
                 {publishingRequiresApproval && role !== 'ADMIN' ? (
                   <div
                     title="Platform policy requires Admin review before catalog release. This can be configured in Admin Settings."
-                    className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-[#70737C] text-xs font-medium cursor-not-allowed select-none"
+                    className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-[#9A9EA8] text-xs font-medium cursor-not-allowed select-none"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Publishing Locked (Admin Approval Required)</span>

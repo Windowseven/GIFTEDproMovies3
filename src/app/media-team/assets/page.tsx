@@ -85,7 +85,7 @@ export default function MediaTeamAssetsPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-20">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs backdrop-blur-md animate-in fade-in">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -98,7 +98,7 @@ export default function MediaTeamAssetsPage() {
             <span className="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-[#181A21] text-[#A6A8B0] border border-[#262932] uppercase">
               Digital Assets
             </span>
-            <span className="text-xs text-[#70737C] font-mono flex items-center gap-1.5">
+            <span className="text-xs text-[#9A9EA8] font-mono flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
               {assets.length} Assets in Storage
             </span>
@@ -123,13 +123,13 @@ export default function MediaTeamAssetsPage() {
       {/* Search & Filter Bar */}
       <div className="bg-[#111318] border border-[#262932] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-[#70737C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9A9EA8] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search asset or title name..."
-            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-white/30"
+            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#9A9EA8] focus:border-white/30"
           />
         </div>
 
@@ -140,7 +140,7 @@ export default function MediaTeamAssetsPage() {
             <select
               value={kindFilter}
               onChange={e => setKindFilter(e.target.value)}
-              className="bg-transparent text-white focus:outline-none text-xs font-medium cursor-pointer"
+              className="bg-transparent text-white text-xs font-medium cursor-pointer"
             >
               <option value="all" className="bg-[#181A21]">All Kinds</option>
               <option value="STREAMING_VIDEO" className="bg-[#181A21]">Streaming Video</option>
@@ -151,7 +151,7 @@ export default function MediaTeamAssetsPage() {
             </select>
           </div>
 
-          <div className="text-xs font-mono text-[#70737C] ml-auto sm:ml-2">
+          <div className="text-xs font-mono text-[#9A9EA8] ml-auto sm:ml-2">
             Showing: <strong className="text-white">{filteredAssets.length}</strong>
           </div>
         </div>
@@ -161,7 +161,7 @@ export default function MediaTeamAssetsPage() {
       <div className="bg-[#111318] border border-[#262932] rounded-2xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-gray-300">
-            <thead className="bg-[#181A21] border-b border-[#262932] text-xs font-mono text-[#70737C] uppercase tracking-wider">
+            <thead className="bg-[#181A21] border-b border-[#262932] text-xs font-mono text-[#9A9EA8] uppercase tracking-wider">
               <tr>
                 <th className="py-3.5 px-4">Asset Name / File</th>
                 <th className="py-3.5 px-4">Kind</th>
@@ -175,13 +175,13 @@ export default function MediaTeamAssetsPage() {
             <tbody className="divide-y divide-[#262932]/60 font-sans">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#70737C] font-mono text-xs">
+                  <td colSpan={7} className="py-12 text-center text-[#9A9EA8] font-mono text-xs">
                     Loading asset records...
                   </td>
                 </tr>
               ) : filteredAssets.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#70737C] font-mono text-xs">
+                  <td colSpan={7} className="py-12 text-center text-[#9A9EA8] font-mono text-xs">
                     No assets found matching the criteria.
                   </td>
                 </tr>
@@ -197,7 +197,7 @@ export default function MediaTeamAssetsPage() {
                           <p className="text-xs font-bold text-white truncate max-w-xs">
                             {asset.title}
                           </p>
-                          <p className="text-[10px] text-[#70737C] font-mono truncate max-w-xs">
+                          <p className="text-[10px] text-[#9A9EA8] font-mono truncate max-w-xs">
                             {asset.fileName}
                           </p>
                         </div>
@@ -233,7 +233,7 @@ export default function MediaTeamAssetsPage() {
                       </span>
                     </td>
 
-                    <td className="py-4 px-4 font-mono text-[11px] text-[#70737C]">
+                    <td className="py-4 px-4 font-mono text-[11px] text-[#9A9EA8]">
                       {asset.uploadedAt}
                     </td>
 

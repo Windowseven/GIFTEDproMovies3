@@ -4,8 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:lowram": "node scripts/lowram.mjs dev",
     "build": "next build",
+    "build:lowram": "node scripts/lowram.mjs build",
     "start": "next start",
+    "start:lowram": "node scripts/lowram.mjs start",
+    "preview:lowram": "node scripts/lowram.mjs build && node scripts/lowram.mjs start",
     "lint": "eslint",
     "test": "node --test src/**/*.test.ts"
   },

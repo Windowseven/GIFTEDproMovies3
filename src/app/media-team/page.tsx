@@ -80,7 +80,7 @@ export default function MediaTeamDashboardPage() {
 
   if (loading) {
     return (
-      <div className="py-24 text-center font-mono text-xs text-[#70737C]">
+      <div className="py-24 text-center font-mono text-xs text-[#9A9EA8]">
         Loading content operations workspace...
       </div>
     );
@@ -90,7 +90,7 @@ export default function MediaTeamDashboardPage() {
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs backdrop-blur-md animate-in fade-in">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -240,7 +240,7 @@ export default function MediaTeamDashboardPage() {
             <div className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors">
               Movie Library
             </div>
-            <div className="text-xs text-[#70737C] truncate">
+            <div className="text-xs text-[#9A9EA8] truncate">
               Browse, search & edit movies
             </div>
           </div>
@@ -257,7 +257,7 @@ export default function MediaTeamDashboardPage() {
             <div className="text-sm font-bold text-white group-hover:text-blue-400 transition-colors">
               Series & TV Shows
             </div>
-            <div className="text-xs text-[#70737C] truncate">
+            <div className="text-xs text-[#9A9EA8] truncate">
               Seasons, episodes & video files
             </div>
           </div>
@@ -274,7 +274,7 @@ export default function MediaTeamDashboardPage() {
             <div className="text-sm font-bold text-white group-hover:text-amber-400 transition-colors">
               Review Queue
             </div>
-            <div className="text-xs text-[#70737C] truncate">
+            <div className="text-xs text-[#9A9EA8] truncate">
               Quality verification & publish gate
             </div>
           </div>
@@ -308,7 +308,7 @@ export default function MediaTeamDashboardPage() {
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/20">
                         {item.issueType.replace(/_/g, ' ')}
                       </span>
-                      <span className="text-[10px] text-[#70737C] font-mono">
+                      <span className="text-[10px] text-[#9A9EA8] font-mono">
                         {item.timeFormatted}
                       </span>
                     </div>
@@ -393,7 +393,7 @@ export default function MediaTeamDashboardPage() {
                       <h3 className="text-sm font-bold text-white truncate">
                         {movie.title}
                       </h3>
-                      <span className="text-[10px] text-[#70737C] font-mono">
+                      <span className="text-[10px] text-[#9A9EA8] font-mono">
                         ({movie.releaseYear})
                       </span>
                       {movie.status === 'READY_FOR_REVIEW' && (
@@ -408,7 +408,7 @@ export default function MediaTeamDashboardPage() {
                         </span>
                       )}
                       {movie.status === 'DRAFT' && (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#181A21] text-[#70737C] border border-[#262932]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#181A21] text-[#9A9EA8] border border-[#262932]">
                           Draft
                         </span>
                       )}
@@ -460,7 +460,7 @@ export default function MediaTeamDashboardPage() {
                         className={
                           movie.downloadStatus === 'ready'
                             ? 'text-emerald-400'
-                            : 'text-[#70737C]'
+                            : 'text-[#9A9EA8]'
                         }
                       >
                         Download: {movie.downloadStatus.toUpperCase()}
@@ -525,7 +525,7 @@ export default function MediaTeamDashboardPage() {
                     <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase font-bold">
                       {s.seasons.length} Season{s.seasons.length !== 1 ? 's' : ''}
                     </span>
-                    <span className="text-[10px] text-[#70737C] font-mono">
+                    <span className="text-[10px] text-[#9A9EA8] font-mono">
                       {s.totalEpisodes} Episodes
                     </span>
                   </div>

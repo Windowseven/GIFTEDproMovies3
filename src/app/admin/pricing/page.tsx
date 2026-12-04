@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { PPVRateTier } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 
 export default function AdminPricingPage() {
   const [rates, setRates] = useState<PPVRateTier[]>([]);
@@ -109,7 +110,7 @@ export default function AdminPricingPage() {
           </div>
           <div>
             <p className="text-white font-semibold">How Customer Pricing Works at Checkout</p>
-            <p className="text-[11px] text-[#70737C] mt-0.5">
+            <p className="text-[11px] text-[#9A9EA8] mt-0.5">
               Customers can choose <strong>Stream (Watch Online)</strong> for temporary 48-hour access, or pay more for <strong>Download (Watch Offline)</strong> to store the video on their phone for 30 days without internet.
             </p>
           </div>
@@ -134,7 +135,7 @@ export default function AdminPricingPage() {
                 className={`p-5 rounded-2xl border transition-all space-y-4 ${
                   isHotDrop
                     ? "bg-gradient-to-br from-[#181A21] to-[#111318] border-[#D6A84F]/40 shadow-lg shadow-[#D6A84F]/5"
-                    : "bg-[#111318] border-[#262932] hover:border-[#70737C]/40"
+                    : "bg-[#111318] border-[#262932] hover:border-[#9A9EA8]/40"
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -168,20 +169,20 @@ export default function AdminPricingPage() {
                 {/* Price Breakdown Grid */}
                 <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#262932]">
                   <div className="p-3 rounded-xl bg-[#181A21] border border-[#262932] space-y-1">
-                    <span className="text-[10px] font-mono uppercase text-[#70737C] flex items-center gap-1">
+                    <span className="text-[10px] font-mono uppercase text-[#9A9EA8] flex items-center gap-1">
                       <span>▶ Stream (Online)</span>
                     </span>
                     <div className="text-base font-bold font-mono text-white">
                       TZS {rate.streamPriceTsh.toLocaleString()}
                     </div>
                     <span className="text-[10px] text-[#A6A8B0] flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#70737C]" />
+                      <Clock className="w-3 h-3 text-[#9A9EA8]" />
                       <span>48 hours access</span>
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-[#181A21] border border-[#262932] space-y-1">
-                    <span className="text-[10px] font-mono uppercase text-[#70737C] flex items-center gap-1">
+                    <span className="text-[10px] font-mono uppercase text-[#9A9EA8] flex items-center gap-1">
                       <Download className="w-3 h-3 text-[#D6A84F]" />
                       <span>Download (Offline)</span>
                     </span>
@@ -217,7 +218,7 @@ export default function AdminPricingPage() {
                 className={`p-5 rounded-2xl border transition-all space-y-4 ${
                   isSeasonPass
                     ? "bg-gradient-to-br from-[#181A21] to-[#111318] border-blue-500/40 shadow-lg shadow-blue-500/5"
-                    : "bg-[#111318] border-[#262932] hover:border-[#70737C]/40"
+                    : "bg-[#111318] border-[#262932] hover:border-[#9A9EA8]/40"
                 }`}
               >
                 <div className="flex items-start justify-between">
@@ -251,20 +252,20 @@ export default function AdminPricingPage() {
                 {/* Price Breakdown Grid */}
                 <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#262932]">
                   <div className="p-3 rounded-xl bg-[#181A21] border border-[#262932] space-y-1">
-                    <span className="text-[10px] font-mono uppercase text-[#70737C] flex items-center gap-1">
+                    <span className="text-[10px] font-mono uppercase text-[#9A9EA8] flex items-center gap-1">
                       <span>▶ Stream (Online)</span>
                     </span>
                     <div className="text-base font-bold font-mono text-white">
                       TZS {rate.streamPriceTsh.toLocaleString()}
                     </div>
                     <span className="text-[10px] text-[#A6A8B0] flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#70737C]" />
+                      <Clock className="w-3 h-3 text-[#9A9EA8]" />
                       <span>{isSeasonPass ? "All episodes unlocked" : "48h episode access"}</span>
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-[#181A21] border border-[#262932] space-y-1">
-                    <span className="text-[10px] font-mono uppercase text-[#70737C] flex items-center gap-1">
+                    <span className="text-[10px] font-mono uppercase text-[#9A9EA8] flex items-center gap-1">
                       <Download className="w-3 h-3 text-[#10B981]" />
                       <span>Download (Offline)</span>
                     </span>
@@ -283,16 +284,20 @@ export default function AdminPricingPage() {
       </div>
 
       {/* Edit Rate Modal */}
-      {editingRate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setEditingRate(null)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+      <AccessibleDialog
+        isOpen={Boolean(editingRate)}
+        onClose={() => setEditingRate(null)}
+        ariaLabel="Edit Default Rate Tier"
+        panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        {editingRate && (
+          <>
             <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
               <div>
                 <h3 className="text-sm font-bold text-white">Edit Default Rate Tier</h3>
                 <p className="text-[11px] text-[#A6A8B0]">{editingRate.categoryName}</p>
               </div>
-              <button type="button" onClick={() => setEditingRate(null)} className="text-[#70737C] hover:text-white">
+              <button type="button" aria-label="Close Edit Rate dialog" onClick={() => setEditingRate(null)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -301,17 +306,17 @@ export default function AdminPricingPage() {
               <div className="space-y-1.5">
                 <label className="text-white font-medium flex items-center justify-between">
                   <span>Stream (Watch Online) Price</span>
-                  <span className="text-[10px] font-mono text-[#70737C]">48 hours playback</span>
+                  <span className="text-[10px] font-mono text-[#9A9EA8]">48 hours playback</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#70737C]">TZS</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#9A9EA8]">TZS</span>
                   <input
                     type="number"
                     required
                     step="100"
                     value={streamPriceInput}
                     onChange={(e) => setStreamPriceInput(e.target.value)}
-                    className="w-full pl-11 pr-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F] font-mono text-sm font-bold"
+                    className="w-full pl-11 pr-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F] font-mono text-sm font-bold"
                   />
                 </div>
               </div>
@@ -319,17 +324,17 @@ export default function AdminPricingPage() {
               <div className="space-y-1.5">
                 <label className="text-white font-medium flex items-center justify-between">
                   <span>Download (Watch Offline) Price</span>
-                  <span className="text-[10px] font-mono text-[#70737C]">Saved to device</span>
+                  <span className="text-[10px] font-mono text-[#9A9EA8]">Saved to device</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#70737C]">TZS</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[#9A9EA8]">TZS</span>
                   <input
                     type="number"
                     required
                     step="100"
                     value={downloadPriceInput}
                     onChange={(e) => setDownloadPriceInput(e.target.value)}
-                    className="w-full pl-11 pr-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F] font-mono text-sm font-bold text-[#D6A84F]"
+                    className="w-full pl-11 pr-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F] font-mono text-sm font-bold text-[#D6A84F]"
                   />
                 </div>
               </div>
@@ -350,9 +355,9 @@ export default function AdminPricingPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AccessibleDialog>
     </div>
   );
 }

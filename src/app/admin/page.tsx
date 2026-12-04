@@ -110,7 +110,7 @@ export default function AdminDashboardPage() {
                   className={`px-3 py-1 rounded-lg font-medium transition-all ${
                     timeRange === range
                       ? "bg-[#181A21] text-white shadow-sm font-semibold border border-[#262932]"
-                      : "text-[#70737C] hover:text-[#A6A8B0]"
+                      : "text-[#9A9EA8] hover:text-[#A6A8B0]"
                   }`}
                 >
                   {range === "today" ? "Today" : range === "7d" ? "7 Days" : range === "30d" ? "30 Days" : "12 Months"}
@@ -134,7 +134,7 @@ export default function AdminDashboardPage() {
       {/* 1. HOW IS THE PLATFORM PERFORMING? (Core Metrics Strip) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-mono uppercase tracking-wider text-[#70737C] font-semibold">
+          <h2 className="text-xs font-mono uppercase tracking-wider text-[#9A9EA8] font-semibold">
             1. Platform Performance
           </h2>
           <span className="text-[11px] text-[#A6A8B0] font-mono">Currency: TZS (Tanzanian Shilling)</span>
@@ -144,7 +144,7 @@ export default function AdminDashboardPage() {
           {/* Gross Revenue */}
           <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#262932]/80 transition-all space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Gross Revenue (Month)</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Gross Revenue (Month)</span>
               <span className="p-1.5 rounded-lg bg-[#D6A84F]/10 text-[#D6A84F]">
                 <Crown className="w-3.5 h-3.5" />
               </span>
@@ -161,7 +161,7 @@ export default function AdminDashboardPage() {
           {/* Total Orders */}
           <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#262932]/80 transition-all space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Total Orders</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Total Orders</span>
               <span className="p-1.5 rounded-lg bg-[#3B82F6]/10 text-[#3B82F6]">
                 <ReceiptText className="w-3.5 h-3.5" />
               </span>
@@ -177,7 +177,7 @@ export default function AdminDashboardPage() {
           {/* Active Customers */}
           <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#262932]/80 transition-all space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Customers</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Customers</span>
               <span className="p-1.5 rounded-lg bg-[#10B981]/10 text-[#10B981]">
                 <Users className="w-3.5 h-3.5" />
               </span>
@@ -193,7 +193,7 @@ export default function AdminDashboardPage() {
           {/* Active VIP Subscriptions */}
           <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#262932]/80 transition-all space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Active Passes</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Active Passes</span>
               <span className="p-1.5 rounded-lg bg-[#D6A84F]/10 text-[#D6A84F]">
                 <Crown className="w-3.5 h-3.5" />
               </span>
@@ -209,7 +209,7 @@ export default function AdminDashboardPage() {
           {/* Total Catalog */}
           <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#262932]/80 transition-all space-y-2 col-span-2 md:col-span-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Catalog Size</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Catalog Size</span>
               <span className="p-1.5 rounded-lg bg-[#B11226]/10 text-[#B11226]">
                 <Film className="w-3.5 h-3.5" />
               </span>
@@ -267,7 +267,7 @@ export default function AdminDashboardPage() {
                   <div className="text-sm font-bold font-mono text-white">
                     TZS {(item.amountTsh / 1000000).toFixed(2)}M
                   </div>
-                  <span className="text-[10px] text-[#70737C] font-mono">{item.percent}% of total sales</span>
+                  <span className="text-[10px] text-[#9A9EA8] font-mono">{item.percent}% of total sales</span>
                 </div>
               ))}
             </div>
@@ -289,7 +289,7 @@ export default function AdminDashboardPage() {
             {attentionItems.map((item) => (
               <div
                 key={item.id}
-                className="p-3.5 rounded-xl bg-[#181A21] border border-[#262932] hover:border-[#70737C]/40 transition-colors space-y-2"
+                className="p-3.5 rounded-xl bg-[#181A21] border border-[#262932] hover:border-[#9A9EA8]/40 transition-colors space-y-2"
               >
                 <div className="flex items-start gap-2.5">
                   {item.type === "action" ? (
@@ -306,7 +306,7 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="flex items-center justify-between pt-1 border-t border-[#262932]/70 text-[11px]">
-                  <span className="text-[#70737C] font-mono">{item.timestamp}</span>
+                  <span className="text-[#9A9EA8] font-mono">{item.timestamp}</span>
                   <Link
                     href={item.actionHref}
                     className="font-semibold text-[#D6A84F] hover:underline flex items-center gap-1"
@@ -343,7 +343,7 @@ export default function AdminDashboardPage() {
             {contentLeaderboard.map((item, idx) => (
               <div key={item.id} className="py-3 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-xs text-[#70737C] font-bold w-4">#{idx + 1}</span>
+                  <span className="font-mono text-xs text-[#9A9EA8] font-bold w-4">#{idx + 1}</span>
                   <div className="w-10 h-14 rounded-lg bg-[#181A21] overflow-hidden shrink-0 border border-[#262932]">
                     <img src={item.posterUrl} alt={item.title} className="w-full h-full object-cover" />
                   </div>
@@ -362,7 +362,7 @@ export default function AdminDashboardPage() {
                     <span className="text-xs font-bold font-mono text-white">
                       TZS {(item.totalRevenueTsh / 1000000).toFixed(1)}M
                     </span>
-                    <span className="text-[10px] text-[#70737C] block font-mono">
+                    <span className="text-[10px] text-[#9A9EA8] block font-mono">
                       {item.totalStreams.toLocaleString()} streams
                     </span>
                   </div>
@@ -412,7 +412,7 @@ export default function AdminDashboardPage() {
 
             {/* Device Breakdown */}
             <div className="space-y-2 pt-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#70737C]">Device Distribution</span>
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8]">Device Distribution</span>
               <div className="grid grid-cols-2 gap-2">
                 <div className="p-2.5 rounded-lg bg-[#181A21] border border-[#262932] flex items-center gap-2">
                   <Smartphone className="w-4 h-4 text-[#3B82F6]" />
@@ -453,7 +453,7 @@ export default function AdminDashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+              <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                 <th className="pb-3 font-semibold">Order ID</th>
                 <th className="pb-3 font-semibold">Customer</th>
                 <th className="pb-3 font-semibold">Content / Pass</th>
@@ -470,7 +470,7 @@ export default function AdminDashboardPage() {
                   <td className="py-3 font-mono font-bold text-white">{order.orderNumber}</td>
                   <td className="py-3">
                     <div className="font-semibold text-white">{order.customerName}</div>
-                    <div className="text-[10px] text-[#70737C] font-mono">{order.customerPhoneMasked}</div>
+                    <div className="text-[10px] text-[#9A9EA8] font-mono">{order.customerPhoneMasked}</div>
                   </td>
                   <td className="py-3 font-medium text-white max-w-[180px] truncate">{order.itemTitle}</td>
                   <td className="py-3">

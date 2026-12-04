@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminCategory } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminCategoriesPage() {
@@ -191,20 +192,20 @@ export default function AdminCategoriesPage() {
       {/* Search & Statistics Filter Bar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search categories by name, slug, or keywords..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
         <div className="flex items-center gap-2 text-xs font-mono text-[#A6A8B0]">
           <span>Active: <strong className="text-emerald-400 font-bold">{categories.filter(c => c.isActive).length}</strong></span>
           <span>•</span>
-          <span>Inactive: <strong className="text-[#70737C] font-bold">{categories.filter(c => !c.isActive).length}</strong></span>
+          <span>Inactive: <strong className="text-[#9A9EA8] font-bold">{categories.filter(c => !c.isActive).length}</strong></span>
         </div>
       </div>
 
@@ -212,7 +213,7 @@ export default function AdminCategoriesPage() {
       <div className="p-5 rounded-2xl bg-[#111318] border border-[#262932] overflow-x-auto">
         <table className="w-full text-left text-xs min-w-[700px]">
           <thead>
-            <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+            <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
               <th className="pb-3 font-semibold w-16">Order</th>
               <th className="pb-3 font-semibold">Name</th>
               <th className="pb-3 font-semibold">Slug URL</th>
@@ -225,7 +226,7 @@ export default function AdminCategoriesPage() {
           <tbody className="divide-y divide-[#262932]">
             {filteredCategories.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-[#70737C]">
+                <td colSpan={7} className="py-8 text-center text-[#9A9EA8]">
                   No categories match your search criteria.
                 </td>
               </tr>
@@ -245,7 +246,7 @@ export default function AdminCategoriesPage() {
                   </td>
 
                   {/* Slug */}
-                  <td className="py-3.5 font-mono text-[11px] text-[#70737C]">
+                  <td className="py-3.5 font-mono text-[11px] text-[#9A9EA8]">
                     /{cat.slug}
                   </td>
 
@@ -281,7 +282,7 @@ export default function AdminCategoriesPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(cat)}
-                        className="p-1.5 rounded-lg text-[#70737C] hover:text-white hover:bg-[#181A21] border border-transparent hover:border-[#262932] transition-colors"
+                        className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-white hover:bg-[#181A21] border border-transparent hover:border-[#262932] transition-colors"
                         title="Edit Category Details"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -290,7 +291,7 @@ export default function AdminCategoriesPage() {
                       <button
                         type="button"
                         onClick={() => handleInitiateDelete(cat)}
-                        className="p-1.5 rounded-lg text-[#70737C] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
+                        className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
                         title="Delete Category"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -305,19 +306,21 @@ export default function AdminCategoriesPage() {
       </div>
 
       {/* Modal: Add Category */}
-      {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsAddModalOpen(false)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <div className="flex items-center gap-2">
-                <Tags className="w-4 h-4 text-[#B11226]" />
-                <h3 className="text-sm font-bold text-white">Add New Category</h3>
-              </div>
-              <button type="button" onClick={() => setIsAddModalOpen(false)} className="text-[#70737C] hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        ariaLabel="Add New Category"
+        panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <div className="flex items-center gap-2">
+            <Tags className="w-4 h-4 text-[#B11226]" />
+            <h3 className="text-sm font-bold text-white">Add New Category</h3>
+          </div>
+          <button type="button" aria-label="Close Add Category dialog" onClick={() => setIsAddModalOpen(false)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleAddCategory} className="space-y-3.5 text-xs">
               <div className="space-y-1">
@@ -328,7 +331,7 @@ export default function AdminCategoriesPage() {
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g. Martial Arts"
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#B11226]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#B11226]"
                 />
               </div>
 
@@ -339,7 +342,7 @@ export default function AdminCategoriesPage() {
                   value={formDesc}
                   onChange={(e) => setFormDesc(e.target.value)}
                   placeholder="Short description for SEO and category headers..."
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#B11226] resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#B11226] resize-none"
                 />
               </div>
 
@@ -350,9 +353,9 @@ export default function AdminCategoriesPage() {
                   min="1"
                   value={formOrder}
                   onChange={(e) => setFormOrder(parseInt(e.target.value, 10) || 1)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono"
                 />
-                <span className="text-[10px] text-[#70737C] font-mono">Lower numbers appear first in the customer navigation bar.</span>
+                <span className="text-[10px] text-[#9A9EA8] font-mono">Lower numbers appear first in the customer navigation bar.</span>
               </div>
 
               <div className="pt-3 border-t border-[#262932] flex items-center justify-end gap-2">
@@ -371,24 +374,24 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       {/* Modal: Edit Category */}
-      {editingCategory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setEditingCategory(null)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <div className="flex items-center gap-2">
-                <Edit2 className="w-4 h-4 text-[#D6A84F]" />
-                <h3 className="text-sm font-bold text-white">Edit Category</h3>
-              </div>
-              <button type="button" onClick={() => setEditingCategory(null)} className="text-[#70737C] hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={Boolean(editingCategory)}
+        onClose={() => setEditingCategory(null)}
+        ariaLabel="Edit Category"
+        panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <div className="flex items-center gap-2">
+            <Edit2 className="w-4 h-4 text-[#D6A84F]" />
+            <h3 className="text-sm font-bold text-white">Edit Category</h3>
+          </div>
+          <button type="button" aria-label="Close Edit Category dialog" onClick={() => setEditingCategory(null)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleSaveEdit} className="space-y-3.5 text-xs">
               <div className="space-y-1">
@@ -401,7 +404,7 @@ export default function AdminCategoriesPage() {
                     setEditName(e.target.value);
                     setEditSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
                   }}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F]"
                 />
               </div>
 
@@ -412,7 +415,7 @@ export default function AdminCategoriesPage() {
                   required
                   value={editSlug}
                   onChange={(e) => setEditSlug(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono focus:outline-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono"
                 />
               </div>
 
@@ -422,7 +425,7 @@ export default function AdminCategoriesPage() {
                   rows={3}
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F] resize-none"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#D6A84F] resize-none"
                 />
               </div>
 
@@ -433,7 +436,7 @@ export default function AdminCategoriesPage() {
                   min="1"
                   value={editOrder}
                   onChange={(e) => setEditOrder(parseInt(e.target.value, 10) || 1)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono"
                 />
               </div>
 
@@ -453,15 +456,17 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       {/* Smart Delete Safeguard Modal */}
-      {deletingCategory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setDeletingCategory(null)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-[#181A21] border border-amber-500/40 p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
+      <AccessibleDialog
+        isOpen={Boolean(deletingCategory)}
+        onClose={() => setDeletingCategory(null)}
+        ariaLabel={deletingCategory ? `Delete ${deletingCategory.name}` : 'Delete Category'}
+        panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#181A21] border border-amber-500/40 p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        {deletingCategory && (
+          <>
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                 <ShieldAlert className="w-5 h-5" />
@@ -480,7 +485,7 @@ export default function AdminCategoriesPage() {
               <p>
                 Deleting this category permanently will remove the genre tag from all <strong>{deletingCategory.contentCount} titles</strong> in the streaming catalog.
               </p>
-              <p className="text-[#70737C]">
+              <p className="text-[#9A9EA8]">
                 <strong>Recommendation:</strong> Deactivate the category instead. It will be hidden from new intake and viewer navigation menus without modifying existing movie and series tags.
               </p>
             </div>
@@ -511,9 +516,9 @@ export default function AdminCategoriesPage() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AccessibleDialog>
 
       <ConfirmDialog
         isOpen={Boolean(pendingEmptyDelete)}

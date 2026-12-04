@@ -235,7 +235,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ onCloseMobileMenu })
       <div className="p-3.5 space-y-5">
         {navGroups.map((group, idx) => (
           <div key={idx} className="space-y-1">
-            <h5 className="px-2.5 text-[10px] font-mono uppercase tracking-widest text-[#70737C] font-semibold">
+            <h5 className="px-2.5 text-[10px] font-mono uppercase tracking-widest text-[#9A9EA8] font-semibold">
               {group.group}
             </h5>
 
@@ -261,7 +261,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ onCloseMobileMenu })
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         className={`w-4 h-4 shrink-0 transition-colors ${
-                          isActive ? "text-white" : "text-[#70737C] group-hover:text-[#F5F5F5]"
+                          isActive ? "text-white" : "text-[#9A9EA8] group-hover:text-[#F5F5F5]"
                         }`}
                       />
                       <span className="truncate">{item.label}</span>
@@ -298,7 +298,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ onCloseMobileMenu })
               v3.2
             </span>
           </div>
-          <p className="text-[10px] text-[#70737C] leading-tight">
+          <p className="text-[10px] text-[#9A9EA8] leading-tight">
             Commercial Workspace • English (Admin)
           </p>
         </div>

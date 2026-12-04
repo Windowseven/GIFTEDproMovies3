@@ -146,7 +146,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={platformName}
                 onChange={(e) => setPlatformName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:border-[#D6A84F]/50"
               />
             </div>
 
@@ -156,7 +156,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 disabled
                 value={defaultCurrency}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-[#70737C] font-mono cursor-not-allowed"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-[#9A9EA8] font-mono cursor-not-allowed"
               />
             </div>
 
@@ -166,7 +166,7 @@ export default function AdminSettingsPage() {
                 type="email"
                 value={supportEmail}
                 onChange={(e) => setSupportEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:border-[#D6A84F]/50"
               />
             </div>
 
@@ -176,7 +176,7 @@ export default function AdminSettingsPage() {
                 type="text"
                 value={supportPhone}
                 onChange={(e) => setSupportPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none focus:border-[#D6A84F]/50 font-mono"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:border-[#D6A84F]/50 font-mono"
               />
             </div>
           </div>
@@ -196,7 +196,7 @@ export default function AdminSettingsPage() {
                 type="number"
                 value={streamPrice}
                 onChange={(e) => setStreamPrice(parseInt(e.target.value, 10))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none font-mono"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white font-mono"
               />
             </div>
 
@@ -206,7 +206,7 @@ export default function AdminSettingsPage() {
                 type="number"
                 value={downloadPrice}
                 onChange={(e) => setDownloadPrice(parseInt(e.target.value, 10))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none font-mono"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white font-mono"
               />
             </div>
 
@@ -216,7 +216,7 @@ export default function AdminSettingsPage() {
                 type="number"
                 value={accessDuration}
                 onChange={(e) => setAccessDuration(parseInt(e.target.value, 10))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none font-mono"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white font-mono"
               />
             </div>
           </div>
@@ -241,7 +241,7 @@ export default function AdminSettingsPage() {
                 <select
                   value={maxDevices}
                   onChange={(e) => setMaxDevices(parseInt(e.target.value, 10))}
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none font-mono"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono"
                 >
                   <option value={1}>1 Device</option>
                   <option value={2}>2 Devices</option>
@@ -265,7 +265,7 @@ export default function AdminSettingsPage() {
                   onChange={(e) => setPublishingRequiresApproval(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-[#262932] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#B11226]"></div>
+                <div className="w-11 h-6 bg-[#262932] peer-rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#B11226]"></div>
               </label>
             </div>
 
@@ -283,7 +283,7 @@ export default function AdminSettingsPage() {
                   onChange={(e) => setAllowOfflineDownloads(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-11 h-6 bg-[#262932] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#10B981]"></div>
+                <div className="w-11 h-6 bg-[#262932] peer-rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#10B981]"></div>
               </label>
             </div>
           </div>
@@ -308,7 +308,7 @@ export default function AdminSettingsPage() {
                 onChange={(e) => setMaintenanceMode(e.target.checked)}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-[#262932] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#DC2626]"></div>
+              <div className="w-11 h-6 bg-[#262932] peer-rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#DC2626]"></div>
             </label>
           </div>
 
@@ -319,7 +319,7 @@ export default function AdminSettingsPage() {
                 rows={2}
                 value={maintenanceMessage}
                 onChange={(e) => setMaintenanceMessage(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#181A21] border border-[#262932] text-white resize-none"
               />
             </div>
           )}

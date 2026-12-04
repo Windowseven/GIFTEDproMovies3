@@ -38,7 +38,7 @@ export const AdminBrandLogo: React.FC<AdminBrandLogoProps> = ({
             </span>
           )}
         </div>
-        <span className="text-[9px] font-mono tracking-widest text-[#70737C] uppercase pt-0.5">
+        <span className="text-[9px] font-mono tracking-widest text-[#9A9EA8] uppercase pt-0.5">
           East African Cinematic Stream
         </span>
       </div>

@@ -19,7 +19,7 @@ export function TrailerModal() {
       isOpen={trailerModal.isOpen}
       onClose={closeTrailer}
       ariaLabelledBy={titleId}
-      overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-xl animate-billboard-fade"
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 animate-billboard-fade"
       panelClassName="relative z-10 w-full max-w-4xl bg-[#111318] border border-[#262932] rounded-3xl overflow-hidden shadow-2xl animate-modal-enter"
     >
       {/* Header Bar */}

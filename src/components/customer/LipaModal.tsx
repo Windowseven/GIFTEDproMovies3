@@ -215,7 +215,7 @@ export function LipaModal() {
       isOpen={lipaModal.isOpen}
       onClose={handleClose}
       ariaLabelledBy={dialogTitleId}
-      overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-xl animate-billboard-fade"
+      overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 animate-billboard-fade"
       panelClassName="relative z-10 w-full sm:max-w-lg bg-[#0E1015] border-t sm:border border-[#262932] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-modal-enter"
     >
       {/* Header Bar */}

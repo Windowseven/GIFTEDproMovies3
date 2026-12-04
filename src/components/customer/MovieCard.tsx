@@ -12,7 +12,12 @@ interface MovieCardProps {
   layout?: 'rail' | 'grid';
 }
 
-export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: MovieCardProps) {
+export const MovieCard = React.memo(function MovieCard({
+  movie,
+  rank,
+  featuredBadge,
+  layout = 'rail',
+}: MovieCardProps) {
   const [imgError, setImgError] = useState(false);
   const primaryDj = movie.availableDjs?.[0] || 'Swahili Dub';
   const additionalDjsCount = (movie.availableDjs?.length || 1) - 1;
@@ -21,13 +26,13 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
   return (
     <Link
       href={targetHref}
-      className={`group relative select-none rounded-2xl block transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] ${
+      className={`group relative select-none rounded-2xl block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914] ${
         layout === 'rail' ? 'shrink-0 w-44 sm:w-52 md:w-56' : 'w-full'
       }`}
       aria-label={`View ${movie.title}`}
     >
       {/* 2:3 Portrait Card Container */}
-      <div className="relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-[#111318] border border-[#262932] group-hover:border-[#E50914]/60 group-hover:shadow-2xl group-hover:shadow-black/80 transition-all duration-300 transform group-hover:scale-[1.03] group-hover:z-20">
+      <div className="relative aspect-[2/3] w-full rounded-2xl overflow-hidden bg-[#111318] border border-[#262932] group-hover:border-[#E50914]/60 group-hover:shadow-xl transition-transform duration-200 group-hover:scale-[1.02] group-hover:z-20">
         {/* Poster Image with Subtle Zoom or Branded Fallback */}
         {!imgError && movie.posterUrl ? (
           /* eslint-disable-next-line @next/next/no-img-element */
@@ -37,7 +42,7 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
             loading="lazy"
             decoding="async"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-b from-[#181A21] via-[#111318] to-[#08090C] flex flex-col items-center justify-center p-4 text-center">
@@ -45,27 +50,27 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
               GPM
             </span>
             <p className="text-xs font-bold text-gray-300 line-clamp-2">{movie.title}</p>
-            <span className="text-[10px] font-mono text-gray-500 mt-1">{movie.releaseYear}</span>
+            <span className="text-[11px] font-mono text-gray-500 mt-1">{movie.releaseYear}</span>
           </div>
         )}
 
         {/* Top Badges */}
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-10 pointer-events-none">
           {rank ? (
-            <div className="w-8 h-8 rounded-xl bg-black/85 backdrop-blur-md border border-[#E50914]/60 flex items-center justify-center font-black text-sm text-[#E50914] shadow-lg">
+            <div className="w-8 h-8 rounded-xl bg-[#0B0C10]/90 border border-[#E50914]/60 flex items-center justify-center font-black text-sm text-[#E50914] shadow-md">
               #{rank}
             </div>
           ) : featuredBadge ? (
-            <span className="px-2 py-0.5 rounded-md bg-[#D6A84F] backdrop-blur-md text-[11px] font-mono font-bold text-black uppercase tracking-wider shadow">
+            <span className="px-2 py-0.5 rounded-md bg-[#D6A84F] text-[11px] font-mono font-bold text-black uppercase tracking-wider shadow">
               Featured
             </span>
           ) : (
-            <span className="px-2 py-0.5 rounded bg-black/80 backdrop-blur-md text-[11px] font-mono font-semibold text-gray-200 border border-white/15">
+            <span className="px-2 py-0.5 rounded bg-[#0B0C10]/90 text-[11px] font-mono font-semibold text-gray-200 border border-white/15">
               HD MP4
             </span>
           )}
 
-          <div className="px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-gray-200 font-semibold">
+          <div className="px-2 py-0.5 rounded-md bg-[#0B0C10]/90 border border-white/15 text-[11px] font-mono text-gray-200 font-semibold">
             {movie.releaseYear}
           </div>
         </div>
@@ -77,12 +82,12 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
         <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-3.5 z-10 flex flex-col justify-end">
           {/* DJ Edition Pill + Multi-Dub Indicator */}
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E50914]/90 text-[10px] font-mono font-bold text-white uppercase tracking-tight truncate max-w-[136px]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#E50914]/90 text-[11px] font-mono font-bold text-white uppercase tracking-tight truncate max-w-[136px]">
               <Mic className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{primaryDj}</span>
             </span>
             {additionalDjsCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded bg-[#181A21] border border-white/15 text-[10px] font-mono font-bold text-[#D6A84F] uppercase tracking-tight">
+              <span className="px-1.5 py-0.5 rounded bg-[#181A21] border border-white/15 text-[11px] font-mono font-bold text-[#D6A84F] uppercase tracking-tight">
                 +{additionalDjsCount} dub{additionalDjsCount > 1 ? 's' : ''}
               </span>
             )}
@@ -109,4 +114,4 @@ export function MovieCard({ movie, rank, featuredBadge, layout = 'rail' }: Movie
       </div>
     </Link>
   );
-}
+});

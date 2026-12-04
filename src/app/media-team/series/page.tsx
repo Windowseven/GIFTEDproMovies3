@@ -70,7 +70,7 @@ export default function MediaTeamSeriesPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-16">
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs backdrop-blur-md animate-in fade-in">
+        <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-[#181A21] border border-emerald-500/40 text-white px-4 py-3 rounded-xl shadow-2xl text-xs animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
@@ -114,10 +114,10 @@ export default function MediaTeamSeriesPage() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search series by title or code ID..."
-            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-blue-500"
+            className="w-full bg-[#181A21] border border-[#262932] rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-[#9A9EA8] focus:border-blue-500"
           />
         </div>
-        <div className="text-xs font-mono text-[#70737C]">
+        <div className="text-xs font-mono text-[#9A9EA8]">
           Total Series: <strong className="text-white">{filteredSeries.length}</strong>
         </div>
       </div>
@@ -143,7 +143,7 @@ export default function MediaTeamSeriesPage() {
                   <span className="bg-emerald-500/15 text-emerald-400 font-mono text-[9px] font-bold px-2 py-0.5 rounded border border-emerald-500/30">
                     {series.status}
                   </span>
-                  <span className="font-mono text-[10px] text-[#70737C]">{series.codeId}</span>
+                  <span className="font-mono text-[10px] text-[#9A9EA8]">{series.codeId}</span>
                 </div>
 
                 <h3 className="text-base font-bold text-white mt-1 truncate">{series.title}</h3>
@@ -169,7 +169,7 @@ export default function MediaTeamSeriesPage() {
 
             {/* Action Bar */}
             <div className="flex items-center justify-between pt-2 border-t border-[#262932] text-xs font-mono">
-              <span className="text-[#70737C]">Updated {series.updatedAt}</span>
+              <span className="text-[#9A9EA8]">Updated {series.updatedAt}</span>
               <div className="flex items-center gap-2">
                 <Link
                   href={`/media-team/series/${series.id}/edit`}
@@ -193,7 +193,7 @@ export default function MediaTeamSeriesPage() {
 
       {/* Series Season & Episode Inspector Modal */}
       {inspectSeries && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
           <div className="bg-[#111318] border border-[#262932] rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl p-6 relative">
             <button
               onClick={() => setInspectSeries(null)}
@@ -264,7 +264,7 @@ export default function MediaTeamSeriesPage() {
 
                           <div className="flex items-center gap-2 font-mono text-[10px]">
                             <span className="text-emerald-400">Stream: {ep.streamingStatus}</span>
-                            <span className="text-[#70737C]">•</span>
+                            <span className="text-[#9A9EA8]">•</span>
                             <span className="text-gray-400">Download: {ep.downloadStatus}</span>
                           </div>
                         </div>

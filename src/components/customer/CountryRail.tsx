@@ -14,7 +14,7 @@ export function CountryRail({ countries, isLoading = false }: CountryRailProps) 
   if (!isLoading && countries.length === 0) return null;
 
   return (
-    <section className="relative py-6 sm:py-8 space-y-4">
+    <section className="rail-cv relative py-6 sm:py-8 space-y-4">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-mono uppercase tracking-widest text-blue-400 font-bold flex items-center gap-1.5">

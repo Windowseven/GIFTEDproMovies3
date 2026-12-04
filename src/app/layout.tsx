@@ -7,18 +7,22 @@ const bebasNeue = Bebas_Neue({
   subsets: ["latin"],
   variable: "--font-bebas",
   display: "swap",
+  preload: false,
 });
 
 const manrope = Manrope({
+  weight: ["400", "600", "700", "800"],
   subsets: ["latin"],
   variable: "--font-manrope",
   display: "swap",
 });
 
 const spaceGrotesk = Space_Grotesk({
+  weight: ["400", "600", "700"],
   subsets: ["latin"],
   variable: "--font-space",
   display: "swap",
+  preload: false,
 });
 
 import { AuthProvider } from "@/context/AuthContext";

@@ -31,7 +31,7 @@ export default function MediaTeamLayout({
         {isMobileMenuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
             <div
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/80"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <div className="relative w-64 max-w-[80vw] bg-[#08090C] h-full shadow-2xl z-10 flex flex-col border-r border-[#262932]">

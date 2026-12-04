@@ -96,7 +96,7 @@ export function NotificationBell() {
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label={`Notifications (${unreadCount} unread)`}
-        className="relative p-2 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10 transition-colors focus:ring-2 focus:ring-[#D6A84F] focus:outline-none"
+        className="relative p-2 rounded-lg text-neutral-300 hover:text-white hover:bg-white/10 transition-colors focus:ring-2 focus:ring-[#D6A84F]"
       >
         {/* Bell Icon (SVG) */}
         <svg
@@ -135,7 +135,7 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications panel"
-          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#121318] border border-white/10 shadow-2xl z-50 overflow-hidden backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-150"
+          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#121318] border border-white/10 shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#161820]/90">
@@ -154,7 +154,7 @@ export function NotificationBell() {
               <button
                 type="button"
                 onClick={handleMarkAll}
-                className="text-xs text-[#D6A84F] hover:text-[#e4be6c] font-medium transition-colors focus:outline-none focus:underline"
+                className="text-xs text-[#D6A84F] hover:text-[#e4be6c] font-medium transition-colors focus:underline"
               >
                 Mark all as read
               </button>
@@ -199,7 +199,7 @@ export function NotificationBell() {
                         handleNotificationClick(notif);
                       }
                     }}
-                    className={`px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer text-left focus:outline-none focus:bg-white/5 ${
+                    className={`px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer text-left focus:bg-white/5 ${
                       isUnread ? 'bg-white/[0.03] hover:bg-white/[0.07]' : 'hover:bg-white/[0.03]'
                     }`}
                   >

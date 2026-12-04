@@ -58,12 +58,12 @@ export default function AdminSalesPage() {
         {/* Month Picker Controls */}
         <div className="flex items-center gap-2 bg-[#0D0E12] border border-[#262932] p-1.5 rounded-xl self-start md:self-auto">
           <Calendar className="w-4 h-4 text-[#A6A8B0] ml-2" />
-          <span className="text-xs text-[#70737C] font-mono uppercase hidden sm:inline">Month:</span>
+          <span className="text-xs text-[#9A9EA8] font-mono uppercase hidden sm:inline">Month:</span>
           <div className="relative">
             <select
               value={selectedMonthId}
               onChange={(e) => setSelectedMonthId(e.target.value)}
-              className="appearance-none bg-[#181A21] text-white text-xs font-bold font-mono px-3 py-1.5 pr-8 rounded-lg border border-[#262932] focus:outline-none focus:border-[#B11226] cursor-pointer"
+              className="appearance-none bg-[#181A21] text-white text-xs font-bold font-mono px-3 py-1.5 pr-8 rounded-lg border border-[#262932] focus:border-[#B11226] cursor-pointer"
             >
               {months.map((m) => (
                 <option key={m.monthId} value={m.monthId}>
@@ -78,7 +78,7 @@ export default function AdminSalesPage() {
 
       {/* Month Pill Quick-Bar (for fast 1-click switching) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
-        <span className="text-[11px] font-mono text-[#70737C] uppercase flex items-center gap-1.5 whitespace-nowrap pl-1 pr-2">
+        <span className="text-[11px] font-mono text-[#9A9EA8] uppercase flex items-center gap-1.5 whitespace-nowrap pl-1 pr-2">
           <Layers className="w-3.5 h-3.5 text-[#A6A8B0]" /> Quick Select:
         </span>
         {months.map((m) => {
@@ -107,7 +107,7 @@ export default function AdminSalesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Monthly Income */}
           <div className="p-5 rounded-2xl bg-[#111318] border border-[#262932] space-y-2">
-            <div className="flex items-center justify-between text-[#70737C]">
+            <div className="flex items-center justify-between text-[#9A9EA8]">
               <span className="text-[10px] font-mono uppercase tracking-wider">
                 Monthly Income
               </span>
@@ -124,7 +124,7 @@ export default function AdminSalesPage() {
 
           {/* Card 2: VIP Passes */}
           <div className="p-5 rounded-2xl bg-[#111318] border border-[#262932] space-y-2">
-            <div className="flex items-center justify-between text-[#70737C]">
+            <div className="flex items-center justify-between text-[#9A9EA8]">
               <span className="text-[10px] font-mono uppercase tracking-wider">VIP Passes</span>
               <Crown className="w-4 h-4 text-[#D6A84F]" />
             </div>
@@ -138,7 +138,7 @@ export default function AdminSalesPage() {
 
           {/* Card 3: Single Movies */}
           <div className="p-5 rounded-2xl bg-[#111318] border border-[#262932] space-y-2">
-            <div className="flex items-center justify-between text-[#70737C]">
+            <div className="flex items-center justify-between text-[#9A9EA8]">
               <span className="text-[10px] font-mono uppercase tracking-wider">Single Movies</span>
               <Film className="w-4 h-4 text-[#E50914]" />
             </div>
@@ -152,7 +152,7 @@ export default function AdminSalesPage() {
 
           {/* Card 4: Series & Episodes */}
           <div className="p-5 rounded-2xl bg-[#111318] border border-[#262932] space-y-2">
-            <div className="flex items-center justify-between text-[#70737C]">
+            <div className="flex items-center justify-between text-[#9A9EA8]">
               <span className="text-[10px] font-mono uppercase tracking-wider">Series &amp; Episodes</span>
               <Tv className="w-4 h-4 text-[#3B82F6]" />
             </div>
@@ -175,11 +175,11 @@ export default function AdminSalesPage() {
                 <span>Weekly Income Breakdown</span>
                 <span className="text-[#D6A84F] font-mono text-xs">({activeMonth.monthLabel})</span>
               </h3>
-              <p className="text-[11px] text-[#70737C]">
+              <p className="text-[11px] text-[#9A9EA8]">
                 Total Orders: {activeMonth.totalOrders.toLocaleString()} • All figures in TZS
               </p>
             </div>
-            <span className="text-[11px] text-[#70737C] font-mono">
+            <span className="text-[11px] text-[#9A9EA8] font-mono">
               {activeMonth.isCurrent ? "Live weekly tracking" : "Archived monthly record"}
             </span>
           </div>
@@ -187,7 +187,7 @@ export default function AdminSalesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+                <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                   <th className="pb-3 font-semibold">Period</th>
                   <th className="pb-3 font-semibold">Weekly Income</th>
                   <th className="pb-3 font-semibold">Orders Count</th>

@@ -186,7 +186,7 @@ export default function SubscriptionsPage() {
                   }`}
                 >
                   {isHighlighted && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#D6A84F] text-black font-mono font-black text-[10px] uppercase tracking-wider shadow-md">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#D6A84F] text-black font-mono font-black text-[11px] uppercase tracking-wider shadow-md">
                       All-Access Pass
                     </div>
                   )}

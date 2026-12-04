@@ -18,6 +18,7 @@ import {
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminCountry } from "@/types/admin";
 import { WORLD_COUNTRIES_CATALOG, CountryPreset, getFlagEmoji } from "@/lib/data/worldCountries";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminCountriesPage() {
@@ -207,13 +208,13 @@ export default function AdminCountriesPage() {
       {/* Search & Statistics Filter Bar */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search registered countries by name or ISO code..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
@@ -228,15 +229,15 @@ export default function AdminCountriesPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredCountries.length === 0 ? (
           <div className="col-span-full p-8 text-center bg-[#111318] border border-[#262932] rounded-2xl space-y-2">
-            <Globe className="w-8 h-8 text-[#70737C] mx-auto" />
+            <Globe className="w-8 h-8 text-[#9A9EA8] mx-auto" />
             <p className="text-sm font-semibold text-white">No countries matched your search</p>
-            <p className="text-xs text-[#70737C]">Try a different keyword or click &quot;Add Country&quot; above.</p>
+            <p className="text-xs text-[#9A9EA8]">Try a different keyword or click &quot;Add Country&quot; above.</p>
           </div>
         ) : (
           filteredCountries.map((c) => (
             <div
               key={c.id}
-              className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#70737C]/40 transition-colors flex items-center justify-between gap-3"
+              className="p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#9A9EA8]/40 transition-colors flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 rounded-xl bg-[#181A21] border border-[#262932] flex items-center justify-center text-3xl shrink-0 shadow-inner">
@@ -248,7 +249,7 @@ export default function AdminCountriesPage() {
                     <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#181A21] text-[#A6A8B0] border border-[#262932] font-semibold">
                       {c.code}
                     </span>
-                    <span className="text-[11px] font-mono text-[#70737C]">
+                    <span className="text-[11px] font-mono text-[#9A9EA8]">
                       {c.contentCount} title{c.contentCount === 1 ? '' : 's'}
                     </span>
                   </div>
@@ -274,7 +275,7 @@ export default function AdminCountriesPage() {
                 <button
                   type="button"
                   onClick={() => handleDeleteCountry(c.id, c.name)}
-                  className="p-1.5 rounded-lg text-[#70737C] hover:text-[#DC2626] hover:bg-[#DC2626]/10 transition-colors"
+                  className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-[#DC2626] hover:bg-[#DC2626]/10 transition-colors"
                   title="Remove Country"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -286,35 +287,34 @@ export default function AdminCountriesPage() {
       </div>
 
       {/* Smart Country Addition Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
+      <AccessibleDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel="Add Country Origin"
+        panelClassName="relative z-10 w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        {/* Modal Header */}
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#D6A84F]" />
+            <h3 className="text-sm font-bold text-white">Add Country Origin</h3>
+          </div>
+          <button
+            type="button"
+            aria-label="Close Add Country dialog"
             onClick={() => setIsModalOpen(false)}
-          />
-
-          <div className="relative w-full max-w-lg rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#D6A84F]" />
-                <h3 className="text-sm font-bold text-white">Add Country Origin</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="text-[#70737C] hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            className="text-[#9A9EA8] hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <form onSubmit={handleAddCountry} className="space-y-4 text-xs">
               {/* Intelligent Country Search / Typing Field */}
               <div className="space-y-1 relative">
                 <label className="text-[#A6A8B0] font-medium flex items-center justify-between">
                   <span>Type Country Name</span>
-                  <span className="text-[10px] text-[#70737C] font-mono">Auto-detects Flag & ISO Code</span>
+                  <span className="text-[10px] text-[#9A9EA8] font-mono">Auto-detects Flag & ISO Code</span>
                 </label>
 
                 <div className="relative">
@@ -326,7 +326,7 @@ export default function AdminCountriesPage() {
                     onChange={(e) => handleCustomTypeChange(e.target.value)}
                     onFocus={() => setIsDropdownOpen(true)}
                     placeholder="e.g. Kenya, Nigeria, South Africa, Turkey..."
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#B11226] text-xs"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#B11226] text-xs"
                   />
                   {typeSearch && (
                     <button
@@ -337,7 +337,7 @@ export default function AdminCountriesPage() {
                         setCustomName("");
                         setCustomCode("");
                       }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#70737C] hover:text-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9A9EA8] hover:text-white"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -370,7 +370,7 @@ export default function AdminCountriesPage() {
                               <span className="font-bold text-white text-xs block">
                                 {preset.name}
                               </span>
-                              <span className="text-[10px] font-mono text-[#70737C]">
+                              <span className="text-[10px] font-mono text-[#9A9EA8]">
                                 {preset.region}
                               </span>
                             </div>
@@ -401,7 +401,7 @@ export default function AdminCountriesPage() {
                       <ShieldCheck className="w-3.5 h-3.5" />
                       Auto-Detection Ready
                     </span>
-                    <span className="text-[10px] font-mono text-[#70737C]">
+                    <span className="text-[10px] font-mono text-[#9A9EA8]">
                       ISO-3166 Standard
                     </span>
                   </div>
@@ -428,7 +428,7 @@ export default function AdminCountriesPage() {
                 <button
                   type="button"
                   onClick={() => setShowAdvanced(!showAdvanced)}
-                  className="flex items-center gap-1.5 text-[11px] text-[#70737C] hover:text-[#A6A8B0] transition-colors"
+                  className="flex items-center gap-1.5 text-[11px] text-[#9A9EA8] hover:text-[#A6A8B0] transition-colors"
                 >
                   <SlidersHorizontal className="w-3 h-3" />
                   <span>{showAdvanced ? "Hide Manual Adjustments" : "Need to adjust ISO code or Flag emoji manually?"}</span>
@@ -452,7 +452,7 @@ export default function AdminCountriesPage() {
                             }
                           }}
                           placeholder="e.g. KE"
-                          className="w-full px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none font-mono uppercase text-xs"
+                          className="w-full px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-white font-mono uppercase text-xs"
                         />
                       </div>
                       <div className="space-y-1">
@@ -461,7 +461,7 @@ export default function AdminCountriesPage() {
                           type="text"
                           value={customFlag}
                           onChange={(e) => setCustomFlag(e.target.value)}
-                          className="w-full px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-white focus:outline-none text-base"
+                          className="w-full px-3 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-white text-base"
                         />
                       </div>
                     </div>
@@ -487,9 +487,7 @@ export default function AdminCountriesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       <ConfirmDialog
         isOpen={Boolean(pendingDeleteCountry)}

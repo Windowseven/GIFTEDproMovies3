@@ -14,7 +14,7 @@ export function CategoryRail({ categories, isLoading = false }: CategoryRailProp
   if (!isLoading && categories.length === 0) return null;
 
   return (
-    <section className="relative py-6 sm:py-8 space-y-4">
+    <section className="rail-cv relative py-6 sm:py-8 space-y-4">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-mono uppercase tracking-widest text-[#E50914] font-bold flex items-center gap-1.5">
@@ -55,9 +55,9 @@ export function CategoryRail({ categories, isLoading = false }: CategoryRailProp
                 <Link
                   key={cat.id}
                   href={`/categories/${cat.slug}`}
-                  className="group relative p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#E50914]/60 overflow-hidden transition-all duration-300 transform hover:scale-[1.02] shadow-md flex flex-col justify-between h-28"
+                  className="group relative p-4 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#E50914]/60 overflow-hidden transition-colors duration-200 shadow-md flex flex-col justify-between h-28"
                 >
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-[#E50914]/5 rounded-full blur-xl group-hover:bg-[#E50914]/15 transition-colors pointer-events-none" aria-hidden="true" />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(229,9,20,0.12),transparent_65%)] opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none" aria-hidden="true" />
 
                   <div className="flex items-center justify-between">
                     <span className="w-8 h-8 rounded-xl bg-[#181A21] border border-[#262932] flex items-center justify-center text-[#E50914] group-hover:scale-110 transition-transform">

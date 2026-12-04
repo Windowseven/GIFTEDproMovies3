@@ -7,7 +7,7 @@ import { MovieCard } from '@/components/customer/MovieCard';
 import { LazyCustomerModals } from '@/components/customer/LazyCustomerModals';
 import { publicCatalogClient } from '@/lib/api/publicCatalogClient';
 import { MovieItem, CategoryItem, DjItem } from '@/types/customer';
-import { Film, Filter, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Film, SlidersHorizontal, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useEffect, useCallback } from 'react';
 
 export default function MoviesCatalogPage() {
@@ -15,11 +15,15 @@ export default function MoviesCatalogPage() {
   const [selectedDj, setSelectedDj] = useState('All');
   const [sortBy, setSortBy] = useState<'newest' | 'trending' | 'rating' | 'price'>('newest');
 
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [moviesList, setMoviesList] = useState<MovieItem[]>([]);
   const [categoriesList, setCategoriesList] = useState<CategoryItem[]>([]);
   const [djsList, setDjsList] = useState<DjItem[]>([]);
 
   const loadData = useCallback(async (forceRefresh = false) => {
+    setLoadError(null);
+    if (forceRefresh) setIsLoading(true);
     try {
       if (forceRefresh) publicCatalogClient.invalidate();
       const [movs, cats, djs] = await Promise.all([
@@ -32,6 +36,9 @@ export default function MoviesCatalogPage() {
       setDjsList(djs);
     } catch (e) {
       console.error('Error synchronizing movies catalog:', e);
+      setLoadError('Unable to load the movies catalog right now. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -97,8 +104,8 @@ export default function MoviesCatalogPage() {
           <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
             Movies &amp; Blockbusters
           </h1>
-          <p className="text-xs sm:text-sm text-gray-400 max-w-2xl leading-relaxed">
-            Discover thousands of international and African blockbusters translated into Swahili with certified commentary by East Africa&apos;s leading audio artists.
+          <p className="text-xs sm:text-sm text-[#B8BCC6] max-w-2xl leading-relaxed">
+            Discover curated international and African cinema translated into Swahili with certified commentary by East Africa&apos;s leading voice artists.
           </p>
         </div>
 
@@ -106,15 +113,17 @@ export default function MoviesCatalogPage() {
         <div className="p-4 rounded-3xl bg-[#111318] border border-[#262932] space-y-4 shadow-xl">
           {/* Genre Chips */}
           <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
-            <span className="text-[11px] font-mono text-gray-500 uppercase tracking-wider shrink-0 mr-1">
+            <span className="text-xs font-mono text-[#A6A8B0] uppercase tracking-wider shrink-0 mr-1">
               Genre:
             </span>
             <button
+              type="button"
+              aria-pressed={selectedGenre === 'All'}
               onClick={() => setSelectedGenre('All')}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors ${
+              className={`min-h-10 px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                 selectedGenre === 'All'
                   ? 'bg-[#E50914] text-white shadow-md shadow-[#E50914]/25'
-                  : 'bg-[#181A21] text-gray-400 hover:text-white border border-[#262932]'
+                  : 'bg-[#181A21] text-[#B8BCC6] hover:text-white border border-[#262932]'
               }`}
             >
               All Genres
@@ -122,11 +131,13 @@ export default function MoviesCatalogPage() {
             {categoriesList.map((cat) => (
               <button
                 key={cat.id}
+                type="button"
+                aria-pressed={selectedGenre === cat.name}
                 onClick={() => setSelectedGenre(cat.name)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors ${
+                className={`min-h-10 px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                   selectedGenre === cat.name
                     ? 'bg-[#E50914] text-white shadow-md shadow-[#E50914]/25'
-                    : 'bg-[#181A21] text-gray-400 hover:text-white border border-[#262932]'
+                    : 'bg-[#181A21] text-[#B8BCC6] hover:text-white border border-[#262932]'
                 }`}
               >
                 {cat.name}
@@ -137,15 +148,17 @@ export default function MoviesCatalogPage() {
           {/* Secondary Filter: DJ selector + Sort dropdown */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#262932]/70 text-xs">
             <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
-              <span className="text-[11px] font-mono text-gray-500 uppercase shrink-0">
+              <span className="text-xs font-mono text-[#A6A8B0] uppercase shrink-0">
                 DJ Dub:
               </span>
               <button
+                type="button"
+                aria-pressed={selectedDj === 'All'}
                 onClick={() => setSelectedDj('All')}
-                className={`px-3 py-1 rounded-lg font-mono text-xs transition-colors ${
+                className={`min-h-9 px-3 py-1 rounded-lg font-mono text-xs transition-colors cursor-pointer ${
                   selectedDj === 'All'
                     ? 'bg-white text-black font-bold'
-                    : 'bg-[#181A21] text-gray-400 hover:text-white border border-[#262932]'
+                    : 'bg-[#181A21] text-[#B8BCC6] hover:text-white border border-[#262932]'
                 }`}
               >
                 All DJs
@@ -153,11 +166,13 @@ export default function MoviesCatalogPage() {
               {djsList.map((dj) => (
                 <button
                   key={dj.id}
+                  type="button"
+                  aria-pressed={selectedDj === dj.name}
                   onClick={() => setSelectedDj(dj.name)}
-                  className={`px-3 py-1 rounded-lg font-mono text-xs shrink-0 transition-colors ${
+                  className={`min-h-9 px-3 py-1 rounded-lg font-mono text-xs shrink-0 transition-colors cursor-pointer ${
                     selectedDj === dj.name
                       ? 'bg-[#D6A84F] text-black font-bold'
-                      : 'bg-[#181A21] text-gray-400 hover:text-white border border-[#262932]'
+                      : 'bg-[#181A21] text-[#B8BCC6] hover:text-white border border-[#262932]'
                   }`}
                 >
                   {dj.name}
@@ -167,14 +182,17 @@ export default function MoviesCatalogPage() {
 
             {/* Sort options */}
             <div className="flex items-center gap-2 shrink-0">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-gray-500" />
-              <span className="text-[11px] font-mono text-gray-500">Sort By:</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#A6A8B0]" aria-hidden="true" />
+              <label htmlFor="movies-sort-select" className="text-xs font-mono text-[#A6A8B0]">
+                Sort By:
+              </label>
               <select
+                id="movies-sort-select"
                 value={sortBy}
                 onChange={(e) =>
                   setSortBy(e.target.value as 'newest' | 'trending' | 'rating' | 'price')
                 }
-                className="bg-[#181A21] border border-[#262932] text-xs text-white rounded-lg px-2.5 py-1 outline-none font-mono cursor-pointer"
+                className="min-h-9 bg-[#181A21] border border-[#262932] text-xs text-white rounded-lg px-2.5 py-1 font-mono cursor-pointer"
               >
                 <option value="newest">New Releases (Latest Uploads)</option>
                 <option value="trending">Trending Now</option>
@@ -187,25 +205,59 @@ export default function MoviesCatalogPage() {
 
         {/* Results Grid */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs font-mono text-gray-400">
+          <div className="flex items-center justify-between text-xs font-mono text-[#B8BCC6]">
             <span>
               Showing <span className="text-white font-bold">{filteredMovies.length}</span> titles
             </span>
           </div>
 
-          {filteredMovies.length === 0 ? (
+          {loadError ? (
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="py-14 px-6 text-center space-y-4 bg-rose-950/30 rounded-3xl border border-rose-500/40"
+            >
+              <AlertTriangle className="w-10 h-10 text-rose-400 mx-auto" aria-hidden="true" />
+              <h2 className="text-base font-bold text-white">Failed to load movies</h2>
+              <p className="text-xs text-rose-200 max-w-md mx-auto">{loadError}</p>
+              <button
+                type="button"
+                onClick={() => void loadData(true)}
+                className="min-h-11 px-5 py-2.5 rounded-full bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-xs inline-flex items-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Try Again</span>
+              </button>
+            </div>
+          ) : isLoading ? (
+            <div
+              role="status"
+              aria-live="polite"
+              aria-label="Loading movies"
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6"
+            >
+              {Array.from({ length: 12 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  aria-hidden="true"
+                  className="aspect-[2/3] w-full rounded-2xl bg-[#111318] border border-[#262932] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : filteredMovies.length === 0 ? (
             <div className="py-20 text-center space-y-3 bg-[#111318] rounded-3xl border border-[#262932]">
-              <Film className="w-10 h-10 text-gray-600 mx-auto" />
-              <h3 className="text-base font-bold text-white">No titles match this filter</h3>
-              <p className="text-xs text-gray-500 max-w-sm mx-auto">
+              <Film className="w-10 h-10 text-[#A6A8B0] mx-auto" aria-hidden="true" />
+              <h2 className="text-base font-bold text-white">No titles match this filter</h2>
+              <p className="text-xs text-[#B8BCC6] max-w-sm mx-auto">
                 Try resetting genre or DJ filter to browse available movies.
               </p>
               <button
+                type="button"
                 onClick={() => {
                   setSelectedGenre('All');
                   setSelectedDj('All');
                 }}
-                className="px-4 py-2 rounded-full bg-[#E50914] text-white font-bold text-xs"
+                className="min-h-11 px-5 py-2 rounded-full bg-[#E50914] hover:bg-[#B11226] text-white font-bold text-xs cursor-pointer"
               >
                 Reset Filters
               </button>

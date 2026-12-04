@@ -6,11 +6,13 @@ import { Crown, CheckCircle2, ArrowRight } from 'lucide-react';
 
 export function VipPassPromoBanner() {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-labelledby="vip-pass-heading">
+    <section className="rail-cv max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-labelledby="vip-pass-heading">
       <div className="relative rounded-3xl bg-gradient-to-r from-[#18150D] via-[#111318] to-[#181112] border border-[#D6A84F]/40 p-6 sm:p-10 overflow-hidden shadow-2xl">
-        {/* Glow ambient */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#D6A84F]/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
-        <div className="absolute bottom-0 left-0 w-60 h-60 bg-[#E50914]/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true" />
+        {/* Lightweight radial gradient ambient glow (zero GPU blur passes) */}
+        <div
+          className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_right,rgba(214,168,79,0.14),transparent_52%),radial-gradient(circle_at_bottom_left,rgba(229,9,20,0.12),transparent_48%)]"
+          aria-hidden="true"
+        />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">

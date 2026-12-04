@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { adminRepository } from "@/lib/repositories/adminRepository";
 import { AdminDJ } from "@/types/admin";
+import { AccessibleDialog } from "@/components/ui/AccessibleDialog";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function AdminDJsPage() {
@@ -155,13 +156,13 @@ export default function AdminDJsPage() {
       {/* Toolbar / Search */}
       <div className="p-4 rounded-2xl bg-[#111318] border border-[#262932] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#70737C]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9A9EA8]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search DJ or translator by name or style..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#70737C] focus:outline-none focus:border-[#D6A84F]/50"
+            className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#181A21] border border-[#262932] text-xs text-white placeholder-[#9A9EA8] focus:border-[#D6A84F]/50"
           />
         </div>
 
@@ -174,15 +175,15 @@ export default function AdminDJsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredDjs.length === 0 ? (
           <div className="col-span-full p-8 text-center bg-[#111318] border border-[#262932] rounded-2xl space-y-2">
-            <Mic2 className="w-8 h-8 text-[#70737C] mx-auto" />
+            <Mic2 className="w-8 h-8 text-[#9A9EA8] mx-auto" />
             <p className="text-sm font-semibold text-white">No translators match your search</p>
-            <p className="text-xs text-[#70737C]">Click &quot;Add DJ / Translator&quot; above to register a new voice tag.</p>
+            <p className="text-xs text-[#9A9EA8]">Click &quot;Add DJ / Translator&quot; above to register a new voice tag.</p>
           </div>
         ) : (
           filteredDjs.map((dj) => (
             <div
               key={dj.id}
-              className="p-5 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#70737C]/40 transition-colors flex gap-4"
+              className="p-5 rounded-2xl bg-[#111318] border border-[#262932] hover:border-[#9A9EA8]/40 transition-colors flex gap-4"
             >
               <div className="w-16 h-16 rounded-2xl bg-[#181A21] overflow-hidden shrink-0 border border-[#262932]">
                 <img
@@ -205,7 +206,7 @@ export default function AdminDJsPage() {
                         Swahili Dubs
                       </span>
                     </h3>
-                    <p className="text-[11px] text-[#70737C] font-mono">Catalog Tag: /{dj.slug}</p>
+                    <p className="text-[11px] text-[#9A9EA8] font-mono">Catalog Tag: /{dj.slug}</p>
                   </div>
 
                   <div className="flex items-center gap-1">
@@ -221,7 +222,7 @@ export default function AdminDJsPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteDj(dj.id, dj.stageName)}
-                      className="p-1.5 rounded-lg text-[#70737C] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
+                      className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-[#DC2626] hover:bg-[#DC2626]/10 border border-transparent hover:border-[#DC2626]/20 transition-colors"
                       title="Remove DJ"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -234,7 +235,7 @@ export default function AdminDJsPage() {
                 </p>
 
                 <div className="pt-2 border-t border-[#262932] flex items-center justify-between text-[11px]">
-                  <span className="text-[#70737C] font-mono">{dj.activeTitlesCount} Acquired Titles</span>
+                  <span className="text-[#9A9EA8] font-mono">{dj.activeTitlesCount} Acquired Titles</span>
                   <span className="font-mono text-[#10B981] font-semibold">
                     {(dj.totalStreams / 1000000).toFixed(1)}M Total Streams
                   </span>
@@ -246,21 +247,23 @@ export default function AdminDJsPage() {
       </div>
 
       {/* Simplified Add / Edit DJ Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
-              <div className="flex items-center gap-2">
-                <Mic2 className="w-4 h-4 text-[#B11226]" />
-                <h3 className="text-sm font-bold text-white">
-                  {selectedDj ? "Edit DJ / Translator" : "Add DJ / Translator"}
-                </h3>
-              </div>
-              <button type="button" onClick={() => setIsModalOpen(false)} className="text-[#70737C] hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+      <AccessibleDialog
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        ariaLabel={selectedDj ? "Edit DJ / Translator" : "Add DJ / Translator"}
+        panelClassName="relative z-10 w-full max-w-md rounded-2xl bg-[#181A21] border border-[#262932] p-6 shadow-2xl space-y-4 animate-modal-enter"
+      >
+        <div className="flex items-center justify-between pb-3 border-b border-[#262932]">
+          <div className="flex items-center gap-2">
+            <Mic2 className="w-4 h-4 text-[#B11226]" />
+            <h3 className="text-sm font-bold text-white">
+              {selectedDj ? "Edit DJ / Translator" : "Add DJ / Translator"}
+            </h3>
+          </div>
+          <button type="button" aria-label="Close DJ dialog" onClick={() => setIsModalOpen(false)} className="text-[#9A9EA8] hover:text-white cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
             <p className="text-xs text-[#A6A8B0]">
               Register the voice translator name to tag acquired movies and series for viewer discovery.
@@ -276,7 +279,7 @@ export default function AdminDJsPage() {
                   value={formStageName}
                   onChange={(e) => setFormStageName(e.target.value)}
                   placeholder="e.g. DJ Afro, DJ Murphy, DJ Ally"
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#B11226]"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#B11226]"
                 />
               </div>
 
@@ -287,7 +290,7 @@ export default function AdminDJsPage() {
                   value={formBio}
                   onChange={(e) => setFormBio(e.target.value)}
                   placeholder="e.g. Specializes in Action, Kung-Fu & Comedy with high-energy commentary..."
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none focus:border-[#B11226] resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#111318] border border-[#262932] text-white focus:border-[#B11226] resize-none"
                 />
               </div>
 
@@ -298,7 +301,7 @@ export default function AdminDJsPage() {
                   value={formAvatar}
                   onChange={(e) => setFormAvatar(e.target.value)}
                   placeholder="https://cdn.example.com/dj-avatar.jpg (or leave blank for default)"
-                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white focus:outline-none font-mono text-[11px]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#111318] border border-[#262932] text-white font-mono text-[11px]"
                 />
               </div>
 
@@ -318,9 +321,7 @@ export default function AdminDJsPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AccessibleDialog>
 
       <ConfirmDialog
         isOpen={Boolean(pendingDeleteDj)}

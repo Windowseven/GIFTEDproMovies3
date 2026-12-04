@@ -27,7 +27,7 @@ export const MediaTeamHeader: React.FC<MediaTeamHeaderProps> = ({
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#08090C]/90 backdrop-blur-xl border-b border-[#262932] h-[57px] flex items-center justify-between px-4 lg:px-6">
+    <header className="sticky top-0 z-40 bg-[#08090C]/95 border-b border-[#262932] h-[57px] flex items-center justify-between px-4 lg:px-6">
       {/* Left: Mobile hamburger + Brand with STUDIO OPS */}
       <div className="flex items-center gap-3">
         {onToggleMobileMenu && (

@@ -23,7 +23,7 @@ export function DjSpotlightRail({ djs, isLoading = false }: DjSpotlightRailProps
   };
 
   return (
-    <section className="relative py-6 sm:py-8 space-y-4">
+    <section className="rail-cv relative py-6 sm:py-8 space-y-4">
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-end justify-between gap-4">
         <div>
@@ -52,7 +52,7 @@ export function DjSpotlightRail({ djs, isLoading = false }: DjSpotlightRailProps
             <button
               type="button"
               onClick={() => scroll('left')}
-              className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/80 hover:bg-[#D6A84F] hover:text-black border border-white/20 text-white items-center justify-center backdrop-blur-md shadow-xl transition-all cursor-pointer"
+              className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#0B0C10]/90 hover:bg-[#D6A84F] hover:text-black border border-white/20 text-white items-center justify-center shadow-xl transition-colors cursor-pointer"
               aria-label="Scroll DJs left"
             >
               <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -60,7 +60,7 @@ export function DjSpotlightRail({ djs, isLoading = false }: DjSpotlightRailProps
             <button
               type="button"
               onClick={() => scroll('right')}
-              className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/80 hover:bg-[#D6A84F] hover:text-black border border-white/20 text-white items-center justify-center backdrop-blur-md shadow-xl transition-all cursor-pointer"
+              className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#0B0C10]/90 hover:bg-[#D6A84F] hover:text-black border border-white/20 text-white items-center justify-center shadow-xl transition-colors cursor-pointer"
               aria-label="Scroll DJs right"
             >
               <ChevronRight className="w-5 h-5" aria-hidden="true" />

@@ -154,7 +154,7 @@ export const MediaTeamSidebar: React.FC<MediaTeamSidebarProps> = ({
         {/* Navigation list */}
         {navGroups.map((group, idx) => (
           <div key={idx} className="space-y-1">
-            <h5 className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#70737C] font-semibold">
+            <h5 className="px-3 text-[10px] font-mono uppercase tracking-wider text-[#9A9EA8] font-semibold">
               {group.group}
             </h5>
 
@@ -181,7 +181,7 @@ export const MediaTeamSidebar: React.FC<MediaTeamSidebarProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         className={`w-4 h-4 shrink-0 transition-colors ${
-                          isActive ? 'text-white' : 'text-[#70737C] group-hover:text-white'
+                          isActive ? 'text-white' : 'text-[#9A9EA8] group-hover:text-white'
                         }`}
                       />
                       <span className="truncate">{item.label}</span>
@@ -240,7 +240,7 @@ export const MediaTeamSidebar: React.FC<MediaTeamSidebarProps> = ({
             onClick={logout}
             title="Sign out of Media Studio"
             aria-label="Sign out of Media Studio"
-            className="p-1.5 rounded-lg text-[#70737C] hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
+            className="p-1.5 rounded-lg text-[#9A9EA8] hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>

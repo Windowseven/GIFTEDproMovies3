@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -22,8 +23,12 @@ import {
 import { CustomerBrandLogo } from './CustomerBrandLogo';
 import { useCustomer } from '@/context/CustomerContext';
 import { useAuth } from '@/context/AuthContext';
-import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { AccessibleDialog } from '@/components/ui/AccessibleDialog';
+
+const NotificationBell = dynamic(
+  () => import('@/components/notifications/NotificationBell').then((m) => m.NotificationBell),
+  { ssr: false },
+);
 
 export function CustomerHeader() {
   const pathname = usePathname();
@@ -35,11 +40,20 @@ export function CustomerHeader() {
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let lastScrolled = false;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const next = window.scrollY > 20;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setIsScrolled(next);
+      }
     };
+    const rafId = window.requestAnimationFrame(handleScroll);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   // Close profile menu on outside click/tap or Escape (fixes touchscreen stuck menu)
@@ -86,10 +100,10 @@ export function CustomerHeader() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 ${
           isScrolled
-            ? 'bg-[#08090C]/90 backdrop-blur-xl border-b border-[#262932]/70 shadow-2xl py-3'
-            : 'bg-gradient-to-b from-[#08090C]/90 via-[#08090C]/40 to-transparent py-4 sm:py-5'
+            ? 'bg-[#08090C]/95 border-b border-[#262932]/80 shadow-xl py-3'
+            : 'bg-gradient-to-b from-[#08090C]/95 via-[#08090C]/50 to-transparent py-4 sm:py-5'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
@@ -192,12 +206,12 @@ export function CustomerHeader() {
                     <p className="text-xs font-bold text-white truncate">{user?.displayName || profile.fullName}</p>
                     <p className="text-[11px] text-gray-400 truncate">{user?.email || profile.email}</p>
                     <div className="mt-1.5 flex items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#D6A84F]/15 border border-[#D6A84F]/30 text-[10px] font-mono text-[#D6A84F] font-bold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#D6A84F]/15 border border-[#D6A84F]/30 text-[11px] font-mono text-[#D6A84F] font-bold">
                         <Crown className="w-3 h-3" />
                         <span>{user?.vipTier || profile.vipTierName}</span>
                       </span>
                       {role !== 'CUSTOMER' && (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[#E50914]/20 border border-[#E50914]/30 text-[#E50914]">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-[#E50914]/20 border border-[#E50914]/30 text-[#E50914]">
                           {role}
                         </span>
                       )}
@@ -252,7 +266,7 @@ export function CustomerHeader() {
                   {(role === 'ADMIN' || role === 'MEDIA_TEAM') && (
                     <>
                       <div className="border-t border-[#262932] my-1" />
-                      <div className="px-3 py-1 text-[10px] font-mono text-gray-500 uppercase">
+                      <div className="px-3 py-1 text-[11px] font-mono text-gray-500 uppercase">
                         Staff Workspace
                       </div>
                       {role === 'ADMIN' && (
@@ -311,7 +325,7 @@ export function CustomerHeader() {
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         ariaLabel="Mobile navigation menu"
-        overlayClassName="fixed inset-0 z-50 md:hidden bg-black/80 backdrop-blur-sm"
+        overlayClassName="fixed inset-0 z-50 md:hidden bg-black/80"
         panelClassName="absolute top-0 right-0 bottom-0 w-4/5 max-w-sm bg-[#0E1015] border-l border-[#262932] p-6 flex flex-col justify-between overflow-y-auto animate-drawer-right"
       >
         <div className="space-y-6">

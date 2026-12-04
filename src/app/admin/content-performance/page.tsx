@@ -59,7 +59,7 @@ export default function AdminContentPerformancePage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#262932] text-[#70737C] font-mono text-[10px] uppercase">
+              <tr className="border-b border-[#262932] text-[#9A9EA8] font-mono text-[10px] uppercase">
                 <th className="pb-3 font-semibold">Rank</th>
                 <th className="pb-3 font-semibold">Title</th>
                 <th className="pb-3 font-semibold">Lead Voice</th>
@@ -80,7 +80,7 @@ export default function AdminContentPerformancePage() {
                       </div>
                       <div>
                         <p className="font-bold text-white">{item.title}</p>
-                        <span className="text-[10px] text-[#70737C] capitalize">{item.contentType}</span>
+                        <span className="text-[10px] text-[#9A9EA8] capitalize">{item.contentType}</span>
                       </div>
                     </div>
                   </td>
@@ -117,7 +117,7 @@ export default function AdminContentPerformancePage() {
                     style={{ width: `${dj.sharePercent}%`, backgroundColor: dj.colorHex }}
                   />
                 </div>
-                <span className="text-[10px] text-[#70737C] font-mono block">
+                <span className="text-[10px] text-[#9A9EA8] font-mono block">
                   {(dj.totalListens / 1000000).toFixed(1)}M Total Listens
                 </span>
               </div>
